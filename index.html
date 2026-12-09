@@ -290,6 +290,7 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
  <div class="models" id="models"></div>
  <div class="prog" id="prog" hidden><i id="progFill"></i></div>
  <div class="ptext" id="ptext"></div>
+ <p class="ptext" id="ver" style="opacity:.7"></p>
  <div class="acts2">
   <button class="ghost" type="button" id="modelCancel">Cancel</button>
   <button class="primary" type="button" id="loadBtn">Download and start</button>
@@ -455,7 +456,7 @@ let bad=store.get("bad",[]);
 const crashed=store.get("starting",null);
 if(crashed){if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
 let notice=crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="5";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -559,6 +560,7 @@ function renderAll(){renderSide();renderMain();renderStatus()}
 
 /* model loading */
 function openModels(){
+ $("ver").textContent="Kestrel version "+APP_VERSION;
  const pick=cfg.model||(orKey?"online":isPhone?"Llama-3.2-1B-Instruct-q4f16_1-MLC":"Qwen3-4B-q4f16_1-MLC");
  $("models").innerHTML=MODELS.map(m=>'<label class="model'+(m.online?" top":"")+'"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
   '><span><b>'+esc(m.name)+(m.online?'<span class="badge">Smartest</span>':"")+(m.phone&&isPhone?" · best offline":"")+'</b><small>'+(bad.includes(m.id)?'<span style="color:#e0434b">Crashed on this device before. </span>':"")+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
@@ -597,7 +599,7 @@ async function startModel(id,quiet){
   else{if(pc!=null)$("progFill").style.width=pc+"%";$("ptext").textContent=t}};
  const fail=msg=>{if(!live())return false;store.set("starting",null);loading=false;engine=null;renderStatus();if(!quiet)$("ptext").textContent=msg;return false};
  const watch=setInterval(()=>{if(!live()){clearInterval(watch);return}
-  if(Date.now()-lastTick>60000){clearInterval(watch);fail("Nothing has happened for a minute, so Kestrel stopped waiting. Your connection may be slow, or Safari blocked the download. Check Wi-Fi and tap Download and start again.");loadToken++}},5000);
+  if(Date.now()-lastTick>60000){clearInterval(watch);fail("Nothing has happened for a minute, so Kestrel stopped waiting. Your connection may be slow, or Safari blocked the download. Check Wi-Fi and tap Download and start again. Test: open huggingface.co in Safari. If it won't open, your network blocks model downloads, so use DeepSeek instead.");loadToken++}},5000);
  try{
   say("Loading the AI library…",0);
   const w=await withTimeout(getLib(),45000,"The AI library didn't load. Check your internet and try again.");
@@ -623,6 +625,7 @@ async function startModel(id,quiet){
   return fail(navigator.onLine===false?"You're offline. Connect to the internet once to download this model.":
    /quota|storage|space/i.test(m)?"Your phone ran out of storage space for this model. Free some space or pick a smaller model.":
    /shader-f16|feature/i.test(m)?"This device's graphics chip can't run this model version. Try Mini.":
+   /failed to fetch|load failed|networkerror|network error/i.test(m)?"Kestrel couldn't reach the model download server (huggingface.co). Check your internet. If huggingface.co won't open in Safari, your network blocks it, so use DeepSeek instead.":
    "Could not start this model: "+m);
  }
 }

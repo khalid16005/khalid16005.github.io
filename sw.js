@@ -1,15 +1,15 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v3";
+const VERSION = "kestrel-site-v4";
 const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js"];
-const LIB = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
+const LIB = "./web-llm.js";
 const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     await c.addAll(CORE);
     // Save the AI library right away, so offline mode works after the very first visit.
-    try { await c.add(new Request(LIB, { mode: "cors" })); } catch (err) {}
+    try { await c.add(new Request(LIB, { cache: "no-cache" })); } catch (err) {}
   }).then(() => self.skipWaiting()));
 });
 
@@ -30,7 +30,7 @@ self.addEventListener("fetch", e => {
     if (req.mode === "navigate") {
       // Newest page when online, saved page when offline.
       e.respondWith(
-        fetch(req).then(res => {
+        fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(res => {
           if (res.ok) caches.open(VERSION).then(c => c.put("./index.html", res.clone()));
           return res;
         }).catch(() => caches.match("./index.html"))
@@ -38,7 +38,7 @@ self.addEventListener("fetch", e => {
     } else {
       e.respondWith(
         caches.match(req, { ignoreSearch: true }).then(hit => {
-          const net = fetch(req).then(res => {
+          const net = fetch(req.url, { cache: "no-cache" }).then(res => {
             if (res.ok) caches.open(VERSION).then(c => c.put(req, res.clone()));
             return res;
           }).catch(() => hit);
