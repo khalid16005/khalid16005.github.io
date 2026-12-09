@@ -562,14 +562,26 @@ function openModels(){
  const pick=cfg.model||(orKey?"online":isPhone?"Llama-3.2-1B-Instruct-q4f16_1-MLC":"Qwen3-4B-q4f16_1-MLC");
  $("models").innerHTML=MODELS.map(m=>'<label class="model'+(m.online?" top":"")+'"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
   '><span><b>'+esc(m.name)+(m.online?'<span class="badge">Smartest</span>':"")+(m.phone&&isPhone?" · best offline":"")+'</b><small>'+(bad.includes(m.id)?'<span style="color:#e0434b">Crashed on this device before. </span>':"")+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
- $("ptext").textContent="";$("prog").hidden=true;
- getLib().then(async w=>{for(const m of MODELS){if(m.online)continue;try{if(await w.hasModelInCache(m.id)){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
- if(!("gpu" in navigator)){$("warn").hidden=false;$("warn").textContent="This browser can't run AI models yet (it needs WebGPU). On iPhone, update to iOS 26 or newer and use Safari. On a computer, use a recent Chrome or Edge.";$("loadBtn").disabled=true}
+ if(!loading){$("ptext").textContent="";$("prog").hidden=true}
+ getLib().then(async w=>{for(const m of MODELS){if(m.online)continue;try{if(await w.hasModelInCache(m.id)||await w.hasModelInCache(realId(m.id,false))){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
+ if(!("gpu" in navigator)){$("warn").hidden=false;$("warn").textContent="This browser can't run on-device models (it needs WebGPU: iPhone with iOS 26 or newer in Safari, or Chrome on a computer). You can still choose DeepSeek, which runs online.";}
  $("modelDlg").showModal();
 }
+let loadToken=0,gpuInfo=null;
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
+async function checkGPU(){
+ if(gpuInfo)return gpuInfo;
+ if(!navigator.gpu)return {ok:false,msg:"This browser can't run AI models on the device (no WebGPU). On iPhone, update to iOS 26 or newer and use Safari. You can still use DeepSeek online."};
+ let ad=null;
+ try{ad=await withTimeout(navigator.gpu.requestAdapter(),10000,"timeout")}catch{}
+ if(!ad)return {ok:false,msg:"Safari didn't let Kestrel use the graphics chip (WebGPU). Check iOS is 26 or newer, close Safari fully and try again. You can still use DeepSeek online."};
+ return gpuInfo={ok:true,f16:ad.features.has("shader-f16")};
+}
+const realId=(id,f16)=>f16?id:id.replace("q4f16_1","q4f32_1");
 async function startModel(id,quiet){
- if(loading)return;
+ if(quiet&&loading)return false;
  if(id==="online"){
+  loadToken++;loading=false;
   if(!orKey){if(!quiet){$("ptext").textContent="First add your free OpenRouter key in Settings.";$("modelDlg").close();openSettings(true)}return false}
   if(engine&&!engine.online){try{await engine.unload()}catch{}}
   engine=makeOnline();cfg.model=id;store.set("cfg",cfg);notice="";renderStatus();loadOrList();
@@ -577,36 +589,54 @@ async function startModel(id,quiet){
   if(pending){const p=pending;pending=null;send(p)}
   return true;
  }
- loading=true;
- const show=r=>{const pc=Math.round((r.progress||0)*100);
-  if(quiet){$("chipText").textContent="Starting "+pc+"%";$("statusText").textContent="Starting Kestrel… "+pc+"%"}
-  else{$("progFill").style.width=pc+"%";$("ptext").textContent=r.text||""}};
+ const my=++loadToken;loading=true;
+ const live=()=>my===loadToken;
+ let lastTick=Date.now();
+ const say=(t,pc)=>{if(!live())return;
+  if(quiet){$("chipText").textContent=pc==null?"Starting…":"Starting "+pc+"%";$("statusText").textContent="Starting Kestrel… "+(pc==null?"":pc+"%")}
+  else{if(pc!=null)$("progFill").style.width=pc+"%";$("ptext").textContent=t}};
+ const fail=msg=>{if(!live())return false;store.set("starting",null);loading=false;engine=null;renderStatus();if(!quiet)$("ptext").textContent=msg;return false};
+ const watch=setInterval(()=>{if(!live()){clearInterval(watch);return}
+  if(Date.now()-lastTick>60000){clearInterval(watch);fail("Nothing has happened for a minute, so Kestrel stopped waiting. Your connection may be slow, or Safari blocked the download. Check Wi-Fi and tap Download and start again.");loadToken++}},5000);
  try{
-  const w=await getLib();
-  if(engine){await engine.unload();engine=null;renderStatus()}
+  say("Loading the AI library…",0);
+  const w=await withTimeout(getLib(),45000,"The AI library didn't load. Check your internet and try again.");
+  lastTick=Date.now();if(!live())return false;
+  say("Checking your device…",0);
+  const gi=await checkGPU();lastTick=Date.now();
+  if(!gi.ok){clearInterval(watch);return fail(gi.msg)}
+  const rid=realId(id,gi.f16);
+  if(engine){try{await engine.unload()}catch{}engine=null;renderStatus()}
+  say(navigator.onLine===false?"Opening the saved model…":"Connecting to the download…",0);
   store.set("starting",id);
-  engine=await w.CreateMLCEngine(id,{initProgressCallback:show},isPhone?{context_window_size:2048}:undefined);
-  store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);
+  const e=await w.CreateMLCEngine(rid,{initProgressCallback:r=>{lastTick=Date.now();say(r.text||"Downloading…",Math.round((r.progress||0)*100))}},isPhone?{context_window_size:2048}:undefined);
+  clearInterval(watch);
+  if(!live()){try{await e.unload()}catch{}return false}
+  engine=e;store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);
   cfg.model=id;store.set("cfg",cfg);loading=false;notice="";renderStatus();
   if(!quiet)$("modelDlg").close();
   if(pending){const p=pending;pending=null;send(p)}
   return true;
  }catch(e){
-  store.set("starting",null);loading=false;engine=null;renderStatus();
-  if(!quiet)$("ptext").textContent=navigator.onLine===false?"You're offline. Connect to the internet once to download this model.":"Could not start this model: "+(e&&e.message||e)+". Try a smaller one.";
-  return false;
+  clearInterval(watch);
+  const m=String(e&&e.message||e);
+  return fail(navigator.onLine===false?"You're offline. Connect to the internet once to download this model.":
+   /quota|storage|space/i.test(m)?"Your phone ran out of storage space for this model. Free some space or pick a smaller model.":
+   /shader-f16|feature/i.test(m)?"This device's graphics chip can't run this model version. Try Mini.":
+   "Could not start this model: "+m);
  }
 }
 async function load(){
- const id=document.querySelector('input[name=model]:checked')?.value;if(!id||loading)return;
- $("loadBtn").disabled=true;$("prog").hidden=false;$("ptext").textContent="Starting…";
+ const id=document.querySelector('input[name=model]:checked')?.value;if(!id)return;
+ $("prog").hidden=false;$("progFill").style.width="0%";$("ptext").textContent="Starting…";
+ $("loadBtn").textContent="Restart download";
  await startModel(id,false);
- $("loadBtn").disabled=false;
+ $("loadBtn").textContent="Download and start";
 }
 async function autoStart(){
  if(cfg.model==="online"){if(orKey)startModel("online",true);return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
- try{const w=await getLib();if(await w.hasModelInCache(cfg.model))startModel(cfg.model,true)}catch{}
+ try{const w=await getLib();if(await w.hasModelInCache(cfg.model)||await w.hasModelInCache(realId(cfg.model,false)))startModel(cfg.model,true)}catch{}
 }
 
 /* chatting */
@@ -681,7 +711,7 @@ $("thinkBtn").setAttribute("aria-pressed",String(store.get("think",false)));
 $("thinkBtn").addEventListener("click",()=>{const v=$("thinkBtn").getAttribute("aria-pressed")!=="true";$("thinkBtn").setAttribute("aria-pressed",String(v));store.set("think",v)});
 $("modelChip").addEventListener("click",openModels);$("statusBtn").addEventListener("click",()=>{closeNav();openModels()});
 $("loadBtn").addEventListener("click",load);
-$("modelCancel").addEventListener("click",()=>{pending=null;$("modelDlg").close()});
+$("modelCancel").addEventListener("click",()=>{pending=null;if(loading&&!engine){loadToken++;loading=false;store.set("starting",null);renderStatus()}$("modelDlg").close()});
 function fillOr(){
  const opt=sel=>orList.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?" selected":"")+'>'+esc(m.name)+(m.free?" (free)":"")+'</option>').join("");
  $("sOr").innerHTML=opt(orModel);$("sOrT").innerHTML=opt(orThink);

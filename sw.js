@@ -1,6 +1,6 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v2";
+const VERSION = "kestrel-site-v3";
 const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js"];
 const LIB = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
 const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
