@@ -245,8 +245,9 @@ dialog textarea{min-height:120px;resize:vertical}
 <script type="module">
 {
 const MODELS=[
- {id:"Qwen3-0.6B-q4f16_1-MLC",name:"Tiny",info:"Fastest. Older or smaller phones.",size:"1.4 GB"},
- {id:"Qwen3-1.7B-q4f16_1-MLC",name:"Phone",info:"Best start for iPhone 15 Pro and similar.",size:"2 GB",phone:true},
+ {id:"Llama-3.2-1B-Instruct-q4f16_1-MLC",name:"Mini",info:"Uses the least memory. Best start for iPhone.",size:"0.9 GB",phone:true},
+ {id:"Qwen3-0.6B-q4f16_1-MLC",name:"Tiny",info:"Small, with a Think mode. Usually fine on iPhone.",size:"1.4 GB"},
+ {id:"Qwen3-1.7B-q4f16_1-MLC",name:"Phone+",info:"Smarter, but may be too big for iPhone Safari.",size:"2 GB"},
  {id:"Qwen3-4B-q4f16_1-MLC",name:"Smart",info:"Noticeably smarter. Newest phones, laptops.",size:"3.4 GB"},
  {id:"Qwen3-8B-q4f16_1-MLC",name:"Pro",info:"Computer with a good graphics card.",size:"5.7 GB"},
  {id:"DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",name:"DeepSeek R1",info:"DeepSeek's reasoning model, 7B. Computer with a good graphics card.",size:"5 GB"}
@@ -274,6 +275,11 @@ let cfg=store.get("cfg",{name:"Kestrel",prompt:DEFAULT_PROMPT,model:null});
 let chats=store.get("chats",[]);
 let cur=store.get("cur",null);
 let engine=null,webllm=null,busy=false,pending=null,stickBottom=true,loading=false;
+const SAFE=/[?&]safe\b/.test(location.search);
+let bad=store.get("bad",[]);
+const crashed=store.get("starting",null);
+if(crashed){if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
+let notice=crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
 const LIB="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
@@ -331,7 +337,7 @@ function renderMain(){
  $("wrap").classList.toggle("empty",empty);
  $("chatTitle").textContent=chat?chat.title:"";
  if(empty){
-  $("col").innerHTML='<div class="hello">'+LOGO+'<h1>'+hour()+'</h1><p>I\'m '+esc(cfg.name)+'. What\'s on your mind?</p></div>';
+  $("col").innerHTML=(notice?'<div class="banner" style="margin-top:12px"><span>'+esc(notice)+'</span><button type="button" id="noticeBtn">Choose model</button></div>':"")+'<div class="hello">'+LOGO+'<h1>'+hour()+'</h1><p>I\'m '+esc(cfg.name)+'. What\'s on your mind?</p></div>';
  }else{
   $("col").innerHTML='<div class="thread">'+(chat.demo?'<div class="banner"><span>This is an example chat. The answers were written by hand to show the look, not by the AI.</span><button type="button" id="demoNew">Start a real chat</button></div>':"")+
    msgs.map((m,i)=>msgHTML(m,i,msgs.length,chat)).join("")+'</div>';
@@ -376,9 +382,9 @@ function renderAll(){renderSide();renderMain();renderStatus()}
 
 /* model loading */
 function openModels(){
- const pick=cfg.model||(isPhone?MODELS[1].id:MODELS[2].id);
+ const pick=cfg.model||(isPhone?MODELS[0].id:MODELS[3].id);
  $("models").innerHTML=MODELS.map(m=>'<label class="model"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
-  '><span><b>'+esc(m.name)+(m.phone&&isPhone?" · recommended":"")+'</b><small>'+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
+  '><span><b>'+esc(m.name)+(m.phone&&isPhone?" · recommended":"")+'</b><small>'+(bad.includes(m.id)?'<span style="color:#e0434b">Crashed on this device before. </span>':"")+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
  $("ptext").textContent="";$("prog").hidden=true;
  getLib().then(async w=>{for(const m of MODELS){try{if(await w.hasModelInCache(m.id)){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
  if(!("gpu" in navigator)){$("warn").hidden=false;$("warn").textContent="This browser can't run AI models yet (it needs WebGPU). On iPhone, update to iOS 26 or newer and use Safari. On a computer, use a recent Chrome or Edge.";$("loadBtn").disabled=true}
@@ -392,13 +398,15 @@ async function startModel(id,quiet){
  try{
   const w=await getLib();
   if(engine){await engine.unload();engine=null;renderStatus()}
-  engine=await w.CreateMLCEngine(id,{initProgressCallback:show});
-  cfg.model=id;store.set("cfg",cfg);loading=false;renderStatus();
+  store.set("starting",id);
+  engine=await w.CreateMLCEngine(id,{initProgressCallback:show},isPhone?{context_window_size:2048}:undefined);
+  store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);
+  cfg.model=id;store.set("cfg",cfg);loading=false;notice="";renderStatus();
   if(!quiet)$("modelDlg").close();
   if(pending){const p=pending;pending=null;send(p)}
   return true;
  }catch(e){
-  loading=false;engine=null;renderStatus();
+  store.set("starting",null);loading=false;engine=null;renderStatus();
   if(!quiet)$("ptext").textContent=navigator.onLine===false?"You're offline. Connect to the internet once to download this model.":"Could not start this model: "+(e&&e.message||e)+". Try a smaller one.";
   return false;
  }
@@ -410,7 +418,7 @@ async function load(){
  $("loadBtn").disabled=false;
 }
 async function autoStart(){
- if(!cfg.model||!("gpu" in navigator))return;
+ if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
  try{const w=await getLib();if(await w.hasModelInCache(cfg.model))startModel(cfg.model,true)}catch{}
 }
 
@@ -457,6 +465,7 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(
 $("col").addEventListener("click",async e=>{
  const t=e.target;
  if(t.closest("#demoNew")){newChat();return}
+ if(t.closest("#noticeBtn")){notice="";openModels();renderMain();return}
  const cc=t.closest("[data-cc]");
  if(cc){try{await navigator.clipboard.writeText(cc.closest(".code").querySelector("code").textContent);cc.textContent="Copied"}catch{cc.textContent="Can't copy"}setTimeout(()=>cc.textContent="Copy",1800);return}
  const cp=t.closest("[data-copy]");
