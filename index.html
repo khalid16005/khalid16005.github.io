@@ -136,7 +136,8 @@ dialog .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
 .model:has(input:checked){border-color:var(--acc2);background:light-dark(#f0f4ff,#16204a)}
 .model input{width:18px;height:18px;accent-color:var(--acc)}
 .model b{display:block;font-weight:600}.model small{color:var(--muted);font-size:13px}
-.size{font-size:13px;font-weight:600;color:var(--acc2);white-space:nowrap}
+.size{font-size:13px;font-weight:600;color:var(--acc2);white-space:nowrap;text-align:right}
+.size em{display:block;font-style:normal;font-weight:500;color:#16a34a;font-size:12px}
 .primary{background:var(--acc);color:#fff;border-radius:12px;min-height:46px;padding:0 20px;font-weight:600}
 .primary:disabled{opacity:.5;cursor:default}
 .ghost{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 18px}
@@ -208,7 +209,7 @@ dialog textarea{min-height:120px;resize:vertical}
     </div>
    </form>
    <div class="chips" id="chips"></div>
-   <p class="fine">Kestrel runs privately on your device and can make mistakes.</p>
+   <p class="fine" id="fine">Kestrel runs privately on your device and can make mistakes.</p>
   </div></div>
  </section>
 </div>
@@ -272,7 +273,9 @@ const isPhone=/iPhone|iPad|Android/i.test(navigator.userAgent);
 let cfg=store.get("cfg",{name:"Kestrel",prompt:DEFAULT_PROMPT,model:null});
 let chats=store.get("chats",[]);
 let cur=store.get("cur",null);
-let engine=null,webllm=null,busy=false,pending=null,stickBottom=true;
+let engine=null,webllm=null,busy=false,pending=null,stickBottom=true,loading=false;
+const LIB="https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm";
+const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
 const save=()=>{store.set("chats",chats.slice(0,60));store.set("cur",cur==="demo"?null:cur)};
@@ -356,8 +359,11 @@ function renderSide(){
 function renderStatus(){
  const m=MODELS.find(x=>x.id===cfg.model);
  $("dot").classList.toggle("on",!!engine);
- $("statusText").textContent=engine&&m?m.name+" is ready":"No model loaded";
- $("chipText").textContent=engine&&m?m.name:"Choose model";
+ if(!loading){
+  $("statusText").textContent=engine&&m?m.name+" is ready":"No model loaded";
+  $("chipText").textContent=engine&&m?m.name:"Choose model";
+ }
+ $("fine").textContent=navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
  $("brandName").textContent=cfg.name;document.title=cfg.name;
 }
 function updateSend(){
@@ -372,28 +378,46 @@ function renderAll(){renderSide();renderMain();renderStatus()}
 function openModels(){
  const pick=cfg.model||(isPhone?MODELS[1].id:MODELS[2].id);
  $("models").innerHTML=MODELS.map(m=>'<label class="model"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
-  '><span><b>'+esc(m.name)+(m.phone&&isPhone?" · recommended":"")+'</b><small>'+esc(m.info)+'</small></span><span class="size">'+m.size+'</span></label>').join("");
+  '><span><b>'+esc(m.name)+(m.phone&&isPhone?" · recommended":"")+'</b><small>'+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
+ $("ptext").textContent="";$("prog").hidden=true;
+ getLib().then(async w=>{for(const m of MODELS){try{if(await w.hasModelInCache(m.id)){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
  if(!("gpu" in navigator)){$("warn").hidden=false;$("warn").textContent="This browser can't run AI models yet (it needs WebGPU). On iPhone, update to iOS 26 or newer and use Safari. On a computer, use a recent Chrome or Edge.";$("loadBtn").disabled=true}
  $("modelDlg").showModal();
 }
-async function load(){
- const id=document.querySelector('input[name=model]:checked')?.value;if(!id)return;
- $("loadBtn").disabled=true;$("prog").hidden=false;$("ptext").textContent="Starting…";
+async function startModel(id,quiet){
+ if(loading)return;loading=true;
+ const show=r=>{const pc=Math.round((r.progress||0)*100);
+  if(quiet){$("chipText").textContent="Starting "+pc+"%";$("statusText").textContent="Starting Kestrel… "+pc+"%"}
+  else{$("progFill").style.width=pc+"%";$("ptext").textContent=r.text||""}};
  try{
-  if(!webllm)webllm=await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm");
-  if(engine){await engine.unload();engine=null}
-  engine=await webllm.CreateMLCEngine(id,{initProgressCallback:r=>{
-   $("progFill").style.width=Math.round((r.progress||0)*100)+"%";$("ptext").textContent=r.text||""}});
-  cfg.model=id;store.set("cfg",cfg);$("modelDlg").close();renderStatus();
+  const w=await getLib();
+  if(engine){await engine.unload();engine=null;renderStatus()}
+  engine=await w.CreateMLCEngine(id,{initProgressCallback:show});
+  cfg.model=id;store.set("cfg",cfg);loading=false;renderStatus();
+  if(!quiet)$("modelDlg").close();
   if(pending){const p=pending;pending=null;send(p)}
- }catch(e){$("ptext").textContent="Could not start this model: "+(e&&e.message||e)+". Try a smaller one."}
- finally{$("loadBtn").disabled=false}
+  return true;
+ }catch(e){
+  loading=false;engine=null;renderStatus();
+  if(!quiet)$("ptext").textContent=navigator.onLine===false?"You're offline. Connect to the internet once to download this model.":"Could not start this model: "+(e&&e.message||e)+". Try a smaller one.";
+  return false;
+ }
+}
+async function load(){
+ const id=document.querySelector('input[name=model]:checked')?.value;if(!id||loading)return;
+ $("loadBtn").disabled=true;$("prog").hidden=false;$("ptext").textContent="Starting…";
+ await startModel(id,false);
+ $("loadBtn").disabled=false;
+}
+async function autoStart(){
+ if(!cfg.model||!("gpu" in navigator))return;
+ try{const w=await getLib();if(await w.hasModelInCache(cfg.model))startModel(cfg.model,true)}catch{}
 }
 
 /* chatting */
 function send(text){
  text=String(text||"").trim();if(busy||!text)return;
- if(!engine){pending=text;openModels();return}
+ if(!engine){pending=text;$("input").value="";grow();if(!loading)openModels();return}
  let chat=curChat();
  if(!chat||chat.demo){chat={id:uid(),title:text.length>42?text.slice(0,40)+"…":text,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
  chat.msgs.push({role:"user",content:text});
@@ -475,6 +499,9 @@ try{const old=JSON.parse(localStorage.getItem("myai:history")||"null");
  if(Array.isArray(old)&&old.length&&!chats.length){chats=[{id:uid(),title:String(old[0].content||"Earlier chat").slice(0,40),msgs:old,updated:Date.now()}];save()}}catch{}
 if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
 renderAll();
+addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+autoStart();
 }
 </script>
 </body>
