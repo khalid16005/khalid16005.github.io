@@ -155,6 +155,65 @@ dialog textarea{min-height:120px;resize:vertical}
 .sect p{color:var(--muted);font-size:13px;margin:4px 0 0}.sect a{color:var(--acc2)}
 .model.top{border-color:light-dark(#b9c9f5,#2c3d7a)}
 .badge{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+/* game studio */
+dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);overflow:hidden}
+.st-head{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 16px;border-bottom:1px solid var(--line);min-height:56px}
+.st-head h3{margin:0;flex:1;display:flex;align-items:center;gap:10px}
+.st-head h3 svg.i{color:var(--acc2);width:24px;height:24px}
+.st-body{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);height:calc(100dvh - 56px - env(safe-area-inset-top))}
+.st-make{overflow-y:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-right:1px solid var(--line)}
+.st-play{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px}
+.st-make label.f{display:block;font-weight:600;margin:0 0 6px;font-size:14px}
+.st-make textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;font-size:16px;min-height:92px;resize:vertical}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.gchips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 12px;min-height:36px;font-size:13px;color:var(--muted)}
+.gchips button:hover{color:var(--ink);border-color:var(--acc2)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--side);border-radius:12px;padding:4px;margin-bottom:6px}
+.seg button{border-radius:9px;min-height:40px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(13,20,48,.12)}
+.hint{font-size:13px;color:var(--muted);margin:0 0 12px;min-height:1.2em}
+.brainrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.brainrow button{color:var(--acc2);font-weight:600;padding:4px 6px;border-radius:8px}
+.mk{display:flex;gap:8px}.mk .primary{flex:1}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px;font-size:14px}
+.steps li{display:flex;gap:10px;align-items:center;color:var(--muted)}
+.steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.steps li.now{color:var(--ink);font-weight:500}.steps li.now::before{border-color:var(--acc2);background:var(--acc2);animation:pulse 1s infinite}
+.steps li.done::before{background:#22c55e;border-color:#22c55e}
+.steps li.fix{color:#c2410c}.steps li.fix::before{background:#f59e0b;border-color:#f59e0b}
+.steps li.fail{color:#e0434b}.steps li.fail::before{background:#e0434b;border-color:#e0434b}
+.glist{margin-top:22px}.glist h4{margin:0 0 8px;font-size:14px}
+.gitem{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:6px}
+.gitem .gt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;text-align:left;min-height:36px}
+.gitem small{color:var(--muted);font-size:11px;margin-left:6px}
+.gitem .del{width:34px;height:34px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
+.st-frame{position:relative;flex:1;min-height:260px;border-radius:18px;overflow:hidden;background:#0a1022;box-shadow:var(--shadow)}
+.st-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.st-empty,.st-over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#c9d4ff}
+.st-empty svg.i{width:56px;height:56px;color:#3b5bdb;margin-bottom:10px}
+.st-over{background:rgba(5,10,30,.72);backdrop-filter:blur(3px);font-weight:600;color:#fff;z-index:2}
+.st-frame.big{position:fixed;inset:0;z-index:50;border-radius:0}
+.st-close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:3;width:40px;height:40px;border-radius:12px;background:rgba(5,10,30,.6);color:#fff;display:none;place-items:center}
+.st-frame.big .st-close{display:grid}
+.gbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gbar b{flex:1 1 140px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;padding:0 12px;font-size:13px;display:flex;align-items:center;gap:6px}
+.gbar button:disabled{opacity:.45;cursor:default}
+.chg{display:flex;gap:8px}
+.chg input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px}
+.chg .primary{min-height:44px}
+#gCodeBox pre{max-height:260px;overflow:auto;background:var(--code);color:#e4eaff;border-radius:12px;padding:12px;font-size:12px}
+#gCodeBox summary{cursor:pointer;font-size:13px;color:var(--muted)}
+@media(max-width:820px){
+ .st-body{display:flex;flex-direction:column;overflow-y:auto}
+ .st-make{overflow:visible;border-right:0;order:1}
+ .st-play{order:2;flex:none}
+ .st-body.hasgame .st-play{order:0}
+ .st-frame{flex:none;height:34dvh;min-height:220px}
+ .st-body.hasgame .st-frame{height:62dvh;min-height:320px}
+ #thinkBtn .pl{display:none}
+ .pill{padding:0 10px}
+}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -178,6 +237,10 @@ dialog textarea{min-height:120px;resize:vertical}
  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></symbol>
+ <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15.4A2.8 2.8 0 0 0 6.9 17.5L9 15h6l2.1 2.5a2.8 2.8 0 0 0 4.9-2.1l-.7-6.8A4 4 0 0 0 17.3 5Z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7Z"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
 </svg>
@@ -187,6 +250,7 @@ dialog textarea{min-height:120px;resize:vertical}
   <div class="brand"><svg class="logo"><use href="#k"/></svg><span id="brandName">Kestrel</span>
    <button class="ib x" id="closeNav" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button></div>
   <button class="btn newbtn" id="newBtn" type="button"><svg class="i"><use href="#i-new"/></svg>New chat</button>
+  <button class="btn" id="studioBtn" type="button"><svg class="i"><use href="#i-game"/></svg>Game Studio</button>
   <div class="label">Chats</div>
   <nav class="list" id="list"></nav>
   <div class="foot">
@@ -208,7 +272,8 @@ dialog textarea{min-height:120px;resize:vertical}
     <textarea id="input" rows="1" placeholder="How can I help you today?" aria-label="Message"></textarea>
     <div class="row">
      <button class="pill" id="modelChip" type="button"><svg class="i"><use href="#i-chip"/></svg><span id="chipText">Choose model</span></button>
-     <button class="pill" id="thinkBtn" type="button" aria-pressed="false"><svg class="i"><use href="#i-bulb"/></svg>Think</button>
+     <button class="pill" id="thinkBtn" type="button" aria-pressed="false" aria-label="Think"><svg class="i"><use href="#i-bulb"/></svg><span class="pl">Think</span></button>
+     <button class="pill" id="gameBtn" type="button" aria-label="Game Studio"><svg class="i"><use href="#i-game"/></svg><span class="pl">Games</span></button>
      <button class="send" id="sendBtn" type="submit" aria-label="Send" disabled><svg class="i" id="sendIcon"><use href="#i-up"/></svg></button>
     </div>
    </form>
@@ -228,6 +293,45 @@ dialog textarea{min-height:120px;resize:vertical}
  <div class="acts2">
   <button class="ghost" type="button" id="modelCancel">Cancel</button>
   <button class="primary" type="button" id="loadBtn">Download and start</button>
+ </div>
+</dialog>
+
+<dialog id="studio" class="studio" aria-label="Game Studio">
+ <header class="st-head">
+  <h3><svg class="i"><use href="#i-game"/></svg>Game Studio</h3>
+  <button class="ib" id="stClose" type="button" aria-label="Close Game Studio"><svg class="i"><use href="#i-x"/></svg></button>
+ </header>
+ <div class="st-body" id="stBody">
+  <section class="st-make">
+   <div class="brainrow"><span class="dot" id="stDot"></span><span id="stBrain">Brain: off</span><button type="button" id="stBrainBtn">Choose brain</button></div>
+   <label class="f" for="gIdea">Describe your game</label>
+   <textarea id="gIdea" placeholder="A robot collecting gems on a snowy island while ghosts chase him"></textarea>
+   <div class="gchips" id="gChips"></div>
+   <div class="seg" role="group" aria-label="How Kestrel makes the game">
+    <button type="button" id="mQuick" aria-pressed="true">Quick</button>
+    <button type="button" id="mCode" aria-pressed="false">Code</button>
+   </div>
+   <p class="hint" id="gHint"></p>
+   <div class="mk"><button class="primary" type="button" id="gMake">Make game</button><button class="ghost" type="button" id="gStop" hidden>Stop</button></div>
+   <ol class="steps" id="gSteps"></ol>
+   <div class="glist" id="gList"></div>
+  </section>
+  <section class="st-play">
+   <div class="st-frame" id="gWrap">
+    <div class="st-empty" id="gEmpty"><div><svg class="i"><use href="#i-game"/></svg><div>Your game appears here.<br>Describe it, then tap <b>Make game</b>.</div></div></div>
+    <iframe id="gFrame" title="Game" sandbox="allow-scripts" allow="autoplay" hidden></iframe>
+    <div class="st-over" id="gOver" hidden></div>
+    <button class="st-close" id="gSmall" type="button" aria-label="Exit big screen"><svg class="i"><use href="#i-x"/></svg></button>
+   </div>
+   <div class="gbar">
+    <b id="gTitle">No game yet</b>
+    <button type="button" id="gRestart" disabled><svg class="i"><use href="#i-retry"/></svg>Restart</button>
+    <button type="button" id="gBig" disabled><svg class="i"><use href="#i-expand"/></svg>Big screen</button>
+    <button type="button" id="gSave" disabled><svg class="i"><use href="#i-save"/></svg>Save file</button>
+   </div>
+   <form class="chg" id="gChange"><input id="gChangeIn" placeholder="Change it: faster enemies, more coins, night time…" aria-label="Change the game" disabled><button class="primary" type="submit" id="gChangeBtn" disabled>Change</button></form>
+   <details id="gCodeBox" hidden><summary>Show the code Kestrel wrote</summary><pre><code id="gCode"></code></pre></details>
+  </section>
  </div>
 </dialog>
 
@@ -443,6 +547,7 @@ function renderStatus(){
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
  $("brandName").textContent=cfg.name;document.title=cfg.name;
+ if(typeof studioUI==="function"&&$("studio").open)studioUI();
 }
 function updateSend(){
  const b=$("sendBtn");
@@ -601,6 +706,311 @@ $("wipeBtn").addEventListener("click",()=>{const b=$("wipeBtn");
  if(b.textContent!=="Tap again to confirm"){b.textContent="Tap again to confirm";return}
  chats=[];cur=null;save();$("setDlg").close();renderAll()});
 window.addEventListener("hashchange",()=>{if(location.hash==="#demo"&&!busy){cur="demo";renderAll()}});
+
+/* ================= Game Studio ================= */
+const GENRES=["collect","maze","shooter","runner"],THEMES=["sunny","night","space","ocean","lava","candy","forest","desert","snow","neon"];
+const GAME_SCHEMA={type:"object",properties:{
+ title:{type:"string"},intro:{type:"string"},genre:{type:"string",enum:GENRES},theme:{type:"string",enum:THEMES},
+ player:{type:"object",properties:{shape:{type:"string",enum:["ball","cube","ship","car","robot"]},speed:{type:"integer"},jump:{type:"boolean"},lives:{type:"integer"}},required:["shape","speed","jump","lives"]},
+ enemies:{type:"object",properties:{shape:{type:"string",enum:["cube","ball","spike","ghost","rock"]},count:{type:"integer"},speed:{type:"integer"},chase:{type:"boolean"}},required:["shape","count","speed","chase"]},
+ items:{type:"object",properties:{shape:{type:"string",enum:["coin","gem","star"]},count:{type:"integer"}},required:["shape","count"]},
+ goal:{type:"object",properties:{type:{type:"string",enum:["collect_all","score","survive","reach_exit"]},target:{type:"integer"},seconds:{type:"integer"}},required:["type","target","seconds"]},
+ world:{type:"object",properties:{size:{type:"string",enum:["small","medium","large"]},obstacles:{type:"integer"}},required:["size","obstacles"]},
+ difficulty:{type:"integer"}},
+ required:["title","intro","genre","theme","player","enemies","items","goal","world","difficulty"]};
+const EX_IDEA="A robot collecting crystals on an icy island while ghosts chase him";
+const EX_SPEC={title:"Frost Bot",intro:"Grab every crystal before the ghosts catch you!",genre:"collect",theme:"snow",player:{shape:"robot",speed:6,jump:true,lives:3},enemies:{shape:"ghost",count:5,speed:4,chase:true},items:{shape:"gem",count:12},goal:{type:"collect_all",target:12,seconds:0},world:{size:"medium",obstacles:10},difficulty:4};
+const SPEC_SYS="You design fun 3D mini games for the Kestrel game engine. Reply with JSON only.\nGenres: collect = walk around an open world collecting items while avoiding enemies. maze = find the way out of a maze. shooter = fly a ship and blast the enemies flying at you. runner = run forward in 3 lanes, switch lanes and jump over obstacles.\nThemes: sunny, night, space, ocean, lava, candy, forest, desert, snow, neon.\nGoals: collect_all (collect every item), score (reach target points), survive (stay alive for seconds), reach_exit (find the exit).\nspeed, lives (1-5), counts, seconds and difficulty (1-10) are whole numbers. Pick values that match the player's idea. Write a short catchy title and a one-sentence intro that tells the player what to do.";
+const CODE_SYS=`You are Kestrel's game coder. Write the JavaScript for a small, fun 3D browser game.
+The page already has:
+- THREE: three.js r149 as a global. Never import anything.
+- K: a helper object:
+  K.scene, K.camera (PerspectiveCamera), K.renderer
+  K.input = {x, y, action, actionPressed}: x and y go from -1 to 1 (arrows, WASD or the touch joystick; y = 1 means up/forward), action is true while Space or the A button is held, actionPressed is true for one frame
+  K.onFrame(function (dt) {...}): runs every frame while playing, dt in seconds
+  K.hud("Score 10", "Lives 3"): shows labels at the top
+  K.sound("coin" | "hit" | "boom" | "shoot" | "jump" | "win" | "lose")
+  K.burst(position, color): particle explosion
+  K.win("message"), K.lose("message"): end the game
+  K.score: a number shown on the end screen
+  K.light(skyColor): adds good lights. K.ground(color, size): adds a floor and returns it
+  K.rand(a, b), K.pick(array)
+  K.begin("Title", "One sentence on how to play"): call this once at the end of your code
+Rules: plain JavaScript only, no HTML, no imports, no images or files. Use only K.input for controls so it works on phones. Use bright colors, MeshStandardMaterial, a clear goal, a score in K.hud, and a way to win and lose. Keep it under 180 lines. Put all the code in one \`\`\`js block.
+Tiny example:
+\`\`\`js
+K.light(0x88aaff); K.ground(0x55aa55, 60);
+const player = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x2f6bff }));
+player.position.y = 0.5; K.scene.add(player);
+K.onFrame(dt => {
+  player.position.x += K.input.x * 8 * dt; player.position.z -= K.input.y * 8 * dt;
+  K.camera.position.set(player.position.x, 10, player.position.z + 12); K.camera.lookAt(player.position);
+  K.hud("Score " + K.score);
+});
+K.begin("Cube Walk", "Walk around!");
+\`\`\``;
+const PRESETS=[
+ ["Space shooter","A space shooter where my ship blasts asteroids and collects gold coins"],
+ ["Coin hunt","Collect all the coins in a sunny park while spiky enemies chase me"],
+ ["Endless runner","An endless runner in a forest: dodge blocks, jump and grab coins"],
+ ["Maze escape","Escape a dark lava maze and avoid the ghosts"],
+ ["Surprise me",""]];
+const SURPRISE=["A candy world where a ball collects stars while cubes bounce around","A neon car racing down lanes dodging spikes for 60 seconds","An ocean maze where a robot looks for gems and the exit","A desert shooter where a ship fights rocks and collects stars","A snowy runner robot jumping over ghosts","Survive 45 seconds in a haunted night forest full of ghosts"];
+
+let games=store.get("games",[]),G=null,gMode="quick",gRun=0,gWait=null,gLib=null,gStopFlag=false;
+const has=(t,re)=>re.test(t);
+function guessSpec(idea){
+ const t=" "+String(idea||"").toLowerCase()+" ";
+ const genre=has(t,/space|ship|shoot|blast|asteroid|alien|laser|galax|космос|корабл|стрел|ракет/)?"shooter":has(t,/runner|run |running|dash|lane|endless|бег|беж/)?"runner":has(t,/maze|labyrinth|лабиринт/)?"maze":"collect";
+ const T=[[/space|galax|космос/,"space"],[/lava|fire|volcano|лава|огон|вулкан/,"lava"],[/neon|cyber|retro|неон/,"neon"],[/candy|sweet|pink|конфет|слад/,"candy"],[/ocean|sea|water|beach|море|океан|вод/,"ocean"],[/forest|tree|jungle|лес|джунгл/,"forest"],[/desert|sand|пустын|песок/,"desert"],[/snow|ice|icy|winter|frost|снег|лёд|лед|зим/,"snow"],[/night|dark|haunt|spooky|ночь|ночн|тёмн|темн/,"night"]];
+ let theme=(T.find(([re])=>has(t,re))||[0,genre==="shooter"?"space":"sunny"])[1];
+ const player=has(t,/robot|робот/)?"robot":has(t,/car|drive|race|racing|машин|гонк/)?"car":has(t,/ship|rocket|ракет|корабл/)?"ship":has(t,/cube|block|box|куб/)?"cube":genre==="shooter"?"ship":"ball";
+ const enemy=has(t,/ghost|призрак|приведен/)?"ghost":has(t,/spike|spiky|шип/)?"spike":has(t,/rock|asteroid|stone|камн|астероид/)?"rock":has(t,/block|cube|куб/)?"cube":genre==="shooter"?"rock":"spike";
+ const item=has(t,/gem|crystal|diamond|кристал|алмаз/)?"gem":has(t,/star|звезд/)?"star":"coin";
+ const diff=has(t,/easy|легк|лёгк|прост/)?2:has(t,/hard|difficult|insane|сложн|трудн/)?8:4;
+ const goal=has(t,/surviv|выжи/)?"survive":has(t,/exit|escape|выход|сбеж/)||genre==="maze"?"reach_exit":genre==="collect"?"collect_all":"score";
+ const secs=(t.match(/(\d+)\s*(s|sec|second|сек)/)||[])[1];
+ const words=String(idea||"").replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(w=>w.length>2&&!/^(the|and|with|where|while|that|this|game|игра|игру)$/i.test(w)).slice(0,3);
+ return {title:words.length?words.map(w=>w[0].toUpperCase()+w.slice(1)).join(" "):"My Game",intro:"",genre,theme,
+  player:{shape:player,speed:genre==="runner"?5:6,jump:has(t,/jump|прыг/)||genre==="runner",lives:diff>6?2:3},
+  enemies:{shape:enemy,count:has(t,/no enem|без враг/)?0:diff>6?10:6,speed:diff>6?7:4,chase:has(t,/chase|hunt|follow|преслед|гон/)||genre==="maze"},
+  items:{shape:item,count:genre==="maze"?6:genre==="runner"?30:12},goal:{type:goal,target:0,seconds:secs?+secs:0},
+  world:{size:has(t,/big|huge|large|огромн|больш/)?"large":has(t,/small|tiny|маленьк/)?"small":"medium",obstacles:8},difficulty:diff,
+  _hit:{genre:genre!=="collect"||has(t,/collect|coin|gem|собира|монет/),theme:T.some(([re])=>has(t,re))}};
+}
+function parseJSON(txt){
+ let s=String(txt||"").replace(/<think>[\s\S]*?<\/think>/g,"");
+ const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<=a)throw new Error("no JSON object found");
+ s=s.slice(a,b+1);
+ try{return JSON.parse(s)}catch(e){
+  const fixed=s.replace(/,\s*([}\]])/g,"$1").replace(/'/g,'"').replace(/([{,]\s*)([A-Za-z_]+)\s*:/g,'$1"$2":');
+  return JSON.parse(fixed);
+ }
+}
+function extractCode(txt){
+ const s=String(txt||"").replace(/<think>[\s\S]*?<\/think>/g,"");
+ const m=s.match(/```(?:js|javascript)?\s*\n([\s\S]*?)```/i)||s.match(/```(?:js|javascript)?\s*\n([\s\S]*)$/i);
+ return (m?m[1]:s).trim();
+}
+async function askBrain(messages,opts,onTok){
+ const req={messages,stream:true,temperature:opts.temperature==null?0.6:opts.temperature,max_tokens:opts.max||900,extra_body:{enable_thinking:false}};
+ if(opts.schema&&!engine.online)req.response_format={type:"json_object",schema:JSON.stringify(opts.schema)};
+ if(!engine.online&&isPhone)req.max_tokens=Math.min(req.max_tokens,1300);
+ const stream=await engine.chat.completions.create(req);let out="";
+ for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(onTok)onTok(out.length);if(gStopFlag){try{engine.interruptGenerate()}catch{}}}
+ return out;
+}
+
+/* steps list */
+let stepEls=[];
+function stepsReset(){$("gSteps").innerHTML="";stepEls=[]}
+function step(text,cls){
+ const last=stepEls[stepEls.length-1];if(last&&last.classList.contains("now")){last.classList.remove("now");last.classList.add("done")}
+ const li=document.createElement("li");li.textContent=text;if(cls)li.className=cls;$("gSteps").appendChild(li);stepEls.push(li);return li;
+}
+function stepsDone(){const last=stepEls[stepEls.length-1];if(last&&last.classList.contains("now")){last.classList.remove("now");last.classList.add("done")}}
+
+/* building and running games */
+async function libs(){
+ if(gLib)return gLib;
+ const [a,b]=await Promise.all([fetch("three.min.js").then(r=>{if(!r.ok)throw new Error("3D library missing");return r.text()}),fetch("game-engine.js").then(r=>{if(!r.ok)throw new Error("game engine missing");return r.text()})]);
+ return gLib={three:a,eng:b};
+}
+const noEnd=s=>String(s).replace(/<\/(script)/gi,"<\\/$1");
+function buildDoc(g,flags){
+ const run=flags.run||0;
+ const main=g.mode==="code"
+  ?'try{(new Function('+noEnd(JSON.stringify(g.code))+'))()}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}\nif(!K._begun)K.begin('+noEnd(JSON.stringify(g.title||"My Game"))+',"");'
+  :'try{KestrelGame.start('+JSON.stringify(g.spec).replace(/</g,"\\u003c")+')}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}';
+ return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+esc(g.title||"Game")+'</title></head><body>'+
+  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart})+'<\/script>'+
+  '<script>'+noEnd(gLib.three)+'<\/script><script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
+}
+function runGame(g,flags){
+ gRun++;const run=gRun;
+ if(!flags.autotest){$("stBody").classList.add("hasgame");$("stBody").scrollTop=0}
+ $("gEmpty").hidden=true;$("gFrame").hidden=false;
+ $("gFrame").srcdoc=buildDoc(g,Object.assign({},flags,{run}));
+ if(!flags.autotest)return Promise.resolve({type:"ok"});
+ return new Promise(res=>{
+  const t=setTimeout(()=>{if(gWait&&gWait.run===run){gWait=null;res({type:"timeout"})}},9000);
+  gWait={run,res:d=>{clearTimeout(t);res(d)}};
+ });
+}
+async function testGame(g){
+ $("gOver").hidden=false;$("gOver").textContent="Kestrel is test-playing your game…";
+ const r=await runGame(g,{autotest:true});
+ $("gOver").hidden=true;
+ if(r.type==="ok"&&g.mode==="code"&&r.objects<=2)return {type:"error",msg:"The scene is empty. Add meshes to K.scene, add lights with K.light(), and move the camera so things are visible."};
+ return r;
+}
+addEventListener("message",e=>{
+ const d=e.data;if(!d||d.kg!==1||e.source!==$("gFrame").contentWindow)return;
+ if(gWait&&d.run===gWait.run&&(d.type==="ok"||d.type==="error")){const w=gWait;gWait=null;w.res(d);return}
+ if(d.type==="restart"&&G)runGame(G,{autostart:true});
+ if(d.type==="error"&&G&&G.mode==="code"&&d.run===gRun&&!busy){step("Kestrel spotted a bug while you played: "+d.msg,"fix");offerFix(d.msg)}
+});
+function offerFix(msg){
+ const li=step("Tap to let Kestrel fix it","now");li.style.cursor="pointer";li.style.textDecoration="underline";
+ li.addEventListener("click",()=>{if(!busy)codeLoop(null,msg)},{once:true});
+}
+
+/* UI state */
+function brainName(){const m=MODELS.find(x=>x.id===cfg.model);return engine&&m?m.name:""}
+function strongBrain(){return !!engine&&(engine.online||["Qwen3-4B-q4f16_1-MLC","Qwen3-8B-q4f16_1-MLC","DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC"].includes(cfg.model))}
+function studioUI(){
+ const n=brainName();
+ $("stDot").classList.toggle("on",!!engine);
+ $("stBrain").textContent=n?"Brain: "+n:loading?"Brain: starting…":"Brain: off";
+ $("stBrainBtn").textContent=n?"Change brain":"Choose brain";
+ $("mQuick").setAttribute("aria-pressed",String(gMode==="quick"));$("mCode").setAttribute("aria-pressed",String(gMode==="code"));
+ $("gHint").textContent=gMode==="quick"
+  ?(engine?"Kestrel designs the game and the built-in 3D engine builds it. Always works, even offline with Mini.":"No brain is on, so Kestrel uses its game templates. Turn on a brain for games made from your words.")
+  :(!engine?"Code mode needs a brain. Choose one first.":strongBrain()?"Kestrel writes the whole game, test-plays it, and fixes its own bugs (up to 3 tries).":"This brain is small, so Code mode may fail. Quick mode always works. DeepSeek is best for Code mode.");
+ $("gMake").textContent=busy?"Working…":"Make game";$("gMake").disabled=busy;$("gStop").hidden=!busy;
+ const on=!!G&&!busy;
+ for(const id of ["gRestart","gBig","gSave","gChangeIn","gChangeBtn"])$(id).disabled=!on;
+ $("gTitle").textContent=G?G.title:"No game yet";
+ $("stBody").classList.toggle("hasgame",!!G);
+ $("gCodeBox").hidden=!(G&&G.mode==="code");if(G&&G.mode==="code")$("gCode").textContent=G.code;
+ renderGames();
+}
+function renderGames(){
+ if(!games.length){$("gList").innerHTML="";return}
+ $("gList").innerHTML="<h4>My games</h4>"+games.map(g=>'<div class="gitem"><button type="button" class="gt" data-gplay="'+esc(g.id)+'">'+esc(g.title)+'<small>'+(g.mode==="code"?"Code":"Quick")+'</small></button><button type="button" class="del" data-gdel="'+esc(g.id)+'" aria-label="Delete game">'+ic("x")+'</button></div>').join("");
+}
+function saveGame(g){g.updated=Date.now();games=[g,...games.filter(x=>x.id!==g.id)].slice(0,30);store.set("games",games)}
+function setBusy(v){busy=v;gStopFlag=false;studioUI();updateSend()}
+
+/* Quick mode: design → check → test → play */
+async function quickLoop(idea,change){
+ setBusy(true);stepsReset();
+ try{
+  await libs();
+  const guess=guessSpec(change?G.idea+". "+change:idea);
+  let spec=null,fixes=[];
+  if(!engine){
+   step("No brain on: using Kestrel's game templates","now");
+   spec=change?Object.assign({},G.spec,guessChanges(G.spec,change)):guess;
+  }else{
+   const li=step(change?"Kestrel is changing the design…":"Kestrel is designing your game…","now");
+   const msgs=[{role:"system",content:SPEC_SYS},{role:"user",content:EX_IDEA},{role:"assistant",content:JSON.stringify(EX_SPEC)},
+    {role:"user",content:change?"Current game:\n"+JSON.stringify(stripSpec(G.spec))+"\nChange request: "+change+"\nReply with the full updated JSON.":idea}];
+   let txt="",err="";
+   for(let attempt=1;attempt<=2&&!spec;attempt++){
+    try{txt=await askBrain(attempt===1?msgs:[...msgs,{role:"assistant",content:txt.slice(0,1500)},{role:"user",content:"That was not valid JSON ("+err+"). Reply with only the corrected JSON object."}],{schema:GAME_SCHEMA,max:700},n=>{li.textContent=(change?"Changing the design… ":"Designing your game… ")+n+" letters"});
+     spec=parseJSON(txt);
+    }catch(e){err=String(e&&e.message||e);if(gStopFlag)throw new Error("Stopped");if(attempt===1)step("Kestrel made a mistake in the design and is fixing it","fix")}
+   }
+   if(!spec){step("Kestrel couldn't fix the design, so it used a template","fix");spec=change?G.spec:guess}
+   step("Checking the design","now");
+   if(!change){
+    if(guess._hit.genre&&spec.genre!==guess.genre){fixes.push("game type");spec.genre=guess.genre}
+    if(guess._hit.theme&&spec.theme!==guess.theme){fixes.push("world");spec.theme=guess.theme}
+   }
+   for(const k of ["player","enemies","items","goal","world"])spec[k]=Object.assign({},guess[k],spec[k]||{});
+   if(spec.genre==="maze"&&spec.goal.type==="collect_all"&&!spec.items.count)spec.items.count=6;
+   if(spec.player&&spec.player.lives<1){spec.player.lives=3;fixes.push("lives")}
+   if(fixes.length)step("Kestrel fixed: "+fixes.join(", "),"fix");
+  }
+  spec=stripSpec(spec);
+  let g={id:change?G.id:uid(),mode:"quick",idea:change?G.idea+". "+change:idea,title:String(spec.title||guess.title).slice(0,40),spec};
+  step("Test-playing the game","now");
+  let r=await testGame(g);
+  if(r.type!=="ok"){
+   step("Found a problem: "+(r.msg||"the game didn't start")+". Fixing it","fix");
+   g.spec=stripSpec(Object.assign({},guess,{title:g.title}));r=await testGame(g);
+  }
+  if(r.type==="timeout"){step("This browser couldn't start 3D games. Try Safari on iOS 26, or Chrome","fail");return}
+  if(r.type!=="ok"){step("The game still won't start: "+(r.msg||""),"fail");return}
+  G=g;saveGame(G);step("Ready! Tap Play","now");stepsDone();
+  runGame(G,{});
+ }catch(e){step(String(e&&e.message||e)==="Stopped"?"Stopped":"Something went wrong: "+(e&&e.message||e),"fail")}
+ finally{setBusy(false)}
+}
+function stripSpec(s){const o=Object.assign({},s);delete o._hit;return o}
+function guessChanges(spec,change){
+ const t=change.toLowerCase(),o={};
+ const g=guessSpec(change);
+ if(g._hit.theme)o.theme=g.theme;
+ const en=Object.assign({},spec.enemies),it=Object.assign({},spec.items),pl=Object.assign({},spec.player);
+ if(/fast|quick|быстр/.test(t)&&/enem|враг/.test(t))en.speed=Math.min(10,(en.speed||4)+3);
+ if(/slow|медлен/.test(t)&&/enem|враг/.test(t))en.speed=Math.max(1,(en.speed||4)-2);
+ if(/more|больше/.test(t)&&/enem|враг/.test(t))en.count=Math.min(30,(en.count||5)+5);
+ if(/(fewer|less|меньше)/.test(t)&&/enem|враг/.test(t))en.count=Math.max(0,(en.count||5)-3);
+ if(/more|больше/.test(t)&&/coin|gem|star|item|монет/.test(t))it.count=Math.min(50,(it.count||10)+10);
+ if(/faster|быстрее/.test(t)&&!/enem|враг/.test(t))pl.speed=Math.min(10,(pl.speed||5)+2);
+ if(/jump|прыг/.test(t))pl.jump=true;
+ if(/life|lives|жизн/.test(t))pl.lives=Math.min(5,(pl.lives||3)+2);
+ o.enemies=en;o.items=it;o.player=pl;
+ return o;
+}
+
+/* Code mode: write → test → fix (3 tries) → play */
+async function codeLoop(change,crashMsg){
+ if(!engine){openModels();return}
+ setBusy(true);if(!crashMsg)stepsReset();
+ try{
+  await libs();
+  const idea=$("gIdea").value.trim()||(G&&G.idea)||"";
+  let code="",title=change||crashMsg?G.title:titleFrom(idea);
+  const li=step(crashMsg?"Kestrel is fixing the bug…":change?"Kestrel is changing the code…":"Kestrel is writing the game code…","now");
+  const prompt=crashMsg?"Here is the game code:\n```js\n"+G.code+"\n```\nIt crashed with this error: "+crashMsg+"\nFix the bug. Reply with the complete fixed code in one ```js block."
+   :change?"Here is the game code:\n```js\n"+G.code+"\n```\nChange it: "+change+"\nReply with the complete updated code in one ```js block."
+   :"Make this game: "+idea;
+  let txt=await askBrain([{role:"system",content:CODE_SYS},{role:"user",content:prompt}],{max:3000,temperature:0.5},n=>{li.textContent=(crashMsg?"Fixing the bug… ":change?"Changing the code… ":"Writing the game code… ")+n+" letters"});
+  code=extractCode(txt);
+  let g={id:G&&(change||crashMsg)?G.id:uid(),mode:"code",idea:change?(G.idea+". "+change):idea||G&&G.idea||"",title,code};
+  for(let attempt=1;attempt<=4;attempt++){
+   if(gStopFlag)throw new Error("Stopped");
+   step(attempt===1?"Test-playing the game":"Test-playing again","now");
+   const r=await testGame(g);
+   if(r.type==="ok"){G=g;saveGame(G);step("Ready! Tap Play","now");stepsDone();runGame(G,{});return}
+   if(r.type==="timeout"){step("The game froze or this browser can't start 3D games","fail");G=g;saveGame(G);return}
+   if(attempt===4){step("Kestrel couldn't fix it after 3 tries. Try Quick mode, or a simpler idea","fail");G=g;saveGame(G);studioUI();return}
+   const fl=step("Found a bug: "+r.msg+". Fixing it (try "+attempt+" of 3)","fix");
+   txt=await askBrain([{role:"system",content:CODE_SYS},{role:"user",content:"Here is the game code:\n```js\n"+g.code+"\n```\nWhen it ran, it crashed with this error: "+r.msg+(r.stack?"\nDetails: "+r.stack:"")+"\nFind and fix the bug. Reply with the complete fixed code in one ```js block."}],{max:3000,temperature:0.3},n=>{fl.textContent="Found a bug: "+String(r.msg).slice(0,90)+". Fixing it (try "+attempt+" of 3)… "+n+" letters"});
+   g=Object.assign({},g,{code:extractCode(txt)});
+  }
+ }catch(e){step(String(e&&e.message||e)==="Stopped"?"Stopped":"Something went wrong: "+(e&&e.message||e),"fail")}
+ finally{setBusy(false)}
+}
+function titleFrom(idea){return guessSpec(idea).title}
+
+/* studio events */
+function openStudio(){closeNav();studioUI();$("studio").showModal();if(!G&&!isPhone)$("gIdea").focus()}
+$("gameBtn").addEventListener("click",openStudio);$("studioBtn").addEventListener("click",openStudio);
+$("stClose").addEventListener("click",()=>{if(!busy){$("gWrap").classList.remove("big");$("studio").close()}});
+$("studio").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
+$("stBrainBtn").addEventListener("click",openModels);
+$("gChips").innerHTML=PRESETS.map(([l,i])=>'<button type="button" data-idea="'+esc(i)+'">'+esc(l)+'</button>').join("");
+$("gChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]");if(!b)return;$("gIdea").value=b.dataset.idea||K_pick(SURPRISE)});
+const K_pick=a=>a[Math.floor(Math.random()*a.length)];
+$("mQuick").addEventListener("click",()=>{gMode="quick";studioUI()});
+$("mCode").addEventListener("click",()=>{gMode="code";studioUI()});
+$("gMake").addEventListener("click",()=>{
+ if(busy)return;let idea=$("gIdea").value.trim();
+ if(!idea){idea=K_pick(SURPRISE);$("gIdea").value=idea}
+ G=null;gMode==="code"?codeLoop(null,null):quickLoop(idea,null);
+});
+$("gStop").addEventListener("click",()=>{gStopFlag=true;try{engine&&engine.interruptGenerate()}catch{}});
+$("gChange").addEventListener("submit",e=>{e.preventDefault();const c=$("gChangeIn").value.trim();if(!c||!G||busy)return;$("gChangeIn").value="";G.mode==="code"?codeLoop(c,null):quickLoop(null,c)});
+$("gRestart").addEventListener("click",()=>{if(G)runGame(G,{autostart:true})});
+$("gBig").addEventListener("click",()=>{$("gWrap").classList.add("big");$("gFrame").focus()});
+$("gSmall").addEventListener("click",()=>$("gWrap").classList.remove("big"));
+$("gSave").addEventListener("click",async()=>{
+ if(!G)return;await libs();
+ const blob=new Blob([buildDoc(G,{})],{type:"text/html"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=(G.title||"game").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"").toLowerCase()+".html";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+$("gList").addEventListener("click",e=>{
+ if(busy)return;
+ const p=e.target.closest("[data-gplay]"),d=e.target.closest("[data-gdel]");
+ if(d){if(d.dataset.sure!=="1"){d.dataset.sure="1";d.style.color="#e0434b";setTimeout(()=>{d.dataset.sure="";d.style.color=""},2500);return}
+  games=games.filter(g=>g.id!==d.dataset.gdel);store.set("games",games);if(G&&G.id===d.dataset.gdel)G=null;studioUI();return}
+ if(p){G=games.find(g=>g.id===p.dataset.gplay)||null;if(G){stepsReset();libs().then(()=>runGame(G,{}));$("gIdea").value=G.idea||""}studioUI()}
+});
 
 /* bring over chats from the earlier version */
 try{const old=JSON.parse(localStorage.getItem("myai:history")||"null");
