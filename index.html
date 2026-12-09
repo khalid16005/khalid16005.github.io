@@ -127,7 +127,7 @@ details.th[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 .send svg.i{stroke-width:2.2}
 .fine{text-align:center;font-size:12px;color:var(--muted);margin:8px 0 0}
 /* dialogs */
-dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);width:min(520px,94vw);padding:22px;box-shadow:0 20px 60px rgba(5,10,30,.35)}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90dvh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(5,10,30,.35)}
 dialog::backdrop{background:rgba(5,10,30,.5);backdrop-filter:blur(3px)}
 dialog h3{font:600 22px "Source Serif 4",serif;margin:0 0 4px}
 dialog .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
@@ -149,8 +149,12 @@ dialog .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
 .ptext{font-size:13px;color:var(--muted);margin-top:8px;min-height:1.3em;overflow-wrap:anywhere}
 .warn{background:light-dark(#fff4e0,#2b2110);border:1px solid light-dark(#f3c779,#6b5220);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 dialog label.f{display:block;font-weight:500;margin:14px 0 6px;font-size:14px}
-dialog input[type=text],dialog textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+dialog input[type=text],dialog input[type=password],dialog select,dialog textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
 dialog textarea{min-height:120px;resize:vertical}
+.sect{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
+.sect p{color:var(--muted);font-size:13px;margin:4px 0 0}.sect a{color:var(--acc2)}
+.model.top{border-color:light-dark(#b9c9f5,#2c3d7a)}
+.badge{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--acc);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -234,6 +238,16 @@ dialog textarea{min-height:120px;resize:vertical}
   <input type="text" id="sName" maxlength="40">
   <label class="f" for="sPrompt">Personality and rules</label>
   <textarea id="sPrompt"></textarea>
+  <div class="sect">
+   <label class="f" for="sKey">DeepSeek online: your free OpenRouter key</label>
+   <input type="password" id="sKey" placeholder="sk-or-v1-…" autocomplete="off" spellcheck="false">
+   <p>Get one free at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. It stays only on this device. In DeepSeek mode, your messages go to OpenRouter and DeepSeek.</p>
+   <label class="f" for="sOr">DeepSeek model</label>
+   <select id="sOr"></select>
+   <label class="f" for="sOrT">DeepSeek model when Think is on</label>
+   <select id="sOrT"></select>
+   <p id="orNote"></p>
+  </div>
   <div class="acts2">
    <button class="ghost danger" type="button" id="wipeBtn">Delete all chats</button>
    <button class="ghost" type="button" id="setCancel">Cancel</button>
@@ -245,6 +259,7 @@ dialog textarea{min-height:120px;resize:vertical}
 <script type="module">
 {
 const MODELS=[
+ {id:"online",name:"DeepSeek",info:"The real DeepSeek. Smartest by far. Needs internet and your free OpenRouter key (in Settings).",size:"Online",online:true},
  {id:"Llama-3.2-1B-Instruct-q4f16_1-MLC",name:"Mini",info:"Uses the least memory. Best start for iPhone.",size:"0.9 GB",phone:true},
  {id:"Qwen3-0.6B-q4f16_1-MLC",name:"Tiny",info:"Small, with a Think mode. Usually fine on iPhone.",size:"1.4 GB"},
  {id:"Qwen3-1.7B-q4f16_1-MLC",name:"Phone+",info:"Smarter, but may be too big for iPhone Safari.",size:"2 GB"},
@@ -252,6 +267,7 @@ const MODELS=[
  {id:"Qwen3-8B-q4f16_1-MLC",name:"Pro",info:"Computer with a good graphics card.",size:"5.7 GB"},
  {id:"DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",name:"DeepSeek R1",info:"DeepSeek's reasoning model, 7B. Computer with a good graphics card.",size:"5 GB"}
 ];
+const OR_FALLBACK=[{id:"deepseek/deepseek-chat-v3-0324:free",name:"DeepSeek V3",free:true},{id:"deepseek/deepseek-r1:free",name:"DeepSeek R1",free:true},{id:"deepseek/deepseek-chat",name:"DeepSeek V3 (paid)",free:false},{id:"deepseek/deepseek-r1",name:"DeepSeek R1 (paid)",free:false}];
 const DEFAULT_PROMPT="You are Kestrel, a friendly, honest and helpful assistant. Answer clearly. Use short paragraphs, and lists when they help. If you are not sure, say so.";
 const DEMO_CHAT={id:"demo",demo:true,title:"Example chat",msgs:[
  {role:"user",content:"Hi! Who are you?"},
@@ -276,6 +292,61 @@ let chats=store.get("chats",[]);
 let cur=store.get("cur",null);
 let engine=null,webllm=null,busy=false,pending=null,stickBottom=true,loading=false;
 const SAFE=/[?&]safe\b/.test(location.search);
+let orKey=store.get("orKey",""),orModel=store.get("orModel",""),orThink=store.get("orThink",""),orList=null;
+async function loadOrList(){
+ if(orList)return orList;
+ try{const r=await fetch("https://openrouter.ai/api/v1/models");const j=await r.json();
+  orList=(j.data||[]).filter(m=>String(m.id).startsWith("deepseek/")).map(m=>({id:m.id,name:String(m.name||m.id).replace(/^DeepSeek:\s*/,"").replace(/\s*\(free\)\s*/i," ").trim(),
+   free:String(m.id).endsWith(":free")||(m.pricing&&+m.pricing.prompt===0&&+m.pricing.completion===0)})).sort((a,b)=>b.free-a.free)}catch{}
+ if(!orList||!orList.length)orList=OR_FALLBACK;
+ const isR=m=>/r1|reason|think/i.test(m.id);
+ if(!orModel||!orList.some(m=>m.id===orModel))orModel=(orList.find(m=>m.free&&!isR(m))||orList.find(m=>!isR(m))||orList[0]).id;
+ if(!orThink||!orList.some(m=>m.id===orThink))orThink=(orList.find(m=>m.free&&isR(m))||orList.find(isR)||orList[0]).id;
+ return orList;
+}
+async function* orRead(res,signal){
+ const rd=res.body.getReader(),dec=new TextDecoder();let buf="",inThink=false;
+ try{
+  for(;;){
+   const {done,value}=await rd.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});
+   let nl;
+   while((nl=buf.indexOf("\n"))>=0){
+    const line=buf.slice(0,nl).trim();buf=buf.slice(nl+1);
+    if(!line.startsWith("data:"))continue;
+    const data=line.slice(5).trim();if(data==="[DONE]"){if(inThink)yield {choices:[{delta:{content:"</think>"}}]};return}
+    let j;try{j=JSON.parse(data)}catch{continue}
+    if(j.error)throw new Error(j.error.message||"DeepSeek stopped with an error");
+    const d=j.choices&&j.choices[0]&&j.choices[0].delta||{};
+    const r=d.reasoning||d.reasoning_content,c=d.content;
+    if(r){yield {choices:[{delta:{content:(inThink?"":"<think>")+r}}]};inThink=true}
+    if(c){yield {choices:[{delta:{content:(inThink?"</think>":"")+c}}]};inThink=false}
+   }
+  }
+  if(inThink)yield {choices:[{delta:{content:"</think>"}}]};
+ }catch(e){if(e&&e.name==="AbortError")return;throw e}
+}
+function makeOnline(){
+ const e={online:true,ctrl:null,unload:async()=>{},interruptGenerate(){if(e.ctrl)e.ctrl.abort()}};
+ e.chat={completions:{create:async req=>{
+  if(navigator.onLine===false)throw new Error("You're offline. DeepSeek needs internet. Choose Mini to chat offline");
+  await loadOrList();
+  e.ctrl=new AbortController();
+  const think=req.extra_body&&req.extra_body.enable_thinking;
+  const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",signal:e.ctrl.signal,
+   headers:{"Authorization":"Bearer "+orKey,"Content-Type":"application/json","X-Title":"Kestrel"},
+   body:JSON.stringify({model:think?orThink:orModel,messages:req.messages,stream:true,temperature:req.temperature})});
+  if(!res.ok){
+   let msg="";try{msg=(await res.json()).error.message}catch{}
+   throw new Error(res.status===401?"Your OpenRouter key isn't working. Check it in Settings":
+    res.status===429?"DeepSeek's free limit is used up for now. Try again later, or choose Mini":
+    res.status===402?"This DeepSeek model needs credits. Pick a model marked (free) in Settings":
+    "DeepSeek error "+res.status+(msg?": "+msg:""));
+  }
+  return orRead(res,e.ctrl.signal);
+ }}};
+ return e;
+}
 let bad=store.get("bad",[]);
 const crashed=store.get("starting",null);
 if(crashed){if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
@@ -369,7 +440,8 @@ function renderStatus(){
   $("statusText").textContent=engine&&m?m.name+" is ready":"No model loaded";
   $("chipText").textContent=engine&&m?m.name:"Choose model";
  }
- $("fine").textContent=navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
+ $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
+  navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
  $("brandName").textContent=cfg.name;document.title=cfg.name;
 }
 function updateSend(){
@@ -382,16 +454,25 @@ function renderAll(){renderSide();renderMain();renderStatus()}
 
 /* model loading */
 function openModels(){
- const pick=cfg.model||(isPhone?MODELS[0].id:MODELS[3].id);
- $("models").innerHTML=MODELS.map(m=>'<label class="model"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
-  '><span><b>'+esc(m.name)+(m.phone&&isPhone?" · recommended":"")+'</b><small>'+(bad.includes(m.id)?'<span style="color:#e0434b">Crashed on this device before. </span>':"")+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
+ const pick=cfg.model||(orKey?"online":isPhone?"Llama-3.2-1B-Instruct-q4f16_1-MLC":"Qwen3-4B-q4f16_1-MLC");
+ $("models").innerHTML=MODELS.map(m=>'<label class="model'+(m.online?" top":"")+'"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
+  '><span><b>'+esc(m.name)+(m.online?'<span class="badge">Smartest</span>':"")+(m.phone&&isPhone?" · best offline":"")+'</b><small>'+(bad.includes(m.id)?'<span style="color:#e0434b">Crashed on this device before. </span>':"")+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
  $("ptext").textContent="";$("prog").hidden=true;
- getLib().then(async w=>{for(const m of MODELS){try{if(await w.hasModelInCache(m.id)){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
+ getLib().then(async w=>{for(const m of MODELS){if(m.online)continue;try{if(await w.hasModelInCache(m.id)){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
  if(!("gpu" in navigator)){$("warn").hidden=false;$("warn").textContent="This browser can't run AI models yet (it needs WebGPU). On iPhone, update to iOS 26 or newer and use Safari. On a computer, use a recent Chrome or Edge.";$("loadBtn").disabled=true}
  $("modelDlg").showModal();
 }
 async function startModel(id,quiet){
- if(loading)return;loading=true;
+ if(loading)return;
+ if(id==="online"){
+  if(!orKey){if(!quiet){$("ptext").textContent="First add your free OpenRouter key in Settings.";$("modelDlg").close();openSettings(true)}return false}
+  if(engine&&!engine.online){try{await engine.unload()}catch{}}
+  engine=makeOnline();cfg.model=id;store.set("cfg",cfg);notice="";renderStatus();loadOrList();
+  if(!quiet)$("modelDlg").close();
+  if(pending){const p=pending;pending=null;send(p)}
+  return true;
+ }
+ loading=true;
  const show=r=>{const pc=Math.round((r.progress||0)*100);
   if(quiet){$("chipText").textContent="Starting "+pc+"%";$("statusText").textContent="Starting Kestrel… "+pc+"%"}
   else{$("progFill").style.width=pc+"%";$("ptext").textContent=r.text||""}};
@@ -418,6 +499,7 @@ async function load(){
  $("loadBtn").disabled=false;
 }
 async function autoStart(){
+ if(cfg.model==="online"){if(orKey)startModel("online",true);return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
  try{const w=await getLib();if(await w.hasModelInCache(cfg.model))startModel(cfg.model,true)}catch{}
 }
@@ -495,9 +577,26 @@ $("thinkBtn").addEventListener("click",()=>{const v=$("thinkBtn").getAttribute("
 $("modelChip").addEventListener("click",openModels);$("statusBtn").addEventListener("click",()=>{closeNav();openModels()});
 $("loadBtn").addEventListener("click",load);
 $("modelCancel").addEventListener("click",()=>{pending=null;$("modelDlg").close()});
-$("setBtn").addEventListener("click",()=>{closeNav();$("sName").value=cfg.name;$("sPrompt").value=cfg.prompt;$("wipeBtn").textContent="Delete all chats";$("setDlg").showModal()});
+function fillOr(){
+ const opt=sel=>orList.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?" selected":"")+'>'+esc(m.name)+(m.free?" (free)":"")+'</option>').join("");
+ $("sOr").innerHTML=opt(orModel);$("sOrT").innerHTML=opt(orThink);
+ $("orNote").textContent=orList===OR_FALLBACK?"Couldn't load the latest DeepSeek list, so this is a saved list.":"Models marked (free) cost nothing. They have a daily limit.";
+}
+function openSettings(focusKey){
+ closeNav();$("sName").value=cfg.name;$("sPrompt").value=cfg.prompt;$("sKey").value=orKey;$("wipeBtn").textContent="Delete all chats";
+ $("sOr").innerHTML='<option>Loading…</option>';$("sOrT").innerHTML='<option>Loading…</option>';
+ loadOrList().then(fillOr);
+ $("setDlg").showModal();if(focusKey)$("sKey").focus();
+}
+$("setBtn").addEventListener("click",()=>openSettings(false));
 $("setCancel").addEventListener("click",()=>$("setDlg").close());
-$("setForm").addEventListener("submit",e=>{e.preventDefault();cfg.name=$("sName").value.trim()||"Kestrel";cfg.prompt=$("sPrompt").value.trim()||DEFAULT_PROMPT;store.set("cfg",cfg);$("setDlg").close();renderAll()});
+$("setForm").addEventListener("submit",e=>{e.preventDefault();cfg.name=$("sName").value.trim()||"Kestrel";cfg.prompt=$("sPrompt").value.trim()||DEFAULT_PROMPT;store.set("cfg",cfg);
+ const k=$("sKey").value.trim(),had=!!orKey;orKey=k;store.set("orKey",k);
+ if(orList&&$("sOr").value&&orList.some(m=>m.id===$("sOr").value)){orModel=$("sOr").value;orThink=$("sOrT").value;store.set("orModel",orModel);store.set("orThink",orThink)}
+ $("setDlg").close();
+ if(k&&!had&&!busy)startModel("online",true);
+ else if(!k&&engine&&engine.online){engine=null;cfg.model=null;store.set("cfg",cfg)}
+ renderAll()});
 $("wipeBtn").addEventListener("click",()=>{const b=$("wipeBtn");
  if(b.textContent!=="Tap again to confirm"){b.textContent="Tap again to confirm";return}
  chats=[];cur=null;save();$("setDlg").close();renderAll()});
