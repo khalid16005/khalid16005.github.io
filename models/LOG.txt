@@ -1,0 +1,33 @@
+Run Tue Dec 15 11:00:47 UTC 2026
+Files listed: 30
+mlc-chat-config.json code=0 size=2329
+ndarray-cache-b16.json code=0 size=66395
+ndarray-cache.json code=0 size=67081
+params_shard_0.bin code=0 size=131334144
+params_shard_1.bin code=0 size=16777216
+params_shard_10.bin code=0 size=16777216
+params_shard_11.bin code=0 size=25444352
+params_shard_12.bin code=0 size=31854592
+params_shard_13.bin code=0 size=30679040
+params_shard_14.bin code=0 size=32116736
+params_shard_15.bin code=0 size=16777216
+params_shard_16.bin code=0 size=25444352
+params_shard_17.bin code=0 size=31854592
+params_shard_18.bin code=0 size=30679040
+params_shard_19.bin code=0 size=32116736
+params_shard_2.bin code=0 size=31498240
+params_shard_20.bin code=0 size=16777216
+params_shard_21.bin code=0 size=25444352
+params_shard_3.bin code=0 size=30679040
+params_shard_4.bin code=0 size=32116736
+params_shard_5.bin code=0 size=16777216
+params_shard_6.bin code=0 size=25444352
+params_shard_7.bin code=0 size=31854592
+params_shard_8.bin code=0 size=30679040
+params_shard_9.bin code=0 size=32116736
+tensor-cache.json code=0 size=67081
+tokenizer.json code=0 size=9085657
+tokenizer_config.json code=0 size=54528
+Llama-3.2-1B-Instruct-q4f32_1_cs1k-webgpu.wasm code=0 size=6181403
+TOO BIG FOR GITHUB: models/Llama-3.2-1B-Instruct-q4f32_1-MLC/resolve/main/params_shard_0.bin 131334144
+553M	models
