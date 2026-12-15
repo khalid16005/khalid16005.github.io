@@ -1,6 +1,6 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v4";
+const VERSION = "kestrel-site-v5";
 const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js"];
 const LIB = "./web-llm.js";
 const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -26,6 +26,8 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  // Model files are big: the AI library saves them itself, so don't save a second copy here.
+  if (url.origin === location.origin && url.pathname.includes("/models/")) return;
   if (url.origin === location.origin) {
     if (req.mode === "navigate") {
       // Newest page when online, saved page when offline.

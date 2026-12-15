@@ -365,7 +365,7 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
 {
 const MODELS=[
  {id:"online",name:"DeepSeek",info:"The real DeepSeek. Smartest by far. Needs internet and your free OpenRouter key (in Settings).",size:"Online",online:true},
- {id:"Llama-3.2-1B-Instruct-q4f16_1-MLC",name:"Mini",info:"Uses the least memory. Best start for iPhone.",size:"0.9 GB",phone:true},
+ {id:"Llama-3.2-1B-Instruct-q4f16_1-MLC",name:"Mini",info:"Uses the least memory. Downloads from your own Kestrel website. Best for iPhone.",size:"0.9 GB",phone:true},
  {id:"Qwen3-0.6B-q4f16_1-MLC",name:"Tiny",info:"Small, with a Think mode. Usually fine on iPhone.",size:"1.4 GB"},
  {id:"Qwen3-1.7B-q4f16_1-MLC",name:"Phone+",info:"Smarter, but may be too big for iPhone Safari.",size:"2 GB"},
  {id:"Qwen3-4B-q4f16_1-MLC",name:"Smart",info:"Noticeably smarter. Newest phones, laptops.",size:"3.4 GB"},
@@ -456,7 +456,7 @@ let bad=store.get("bad",[]);
 const crashed=store.get("starting",null);
 if(crashed){if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
 let notice=crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="5";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="6";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -565,7 +565,7 @@ function openModels(){
  $("models").innerHTML=MODELS.map(m=>'<label class="model'+(m.online?" top":"")+'"><input type="radio" name="model" value="'+m.id+'"'+(m.id===pick?" checked":"")+
   '><span><b>'+esc(m.name)+(m.online?'<span class="badge">Smartest</span>':"")+(m.phone&&isPhone?" · best offline":"")+'</b><small>'+(bad.includes(m.id)?'<span style="color:#e0434b">Crashed on this device before. </span>':"")+esc(m.info)+'</small></span><span class="size" data-size="'+m.id+'">'+m.size+'</span></label>').join("");
  if(!loading){$("ptext").textContent="";$("prog").hidden=true}
- getLib().then(async w=>{for(const m of MODELS){if(m.online)continue;try{if(await w.hasModelInCache(m.id)||await w.hasModelInCache(realId(m.id,false))){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
+ getLib().then(async w=>{for(const m of MODELS){if(m.online)continue;try{if(await inCache(w,m.id)){const el=document.querySelector('[data-size="'+m.id+'"]');if(el)el.innerHTML=esc(m.size)+"<em>Downloaded</em>"}}catch{}}}).catch(()=>{});
  if(!("gpu" in navigator)){$("warn").hidden=false;$("warn").textContent="This browser can't run on-device models (it needs WebGPU: iPhone with iOS 26 or newer in Safari, or Chrome on a computer). You can still choose DeepSeek, which runs online.";}
  $("modelDlg").showModal();
 }
@@ -580,6 +580,25 @@ async function checkGPU(){
  return gpuInfo={ok:true,f16:ad.features.has("shader-f16")};
 }
 const realId=(id,f16)=>f16?id:id.replace("q4f16_1","q4f32_1");
+/* models copied onto this website, so they download from here instead of huggingface.co */
+const MIRROR={"Llama-3.2-1B-Instruct-q4f16_1-MLC":{id:"Llama-3.2-1B-Instruct-q4f32_1-MLC",wasm:"Llama-3.2-1B-Instruct-q4f32_1_cs1k-webgpu.wasm"}};
+const mirrorOk={};
+async function mirrorFor(id){
+ const m=MIRROR[id];if(!m)return null;
+ if(mirrorOk[id]!=null)return mirrorOk[id]?m:null;
+ try{const r=await withTimeout(fetch("models/"+m.id+"/resolve/main/mlc-chat-config.json",{cache:"no-cache"}),8000,"t");mirrorOk[id]=r.ok}catch{mirrorOk[id]=false}
+ return mirrorOk[id]?m:null;
+}
+function mirrorConfig(w,m){
+ const base=w.prebuiltAppConfig,orig=base.model_list.find(x=>x.model_id===m.id)||{};
+ const rec=Object.assign({},orig,{model_id:m.id,model:new URL("models/"+m.id+"/resolve/main/",location.href).href,model_lib:new URL("models/"+m.id+"/"+m.wasm,location.href).href});
+ return Object.assign({},base,{model_list:[rec,...base.model_list.filter(x=>x.model_id!==m.id)]});
+}
+async function inCache(w,id){
+ const mir=await mirrorFor(id);
+ try{if(mir&&await w.hasModelInCache(mir.id,mirrorConfig(w,mir)))return true}catch{}
+ try{return await w.hasModelInCache(id)||await w.hasModelInCache(realId(id,false))}catch{return false}
+}
 async function startModel(id,quiet){
  if(quiet&&loading)return false;
  if(id==="online"){
@@ -607,11 +626,13 @@ async function startModel(id,quiet){
   say("Checking your device…",0);
   const gi=await checkGPU();lastTick=Date.now();
   if(!gi.ok){clearInterval(watch);return fail(gi.msg)}
-  const rid=realId(id,gi.f16);
+  let rid=realId(id,gi.f16),appConfig;
+  const mir=await mirrorFor(id);lastTick=Date.now();
+  if(mir){rid=mir.id;appConfig=mirrorConfig(w,mir)}
   if(engine){try{await engine.unload()}catch{}engine=null;renderStatus()}
-  say(navigator.onLine===false?"Opening the saved model…":"Connecting to the download…",0);
+  say(navigator.onLine===false?"Opening the saved model…":mir?"Downloading from your Kestrel website…":"Connecting to the download…",0);
   store.set("starting",id);
-  const e=await w.CreateMLCEngine(rid,{initProgressCallback:r=>{lastTick=Date.now();say(r.text||"Downloading…",Math.round((r.progress||0)*100))}},isPhone?{context_window_size:2048}:undefined);
+  const e=await w.CreateMLCEngine(rid,{appConfig,initProgressCallback:r=>{lastTick=Date.now();say(r.text||"Downloading…",Math.round((r.progress||0)*100))}},isPhone?{context_window_size:2048}:undefined);
   clearInterval(watch);
   if(!live()){try{await e.unload()}catch{}return false}
   engine=e;store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);
@@ -639,7 +660,7 @@ async function load(){
 async function autoStart(){
  if(cfg.model==="online"){if(orKey)startModel("online",true);return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
- try{const w=await getLib();if(await w.hasModelInCache(cfg.model)||await w.hasModelInCache(realId(cfg.model,false)))startModel(cfg.model,true)}catch{}
+ try{const w=await getLib();if(await inCache(w,cfg.model))startModel(cfg.model,true)}catch{}
 }
 
 /* chatting */
