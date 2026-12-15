@@ -1,0 +1,3 @@
+# Models copied onto this website so Kestrel can download them from here.
+# Format: <model folder on huggingface.co/mlc-ai> <model program file>
+Llama-3.2-1B-Instruct-q4f32_1-MLC Llama-3.2-1B-Instruct-q4f32_1_cs1k-webgpu.wasm

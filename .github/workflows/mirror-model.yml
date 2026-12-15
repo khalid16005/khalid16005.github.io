@@ -1,0 +1,43 @@
+name: Copy AI model to this website
+on:
+  push:
+    paths: ["models/mirror.txt", ".github/workflows/mirror-model.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mirror-model
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download model files
+        run: |
+          set -euo pipefail
+          while read -r repo wasm; do
+            case "${repo:-#}" in \#*) continue;; esac
+            dir="models/$repo/resolve/main"
+            mkdir -p "$dir"
+            curl -fsSL --retry 5 "https://huggingface.co/api/models/mlc-ai/$repo" -o /tmp/info.json
+            python3 -c "import json;print('\n'.join(s['rfilename'] for s in json.load(open('/tmp/info.json'))['siblings']))" > /tmp/files.txt
+            while read -r f; do
+              case "$f" in *.md|.gitattributes|*/*) continue;; esac
+              [ -s "$dir/$f" ] || curl -fsSL --retry 5 -o "$dir/$f" "https://huggingface.co/mlc-ai/$repo/resolve/main/$f"
+            done < /tmp/files.txt
+            [ -s "models/$repo/$wasm" ] || curl -fsSL --retry 5 -o "models/$repo/$wasm" "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_87/base/$wasm"
+            du -sh "models/$repo" > "models/$repo/SIZE.txt"
+            find "models/$repo" -type f -size +95M > /tmp/big.txt || true
+            if [ -s /tmp/big.txt ]; then echo "Files too big for GitHub:"; cat /tmp/big.txt; exit 1; fi
+          done < models/mirror.txt
+          du -sh models > models/TOTAL.txt
+          cat models/TOTAL.txt
+      - name: Save to the website
+        run: |
+          git config user.name "kestrel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models
+          git commit -m "Copy AI model files for Kestrel" || exit 0
+          git push
