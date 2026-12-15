@@ -1,6 +1,6 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v5";
+const VERSION = "kestrel-site-v6";
 const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js"];
 const LIB = "./web-llm.js";
 const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -27,7 +27,10 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
 
   // Model files are big: the AI library saves them itself, so don't save a second copy here.
-  if (url.origin === location.origin && url.pathname.includes("/models/")) return;
+  if (url.origin === location.origin && url.pathname.includes("/models/")) {
+    if (url.pathname.endsWith(".bin")) e.respondWith(modelFile(req.url));
+    return;
+  }
   if (url.origin === location.origin) {
     if (req.mode === "navigate") {
       // Newest page when online, saved page when offline.
@@ -62,3 +65,28 @@ self.addEventListener("fetch", e => {
   }
   // Everything else (the AI model download) is handled by the AI library's own storage.
 });
+
+// GitHub allows at most 100 MB per file, so big model files are stored in parts.
+// When the AI library asks for such a file, join the parts into one download.
+async function modelFile(u) {
+  const plain = await fetch(u);
+  if (plain.status !== 404) return plain;
+  const listRes = await fetch(u + ".parts.json", { cache: "no-cache" });
+  if (!listRes.ok) return plain;
+  const info = await listRes.json();
+  const base = u.slice(0, u.lastIndexOf("/") + 1);
+  const body = new ReadableStream({
+    async start(ctrl) {
+      try {
+        for (const p of info.parts) {
+          const r = await fetch(base + p);
+          if (!r.ok) throw new Error("Missing model part " + p);
+          const rd = r.body.getReader();
+          for (;;) { const { done, value } = await rd.read(); if (done) break; ctrl.enqueue(value); }
+        }
+        ctrl.close();
+      } catch (err) { ctrl.error(err); }
+    }
+  });
+  return new Response(body, { status: 200, headers: { "Content-Type": "application/octet-stream", "Content-Length": String(info.size) } });
+}

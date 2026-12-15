@@ -456,7 +456,7 @@ let bad=store.get("bad",[]);
 const crashed=store.get("starting",null);
 if(crashed){if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
 let notice=crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="6";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="7";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -628,7 +628,14 @@ async function startModel(id,quiet){
   if(!gi.ok){clearInterval(watch);return fail(gi.msg)}
   let rid=realId(id,gi.f16),appConfig;
   const mir=await mirrorFor(id);lastTick=Date.now();
-  if(mir){rid=mir.id;appConfig=mirrorConfig(w,mir)}
+  if(mir){rid=mir.id;appConfig=mirrorConfig(w,mir);
+   // big model files are joined by the offline helper, so make sure it is running
+   if("serviceWorker" in navigator&&!navigator.serviceWorker.controller){
+    say("Getting the download helper ready…",0);
+    try{await withTimeout(navigator.serviceWorker.ready,15000,"t");
+     if(!navigator.serviceWorker.controller)await withTimeout(new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r,{once:true})),8000,"t")}catch{}
+    if(!navigator.serviceWorker.controller){clearInterval(watch);return fail("Kestrel's download helper isn't ready yet. Close Kestrel, open it again, and tap Download and start.")}
+   }}
   if(engine){try{await engine.unload()}catch{}engine=null;renderStatus()}
   say(navigator.onLine===false?"Opening the saved model…":mir?"Downloading from your Kestrel website…":"Connecting to the download…",0);
   store.set("starting",id);

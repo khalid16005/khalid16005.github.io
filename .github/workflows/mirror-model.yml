@@ -28,6 +28,7 @@ jobs:
             while read -r f; do
               case "$f" in *.md|.gitattributes|*/*) continue;; esac
               [ -s "$dir/$f" ] && continue
+              [ -s "$dir/$f.parts.json" ] && continue
               curl -fsSL --retry 5 -o "$dir/$f" "https://huggingface.co/mlc-ai/$repo/resolve/main/$f"
               code=$?
               echo "$f code=$code size=$(stat -c %s "$dir/$f" 2>/dev/null || echo 0)" >> $LOG
@@ -35,8 +36,15 @@ jobs:
             curl -fsSL --retry 5 -o "models/$repo/$wasm" "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_87/base/$wasm"
             echo "$wasm code=$? size=$(stat -c %s "models/$repo/$wasm" 2>/dev/null || echo 0)" >> $LOG
           done < models/mirror.txt
-          mkdir -p /tmp/toobig
-          find models -type f -size +95M | while read -r big; do echo "TOO BIG FOR GITHUB: $big $(stat -c %s "$big")" >> $LOG; mkdir -p "/tmp/toobig/$(dirname "$big")"; mv "$big" "/tmp/toobig/$big"; done
+          # GitHub allows at most 100 MB per file, so split bigger files into parts.
+          # Kestrel's offline helper joins the parts back together when the model downloads.
+          find models -type f -size +95M ! -name "*.part*" | while read -r big; do
+            size=$(stat -c %s "$big")
+            split -b 60M -d -a 1 "$big" "$big.part"
+            python3 -c "import json,glob,os,sys;b=sys.argv[1];ps=sorted(glob.glob(b+'.part*'));json.dump({'size':int(sys.argv[2]),'parts':[os.path.basename(p) for p in ps]},open(b+'.parts.json','w'))" "$big" "$size"
+            rm "$big"
+            echo "SPLIT: $big $size into $(ls "$big".part? | wc -l) parts" >> $LOG
+          done
           find models -type f -size 0 -delete
           du -sh models >> $LOG
           cat $LOG
