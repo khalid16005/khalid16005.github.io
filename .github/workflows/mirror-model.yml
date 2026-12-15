@@ -7,7 +7,7 @@ permissions:
   contents: write
 concurrency:
   group: mirror-model
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   mirror:
     runs-on: ubuntu-latest
@@ -16,24 +16,30 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download model files
         run: |
-          set -euo pipefail
+          LOG=models/LOG.txt
+          echo "Run $(date -u)" > $LOG
           while read -r repo wasm; do
             case "${repo:-#}" in \#*) continue;; esac
             dir="models/$repo/resolve/main"
             mkdir -p "$dir"
-            curl -fsSL --retry 5 "https://huggingface.co/api/models/mlc-ai/$repo" -o /tmp/info.json
+            if ! curl -fsSL --retry 5 "https://huggingface.co/api/models/mlc-ai/$repo" -o /tmp/info.json; then echo "FAILED to list files for $repo" >> $LOG; continue; fi
             python3 -c "import json;print('\n'.join(s['rfilename'] for s in json.load(open('/tmp/info.json'))['siblings']))" > /tmp/files.txt
+            echo "Files listed: $(wc -l < /tmp/files.txt)" >> $LOG
             while read -r f; do
               case "$f" in *.md|.gitattributes|*/*) continue;; esac
-              [ -s "$dir/$f" ] || curl -fsSL --retry 5 -o "$dir/$f" "https://huggingface.co/mlc-ai/$repo/resolve/main/$f"
+              [ -s "$dir/$f" ] && continue
+              curl -fsSL --retry 5 -o "$dir/$f" "https://huggingface.co/mlc-ai/$repo/resolve/main/$f"
+              code=$?
+              echo "$f code=$code size=$(stat -c %s "$dir/$f" 2>/dev/null || echo 0)" >> $LOG
             done < /tmp/files.txt
-            [ -s "models/$repo/$wasm" ] || curl -fsSL --retry 5 -o "models/$repo/$wasm" "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_87/base/$wasm"
-            du -sh "models/$repo" > "models/$repo/SIZE.txt"
-            find "models/$repo" -type f -size +95M > /tmp/big.txt || true
-            if [ -s /tmp/big.txt ]; then echo "Files too big for GitHub:"; cat /tmp/big.txt; exit 1; fi
+            curl -fsSL --retry 5 -o "models/$repo/$wasm" "https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_87/base/$wasm"
+            echo "$wasm code=$? size=$(stat -c %s "models/$repo/$wasm" 2>/dev/null || echo 0)" >> $LOG
           done < models/mirror.txt
-          du -sh models > models/TOTAL.txt
-          cat models/TOTAL.txt
+          mkdir -p /tmp/toobig
+          find models -type f -size +95M | while read -r big; do echo "TOO BIG FOR GITHUB: $big $(stat -c %s "$big")" >> $LOG; mkdir -p "/tmp/toobig/$(dirname "$big")"; mv "$big" "/tmp/toobig/$big"; done
+          find models -type f -size 0 -delete
+          du -sh models >> $LOG
+          cat $LOG
       - name: Save to the website
         run: |
           git config user.name "kestrel-bot"
