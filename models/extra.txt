@@ -2,3 +2,5 @@
 # Format: <download address> <where to save it>
 https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task hand/hand_landmarker.task
 https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task hand/face_landmarker.task
+https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite hand/efficientnet_lite0.tflite
+https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite hand/efficientdet_lite0.tflite
