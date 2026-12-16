@@ -76,6 +76,9 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain}
 .ans h3,.ans h4{font:600 18px/1.3 Inter,sans-serif;margin:1.1em 0 .5em}
 .ans ul,.ans ol{margin:0 0 .85em;padding-left:1.4em}.ans li{margin:.25em 0;padding-left:.2em}
 .ans li::marker{color:var(--acc2)}
+.ans .katex-display{margin:.4em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.ans .katex{font-size:1.08em}
+.ans code.tex{background:none;padding:0}
 .ans code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ub);padding:1px 5px;border-radius:5px}
 .code{background:var(--code);border-radius:12px;margin:0 0 .9em;overflow:hidden;border:1px solid light-dark(transparent,#24305a)}
 .code header{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#111a36;color:#9fb0dc;font:12px Inter,sans-serif}
@@ -308,7 +311,14 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 :root[data-skin=sunset]{--bg:light-dark(#fff6ef,#1a0f0b);--side:light-dark(#ffeadd,#241510);--card:light-dark(#ffffff,#2a1912);--ink:light-dark(#2a140b,#ffeadf);--muted:light-dark(#7a5848,#d1a993);--line:light-dark(#f5d6c3,#4a2a1d);--ub:light-dark(#ffe0cc,#3d2216);--hover:light-dark(#ffe4d3,#382016);--acc:#e8572a;--acc2:light-dark(#d4481d,#ff9a6b)}
 :root[data-skin=candy]{--bg:light-dark(#fff3f9,#1d0c16);--side:light-dark(#ffe4f2,#28101e);--card:light-dark(#ffffff,#301424);--ink:light-dark(#3a0f27,#ffe6f3);--muted:light-dark(#8a5470,#e0a8c6);--line:light-dark(#fbd0e6,#4d1e36);--ub:light-dark(#ffd6ec,#43172f);--hover:light-dark(#ffdcee,#3d162b);--acc:#e0459b;--acc2:light-dark(#c92f85,#ff8cc8)}
 /* toolbox */
-.tseg{grid-template-columns:repeat(3,1fr);margin:6px 0 12px}
+.tseg{grid-template-columns:repeat(3,1fr);margin:6px 0 12px}.tseg button{display:flex;align-items:center;justify-content:center;gap:6px}.tseg svg.i{width:17px;height:17px}
+.gbar button svg.i{width:16px;height:16px}
+.via svg.i{width:14px;height:14px;vertical-align:-2px;margin-right:4px;color:#16a34a}
+.toast{display:flex;align-items:center;gap:10px}.toast svg{width:22px;height:22px;border-radius:6px;flex:none}
+.trophies{display:flex;flex-wrap:wrap;gap:8px}.trophies span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--hover);color:var(--muted)}
+.trophies span.got{background:linear-gradient(145deg,#fde68a,#f59e0b);color:#7c2d12;box-shadow:0 4px 12px rgba(245,158,11,.35)}
+.trophies span svg.i{width:22px;height:22px}
+.moodbadge svg{width:26px;height:26px;color:var(--acc2)}
 .tnotes{display:grid;gap:6px;margin-bottom:10px;max-height:34dvh;overflow-y:auto}
 .tnotes .gitem small{display:block;margin:2px 0 0}
 .tbig{font:600 clamp(40px,12vw,64px)/1.1 Inter,sans-serif;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -328,6 +338,18 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 .lkeys button{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font:500 28px Inter,sans-serif}
 .lkeys button:active{background:rgba(255,255,255,.25)}
 .lforget{color:#9fb0dc;font-size:13px;margin-top:6px}
+.imgs{margin-top:10px;display:grid;gap:10px}.imgs.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.imgf{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.imgwrap{position:relative;aspect-ratio:1;background:linear-gradient(110deg,var(--hover) 30%,var(--card) 50%,var(--hover) 70%);background-size:200% 100%;animation:sh 1.6s linear infinite}
+.imgwrap.ok,.imgwrap.bad{animation:none;background:var(--hover)}
+.imgwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+.imgwrap.ok img{opacity:1}.imgwrap.bad img{display:none}
+.imgload,.imgerr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;font:13px Inter,sans-serif;color:var(--muted)}
+.imgwrap.ok .imgload,.imgwrap.bad .imgload,.imgerr{display:none}.imgwrap.bad .imgerr{display:grid}
+.imgf figcaption{display:flex;gap:8px;align-items:center;padding:6px 10px;font:12px Inter,sans-serif;color:var(--muted)}
+.imgf figcaption span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imgf figcaption button,.imgf figcaption a{color:var(--acc2);font-weight:600;font-size:12px;text-decoration:none}
+#imgFind{display:flex;align-items:center;gap:6px}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -358,6 +380,20 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+ <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 14.2A5.5 5.5 0 0 1 21.5 20"/></symbol>
+ <symbol id="i-ar" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M12 7l5 2.8v5.4L12 18l-5-2.8V9.8Z"/><path d="M7 9.8l5 2.8 5-2.8M12 12.6V18"/></symbol>
+ <symbol id="i-dance" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6l-3.5 5M12 12.5l3.5 5M7 9l5-1.5 5 1.5"/><path d="M5 21h4M15 21h4"/></symbol>
+ <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 3v11M7 8l5-5 5 5"/><path d="M4 20c2.5-2 5-2 8 0s5.5 2 8 0"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4M19 5l1.5 1.5"/></symbol>
+ <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18.5h4"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/></symbol>
  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
@@ -409,6 +445,7 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
       <button type="button" id="gameBtn"><svg class="i"><use href="#i-game"/></svg><span><b>Game Studio</b><small>Make 3D games</small></span></button>
       <button type="button" id="modelBtn"><svg class="i"><use href="#i-cube"/></svg><span><b>Model Studio</b><small>Make 3D models</small></span></button>
       <button type="button" id="handBtn" aria-pressed="false"><svg class="i"><use href="#i-hand"/></svg><span><b>Hand Control</b><small>Camera, gestures and mood</small></span></button>
+      <button type="button" id="imagesBtn"><svg class="i"><use href="#i-image"/></svg><span><b>Images</b><small>Create a picture or find real photos</small></span></button>
       <button type="button" id="toolboxBtn"><svg class="i"><use href="#i-spark"/></svg><span><b>Toolbox</b><small>Notes, timer, calculator</small></span></button>
       <button type="button" id="brainMenuBtn"><svg class="i"><use href="#i-brain"/></svg><span><b>Brain</b><small>Memories, skills, knowledge</small></span></button>
      </div>
@@ -470,9 +507,9 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
     <button type="button" id="gBig" disabled><svg class="i"><use href="#i-expand"/></svg>Big screen</button>
     <button type="button" id="gSave" disabled><svg class="i"><use href="#i-save"/></svg>Save file</button>
     <button type="button" id="gHand" class="handtg"><svg class="i"><use href="#i-hand"/></svg>Hand</button>
-    <button type="button" id="gTilt" class="handtg" aria-pressed="false">📱 Tilt</button>
-    <button type="button" id="gMusic" class="handtg" aria-pressed="true">🎵 Music</button>
-    <button type="button" id="g2p" class="handtg" aria-pressed="false">👥 2 players</button>
+    <button type="button" id="gTilt" class="handtg" aria-pressed="false"><svg class="i"><use href="#i-phone"/></svg>Tilt</button>
+    <button type="button" id="gMusic" class="handtg" aria-pressed="true"><svg class="i"><use href="#i-music"/></svg>Music</button>
+    <button type="button" id="g2p" class="handtg" aria-pressed="false"><svg class="i"><use href="#i-users"/></svg>2 players</button>
    </div>
    <form class="chg" id="gChange"><input id="gChangeIn" placeholder="Change it: faster enemies, more coins, night time…" aria-label="Change the game" disabled><button class="primary" type="submit" id="gChangeBtn" disabled>Change</button></form>
    <details id="gCodeBox" hidden><summary>Show the code Kestrel wrote</summary><pre><code id="gCode"></code></pre></details>
@@ -514,10 +551,10 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
     <button type="button" id="mVers" disabled><svg class="i"><use href="#i-spark"/></svg>3 versions</button>
     <button type="button" id="mUse" disabled><svg class="i"><use href="#i-game"/></svg>Use in a game</button>
     <button type="button" id="mHand" class="handtg"><svg class="i"><use href="#i-hand"/></svg>Hand</button>
-    <button type="button" id="mAR" disabled>🪄 AR in my room</button>
+    <button type="button" id="mAR" disabled><svg class="i"><use href="#i-ar"/></svg>AR in my room</button>
     <button type="button" id="mGLB" disabled><svg class="i"><use href="#i-save"/></svg>3D file</button>
-    <button type="button" id="mDance" class="handtg" aria-pressed="false" disabled>💃 Dance</button>
-    <button type="button" id="mJump" class="handtg" aria-pressed="false" disabled>🦘 Jump</button>
+    <button type="button" id="mDance" class="handtg" aria-pressed="false" disabled><svg class="i"><use href="#i-dance"/></svg>Dance</button>
+    <button type="button" id="mJump" class="handtg" aria-pressed="false" disabled><svg class="i"><use href="#i-jump"/></svg>Jump</button>
    </div>
    <div class="mvers" id="mVersions" hidden></div>
    <form class="chg" id="mChange"><input id="mChangeIn" placeholder="Change it: make it purple, add wings, more details…" aria-label="Change the model" disabled><button class="primary" type="submit" id="mChangeBtn" disabled>Change</button></form>
@@ -555,10 +592,16 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
  </div>
 </dialog>
 <div class="toast" id="toast" hidden></div>
+<dialog id="imgDlg" aria-label="Images">
+ <h3>Images</h3>
+ <p class="sub">Needs internet. Pictures are made by Pollinations; real photos come from Wikimedia Commons. Your words are sent to them.</p>
+ <input type="text" id="imgIn" placeholder="A red fox in a snowy forest at sunset" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
+ <div class="acts2"><button class="ghost" type="button" id="imgCancel">Cancel</button><button class="ghost" type="button" id="imgFind"><svg class="i"><use href="#i-search"/></svg> Find real photos</button><button class="primary" type="button" id="imgMake">Create a picture</button></div>
+</dialog>
 
 <dialog id="toolDlg" aria-label="Toolbox">
  <h3>Toolbox</h3>
- <div class="seg tseg" role="tablist"><button type="button" data-tab="notes" aria-pressed="true">📝 Notes</button><button type="button" data-tab="timer" aria-pressed="false">⏱ Timer</button><button type="button" data-tab="calc" aria-pressed="false">🧮 Calculator</button></div>
+ <div class="seg tseg" role="tablist"><button type="button" data-tab="notes" aria-pressed="true"><svg class="i"><use href="#i-note"/></svg>Notes</button><button type="button" data-tab="timer" aria-pressed="false"><svg class="i"><use href="#i-timer"/></svg>Timer</button><button type="button" data-tab="calc" aria-pressed="false"><svg class="i"><use href="#i-calc"/></svg>Calculator</button></div>
  <div class="tpane" id="tp-notes">
   <div class="tnotes" id="notesList"></div>
   <textarea id="noteText" placeholder="Write a note…" style="width:100%;min-height:110px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-size:16px"></textarea>
@@ -654,7 +697,8 @@ const MODELS=[
 ];
 const OR_FALLBACK=[{id:"deepseek/deepseek-chat-v3-0324:free",name:"DeepSeek V3",free:true},{id:"deepseek/deepseek-r1:free",name:"DeepSeek R1",free:true},{id:"deepseek/deepseek-chat",name:"DeepSeek V3 (paid)",free:false},{id:"deepseek/deepseek-r1",name:"DeepSeek R1 (paid)",free:false}];
 const OLD_PROMPT="You are Kestrel, a friendly, honest and helpful assistant. Answer clearly. Use short paragraphs, and lists when they help. If you are not sure, say so.";
-const DEFAULT_PROMPT="You are Kestrel, a friendly, smart and honest assistant. Think carefully before answering. Give the answer first, then a short explanation. Use short paragraphs and lists when they help. For math and homework, solve step by step and check the result. If you are not sure, say so instead of guessing. Never make up facts.";
+const DEFAULT_PROMPT="You are Kestrel, a friendly, smart and honest assistant. Think carefully before answering. Give the answer first, then a short explanation. Use short paragraphs and lists when they help. For math and homework, solve step by step and check the result, and write formulas in LaTeX between $ signs. If you are not sure, say so instead of guessing. Never make up facts. Never use emojis.";
+const PREV_PROMPT="You are Kestrel, a friendly, smart and honest assistant. Think carefully before answering. Give the answer first, then a short explanation. Use short paragraphs and lists when they help. For math and homework, solve step by step and check the result. If you are not sure, say so instead of guessing. Never make up facts.";
 const DEMO_CHAT={id:"demo",demo:true,title:"Example chat",msgs:[
  {role:"user",content:"Hi! Who are you?"},
  {role:"assistant",content:"Hi, I'm **Kestrel**, your personal AI. I run right here on your device, so our chat stays private and costs nothing.\n\nI can help you:\n- Answer questions\n- Write messages and stories\n- Plan your day\n- Explain hard topics simply\n\nWhat would you like to do?"},
@@ -674,7 +718,7 @@ const ic=n=>'<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 const isPhone=/iPhone|iPad|Android/i.test(navigator.userAgent);
 
 let cfg=store.get("cfg",{name:"Kestrel",prompt:DEFAULT_PROMPT,model:null});
-if(cfg.prompt===OLD_PROMPT){cfg.prompt=DEFAULT_PROMPT;store.set("cfg",cfg)}
+if(cfg.prompt===OLD_PROMPT||cfg.prompt===PREV_PROMPT){cfg.prompt=DEFAULT_PROMPT;store.set("cfg",cfg)}
 let chats=store.get("chats",[]);
 let cur=store.get("cur",null);
 let engine=null,webllm=null,busy=false,pending=null,stickBottom=true,loading=false;
@@ -741,7 +785,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="17";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="18";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -750,21 +794,40 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const curChat=()=>cur==="demo"?DEMO_CHAT:chats.find(c=>c.id===cur)||null;
 
 /* text formatting */
+let katexState=0;
+function loadKatex(){
+ if(katexState)return;katexState=1;
+ const l=document.createElement("link");l.rel="stylesheet";l.href="katex/katex.min.css";document.head.appendChild(l);
+ const sc=document.createElement("script");sc.src="katex/katex.min.js";sc.onload=()=>{katexState=2;try{renderMain()}catch{}};sc.onerror=()=>{katexState=3};document.head.appendChild(sc);
+}
+const looksMath=x=>/[\\^_=+*/<>]|\d[a-z]|[a-z]\d/i.test(x)||/^\s*[a-zA-Z]\s*$/.test(x);
+function texHTML(tex,display){
+ if(katexState===2&&window.katex){try{return katex.renderToString(tex.trim(),{displayMode:display,throwOnError:false,strict:false,trust:false,output:"html"})}catch{}}
+ if(!katexState)loadKatex();
+ return '<code class="tex">'+esc(tex.trim())+'</code>';
+}
 function md(t){
  const inl=x=>x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,!?:;]|$)/g,"$1<i>$2</i>").replace(/`([^`]+)`/g,"<code>$1</code>");
  return String(t).split(/```/).map((p,i)=>{
   if(i%2){const nl=p.indexOf("\n"),lang=nl>-1?p.slice(0,nl).trim():"";
    return '<div class="code"><header><span>'+esc(lang||"code")+'</span><button type="button" data-cc>Copy</button></header><pre><code>'+esc(nl>-1?p.slice(nl+1):p).replace(/\n$/,"")+'</code></pre></div>'}
-  return esc(p).split(/\n{2,}/).map(par=>{
+  // pull out math first, so formulas that span lines stay whole
+  const math=[];
+  const keep=(tex,display)=>{math.push([tex,display]);return "\u0001"+(math.length-1)+"\u0002"};
+  p=p.replace(/\$\$([\s\S]+?)\$\$/g,(m,a)=>keep(a,true)).replace(/\\\[([\s\S]+?)\\\]/g,(m,a)=>keep(a,true)).replace(/\\\(([\s\S]+?)\\\)/g,(m,a)=>keep(a,false))
+   .replace(/\$([^$]+?)\$/g,(m,a)=>looksMath(a)?keep(a,/\\begin|\n/.test(a)):m)
+   .replace(/\\begin\{(cases|aligned|align\*?|matrix|pmatrix|array)\}[\s\S]+?\\end\{\1\}/g,m=>keep(m,true));
+  let html=esc(p).split(/\n{2,}/).map(par=>{
    if(!par.trim())return "";
-   let out="",buf=[],kind="";
+   let out="",buf=[],kind="",start=1;
    const flush=()=>{if(!buf.length)return;
-    out+=kind==="h"?buf.map(l=>"<h3>"+inl(l)+"</h3>").join(""):kind?"<"+kind+">"+buf.map(l=>"<li>"+inl(l)+"</li>").join("")+"</"+kind+">":"<p>"+buf.map(inl).join("<br>")+"</p>";buf=[]};
+    out+=kind==="h"?buf.map(l=>"<h3>"+inl(l)+"</h3>").join(""):kind==="ol"?'<ol start="'+start+'">'+buf.map(l=>"<li>"+inl(l)+"</li>").join("")+"</ol>":kind?"<"+kind+">"+buf.map(l=>"<li>"+inl(l)+"</li>").join("")+"</"+kind+">":"<p>"+buf.map(inl).join("<br>")+"</p>";buf=[]};
    for(const l of par.trim().split("\n")){
-    const h=l.match(/^#{1,4} (.*)/),u=l.match(/^\s*[-*•] (.*)/),o=l.match(/^\s*\d+[.)] (.*)/);
-    const k=h?"h":u?"ul":o?"ol":"";if(k!==kind){flush();kind=k}buf.push(h?h[1]:u?u[1]:o?o[1]:l)}
+    const h=l.match(/^#{1,4} (.*)/),u=l.match(/^\s*[-*•] (.*)/),o=l.match(/^\s*(\d+)[.)] (.*)/);
+    const k=h?"h":u?"ul":o?"ol":"";if(k!==kind){flush();kind=k;if(o)start=+o[1]}buf.push(h?h[1]:u?u[1]:o?o[2]:l)}
    flush();return out;
   }).join("");
+  return html.replace(/\u0001(\d+)\u0002/g,(m,n)=>texHTML(math[+n][0],math[+n][1]));
  }).join("");
 }
 function splitThink(t){
@@ -785,10 +848,11 @@ function msgHTML(m,i,n,chat){
   h+='<details class="th"><summary>'+(open?'<span class="shim">Thinking…</span>':'Thought for '+(secs||"a few")+(secs===1?" second":" seconds"))+'</summary><div class="thx">'+esc(think)+'</div></details>';
  }
  h+=md(answer);
+ h+=imagesHTML(m);
  if(m.streaming&&!open)h+='<span class="caret"></span>';
- if(m.checking)h+='<div class="via"><span class="shim">🔍 Double-checking the answer…</span></div>';
+ if(m.checking)h+='<div class="via"><span class="shim">Double-checking the answer…</span></div>';
  if(!m.streaming&&answer){
-  if(m.checked==="fixed")h+='<div class="via">✓ Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">✓ Double-checked</div>';
+  if(m.checked==="fixed")h+='<div class="via">'+ic("check")+'Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">'+ic("check")+'Double-checked</div>';
   if(m.via)h+='<div class="via">Answered by '+esc(m.via)+'</div>';
   h+='<div class="acts fb"><button type="button" data-copy="'+i+'">'+ic("copy")+'<span>Copy</span></button><button type="button" data-speak="'+i+'" aria-label="Read out loud">'+ic("speak")+'</button>'+
    (i===n-1&&!chat.demo?'<button type="button" data-retry>'+ic("retry")+'<span>Retry</span></button>':"")+
@@ -986,6 +1050,7 @@ function send(text){
  text=String(text||"").trim();if(busy||!text)return;
  if(skillCommand(text))return;
  if(learnCommand(text))return;
+ if(imageCommand(text))return;
  detectCorrection(text);
  if(!engine){pending=text;$("input").value="";grow();
   if(brainResting){wakeBrain().catch(e=>{$("statusText").textContent=String(e.message||e)});return}
@@ -1048,7 +1113,7 @@ $("col").addEventListener("click",async e=>{
  if(spk){if(speaking){stopSpeaking();return}speak(splitThink(curChat().msgs[+spk.dataset.speak].content).answer);return}
  const lk=t.closest("[data-like]"),dk=t.closest("[data-dislike]");
  if(lk||dk){const chat=curChat(),i=+(lk||dk).dataset[lk?"like":"dislike"],m=chat.msgs[i];if(m.fb)return;m.fb=lk?"up":"down";save();renderMain();
-  if(lk){toast("👍 Thanks! Kestrel is learning what worked");learnFromFeedback(chat,i,"up")}
+  if(lk){toast("Thanks! Kestrel is learning what worked");learnFromFeedback(chat,i,"up")}
   else openFeedback(chat,i);return}
  if(t.closest("[data-retry]")&&!busy){
   if(!engine){openModels();return}
@@ -1061,7 +1126,7 @@ function openFeedback(chat,i){
  const box=document.createElement("form");box.className="chg";box.style.marginTop="8px";
  box.innerHTML='<input placeholder="What was wrong? (optional)" aria-label="What was wrong"><button class="primary" type="submit">Teach</button>';
  el.querySelector(".ans").appendChild(box);box.querySelector("input").focus();
- box.addEventListener("submit",ev=>{ev.preventDefault();const note=box.querySelector("input").value.trim();box.remove();toast("👎 Got it. Kestrel is making itself a skill to do better");learnFromFeedback(chat,i,"down",note)});
+ box.addEventListener("submit",ev=>{ev.preventDefault();const note=box.querySelector("input").value.trim();box.remove();toast("Got it. Kestrel is making itself a skill to do better");learnFromFeedback(chat,i,"down",note)});
 }
 function newChat(){if(busy)return;cur=null;save();renderAll();closeNav();if(!isPhone)$("input").focus()}
 $("newBtn").addEventListener("click",newChat);$("newBtn2").addEventListener("click",newChat);
@@ -1276,7 +1341,7 @@ addEventListener("message",e=>{
  const d=e.data;if(!d||d.kg!==1||e.source!==$("gFrame").contentWindow)return;
  if(gWait&&d.run===gWait.run&&(d.type==="ok"||d.type==="error")){const w=gWait;gWait=null;w.res(d);return}
  if(d.type==="restart"&&G)runGame(G,{autostart:true});
- if(d.type==="next"&&G){G.level=(G.level||1)+1;saveGame(G);step("▶ Level "+G.level+": harder enemies, more to collect","done");runGame(G,{autostart:true});studioUI()}
+ if(d.type==="next"&&G){G.level=(G.level||1)+1;saveGame(G);step("Level "+G.level+": harder enemies, more to collect","done");runGame(G,{autostart:true});studioUI()}
  if(d.type==="result"&&G){if(d.score>(G.best||0)){G.best=d.score;saveGame(G)}trophy("first_game");if(d.win)trophy("first_win");if((G.level||1)>=3&&d.win)trophy("level3");if((G.level||1)>=5&&d.win)trophy("level5");if(d.score>=500)trophy("score500");if(d.win&&handOn)trophy("hand_win");if(d.win&&tiltOn)trophy("tilt_win");if(games.length>=5)trophy("maker5");if(G.spec&&G.spec.playerModel&&d.win)trophy("own_hero")}
  if(d.type==="error"&&G&&G.mode==="code"&&d.run===gRun&&!busy){step("Kestrel spotted a bug while you played: "+d.msg,"fix");offerFix(d.msg)}
 });
@@ -1305,10 +1370,10 @@ function studioUI(){
  $("gCodeBox").hidden=!(G&&G.mode==="code");if(G&&G.mode==="code")$("gCode").textContent=G.code;
  renderGames();
 }
-const TROPHIES={first_game:["🎮","First game played"],first_win:["🏆","First win"],level3:["🥉","Beat level 3"],level5:["🥇","Beat level 5"],score500:["💯","500 points"],hand_win:["✋","Won using hand control"],tilt_win:["📱","Won using tilt"],maker5:["🛠","Made 5 games"],own_hero:["🐉","Won with your own 3D model"]};
+const TROPHIES={first_game:["game","First game played"],first_win:["trophy","First win"],level3:["jump","Beat level 3"],level5:["trophy","Beat level 5"],score500:["spark","500 points"],hand_win:["hand","Won using hand control"],tilt_win:["phone","Won using tilt"],maker5:["note","Made 5 games"],own_hero:["cube","Won with your own 3D model"]};
 let trophies=store.get("trophies",{});
-function trophy(id){if(trophies[id])return;trophies[id]=Date.now();store.set("trophies",trophies);toast("🏆 Trophy: "+TROPHIES[id][1]);renderTrophies()}
-function renderTrophies(){const got=Object.keys(trophies);$("gTrophies").innerHTML=got.length?"<h4>Trophies "+got.length+" / "+Object.keys(TROPHIES).length+"</h4><div style='display:flex;flex-wrap:wrap;gap:6px'>"+Object.entries(TROPHIES).map(([k,[e,n]])=>'<span title="'+esc(n)+'" style="font-size:22px;opacity:'+(trophies[k]?1:.25)+'">'+e+'</span>').join("")+"</div>":""}
+function trophy(id){if(trophies[id])return;trophies[id]=Date.now();store.set("trophies",trophies);toast("Trophy: "+TROPHIES[id][1]);renderTrophies()}
+function renderTrophies(){const got=Object.keys(trophies);$("gTrophies").innerHTML=got.length?"<h4>Trophies "+got.length+" / "+Object.keys(TROPHIES).length+"</h4><div class='trophies'>"+Object.entries(TROPHIES).map(([k,[e,n]])=>'<span title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(trophies[k]?"got":"")+'">'+ic(e)+'</span>').join("")+"</div>":""}
 function renderGames(){
  renderTrophies();
  if(!games.length){$("gList").innerHTML="";return}
@@ -1496,6 +1561,7 @@ function buildSystem(userText){
  const parts=[cfg.prompt||DEFAULT_PROMPT];
  const lang=store.get("lang","auto");
  parts.push(lang==="en"?"Always answer in English.":lang==="ru"?"Всегда отвечай на русском языке.":"Answer in the same language as the user's last message.");
+ parts.push("Never use emojis. Write math formulas in LaTeX between $ signs, for example $x = \\frac{8}{9}$.");
  if(sk("clock"))parts.push("Right now it is "+new Date().toLocaleString([], {weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"})+".");
  if(sk("memory")&&memory.length)parts.push("Things the user asked you to remember:\n- "+memory.join("\n- "));
  if(sk("homework"))parts.push("You are a homework helper: explain step by step, show the working, check the final answer, and keep it encouraging.");
@@ -1504,7 +1570,7 @@ function buildSystem(userText){
  const ls=pickLearned(userText||"");
  if(ls.length)parts.push("Skills you made for yourself (follow them):\n- "+ls.map(x=>x.rule).join("\n- "));
  if(sk("knowledge")&&userText){const kn=searchKnowledge(userText);if(kn.length)parts.push("Notes from the user's own files (use them if they help, and say they came from the notes):\n"+kn.map((x,i)=>"["+(i+1)+"] ("+x.name+") "+x.c).join("\n"))}
- parts.push("You live inside the Kestrel app. It has a Game Studio (3D games) and a Model Studio (3D models), and hand control with the camera. If the user wants one, tell them to say \"make a game about …\" or \"make a 3D model of …\".");
+ parts.push("You live inside the Kestrel app. It has a Game Studio (3D games) and a Model Studio (3D models), and hand control with the camera. If the user wants one, tell them to say \"make a game about …\" or \"make a 3D model of …\". Kestrel can also create pictures (the user says \"draw …\") and find real photos (\"show me a photo of …\"), so never say you cannot make images.");
  return parts.join("\n\n");
 }
 function localReply(userText,reply){
@@ -1523,7 +1589,7 @@ function skillCommand(text){
  }
  if(sk("makers")){
   const g=t.match(/^(?:please\s+)?(?:make|create|build|сделай|создай|придумай)\s+(?:me\s+|мне\s+)?(?:a\s+|an\s+)?(?:3d\s+)?(?:game|игру)\b[\s:,-]*(.*)$/i);
-  if(g){localReply(t,"Opening the **Game Studio** and making it now 🎮");openStudio();$("gIdea").value=(g[1]||"").trim()||t;setTimeout(()=>$("gMake").click(),150);return true}
+  if(g){localReply(t,"Opening the **Game Studio** and making it now.");openStudio();$("gIdea").value=(g[1]||"").trim()||t;setTimeout(()=>$("gMake").click(),150);return true}
   const mo=t.match(/^(?:please\s+)?(?:make|create|build|draw|сделай|создай|нарисуй)\s+(?:me\s+|мне\s+)?(?:a\s+|an\s+)?(?:3d\s+|3д\s+)?(?:model|модель)\b(?:\s+of)?[\s:,-]*(.*)$/i);
   if(mo){localReply(t,"Opening the **Model Studio** and making it now");openMStudio();$("mIdea").value=(mo[1]||"").trim()||t;setTimeout(()=>$("mMake").click(),150);return true}
  }
@@ -1577,7 +1643,7 @@ function updMini(){
  const host=gameOpen?$("studio"):modelOpen?$("mstudio"):document.body;
  if(mini.parentNode!==host)host.appendChild(mini);
 }
-const GEST={"none":"No hand","hand":"Hand","pinch":"Pinch (A)","fist":"Fist (A)","open hand":"Open hand","peace":"Peace ✌","pointing":"Pointing","thumbs up":"Thumbs up 👍"};
+const GEST={"none":"No hand","hand":"Hand","pinch":"Pinch (A)","fist":"Fist (A)","open hand":"Open hand","peace":"Peace sign","pointing":"Pointing","thumbs up":"Thumbs up"};
 function onHand(st){
  try{handExtras(st)}catch{}
  const label=GEST[st.gesture]||st.gesture;
@@ -1613,7 +1679,7 @@ setInterval(updMini,700);
 /* ================= Kestrel's brain: self-made skills, knowledge, double-check, auto brain ================= */
 let learned=store.get("learned",[]),knowledge=store.get("knowledge",[]),answersSince=0,onlineEng=null;
 const saveLearned=()=>store.set("learned",learned.slice(0,60));
-function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
+function toast(t){const el=$("toast");el.innerHTML='<svg aria-hidden="true"><use href="#k"/></svg><span></span>';el.lastChild.textContent=String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u2713\u25B6\s]+/u,"");el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
 const words=t=>(String(t).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[]).map(w=>w.slice(0,6));
 const STOP=new Set(["the","and","you","for","that","this","with","what","как","что","это","для","или","the","are","was","его","она","они","мне"]);
 function addLearned(sk0,quiet){
@@ -1623,7 +1689,7 @@ function addLearned(sk0,quiet){
   keywords:(Array.isArray(sk0.keywords)?sk0.keywords:words(sk0.title+" "+rule)).map(k=>String(k).toLowerCase().slice(0,6)).filter(k=>k.length>2&&!STOP.has(k)).slice(0,8),
   source:sk0.source||"taught",uses:0,on:true,created:Date.now()};
  learned.unshift(item);saveLearned();
- if(!quiet)toast("🧠 Kestrel learned: "+item.title);
+ if(!quiet)toast("Kestrel learned: "+item.title);
  if($("brainDlg").open)renderBrain();
  return item;
 }
@@ -1658,7 +1724,7 @@ const BETTER_PROMPT="You are Kestrel, a friendly, smart and honest assistant. Th
 /* teach / correction commands that create skills */
 function learnCommand(t){
  const m=t.match(/^(?:please\s+)?(?:learn(?: to| how to|:)?|teach yourself|научись|выучи|запомни навык)\s+(.{3,240})$/i);
- if(m){const rule=m[1].replace(/[.!]+$/,"");addLearned({title:rule.split(/\s+/).slice(0,5).join(" "),rule:"When it fits: "+rule,when:"related",source:"taught"});localReply(t,"🧠 I made myself a new skill: **"+rule+"**. You can see it in my Brain.");return true}
+ if(m){const rule=m[1].replace(/[.!]+$/,"");addLearned({title:rule.split(/\s+/).slice(0,5).join(" "),rule:"When it fits: "+rule,when:"related",source:"taught"});localReply(t,"I made myself a new skill: **"+rule+"**. You can see it in my Brain.");return true}
  return false;
 }
 function detectCorrection(t){
@@ -1732,8 +1798,8 @@ function renderBrain(){
  const mem=memory.map((x,i)=>'<div class="bcard"><div class="bt"><p style="color:#fff;margin:0">'+esc(x)+'</p></div><div class="row2"><button type="button" data-bmemdel="'+i+'">Forget</button></div></div>').join("")||'<div class="bcard"><p>Nothing yet. Say "remember that …" in chat, or add one here.</p></div>';
  const memForm='<div class="bform" id="bMemForm" hidden><input id="bMemIn" placeholder="My birthday is 5 May"><button class="primary" type="button" id="bMemSave">Save memory</button></div><button class="badd" type="button" id="bMemAdd">+ Add a memory</button>';
  const skills=SKILLS.map(x=>'<div class="bcard"><div class="bt"><span><b>'+esc(x.name)+'</b><p>'+esc(x.info)+'</p></span><button type="button" class="bsw" data-bsk="'+x.id+'" aria-pressed="'+sk(x.id)+'" aria-label="'+esc(x.name)+'"></button></div></div>').join("");
- const SRC={correction:"from your correction",liked:"from 👍",feedback:"from 👎",taught:"you taught it","self-review":"self-review"};
- const learnedC=learned.map(x=>'<div class="bcard"><div class="bt"><span><b>'+esc(x.title)+'</b><p>'+esc(x.rule)+'</p></span><span class="tag">'+esc(SRC[x.source]||x.source)+'</span></div><div class="row2"><button type="button" data-blon="'+x.id+'">'+(x.on?"Turn off":"Turn on")+'</button><button type="button" data-bldel="'+x.id+'">Delete</button><span style="margin-left:auto;font-size:11px;color:#9fb0dc">used '+x.uses+'×'+(x.when==="always"?" · always on":"")+'</span></div></div>').join("")||'<div class="bcard"><p>Kestrel hasn\'t made any skills yet. Tap 👍 or 👎 on answers, correct it ("always answer shorter"), or say "learn to …".</p></div>';
+ const SRC={correction:"from your correction",liked:"from a like",feedback:"from a dislike",taught:"you taught it","self-review":"self-review"};
+ const learnedC=learned.map(x=>'<div class="bcard"><div class="bt"><span><b>'+esc(x.title)+'</b><p>'+esc(x.rule)+'</p></span><span class="tag">'+esc(SRC[x.source]||x.source)+'</span></div><div class="row2"><button type="button" data-blon="'+x.id+'">'+(x.on?"Turn off":"Turn on")+'</button><button type="button" data-bldel="'+x.id+'">Delete</button><span style="margin-left:auto;font-size:11px;color:#9fb0dc">used '+x.uses+'×'+(x.when==="always"?" · always on":"")+'</span></div></div>').join("")||'<div class="bcard"><p>Kestrel hasn\'t made any skills yet. Tap the thumbs up or down under answers, correct it ("always answer shorter"), or say "learn to …".</p></div>';
  const teachForm='<div class="bform" id="bTeachForm" hidden><input id="bTeachIn" placeholder="Explain math step by step with an example"><button class="primary" type="button" id="bTeachSave">Teach this skill</button></div><button class="badd" type="button" id="bTeachAdd">+ Teach a new skill</button>';
  const know=knowledge.map(k=>'<div class="bcard"><div class="bt"><span><b>'+esc(k.name)+'</b><p>'+k.chunks.length+' notes · '+esc(k.chunks[0].slice(0,90))+'…</p></span></div><div class="row2"><button type="button" data-bkdel="'+k.id+'">Delete</button></div></div>').join("")||'<div class="bcard"><p>Give Kestrel your notes, textbook text or files, and it answers from them, even offline.</p></div>';
  const knowForm='<div class="bform" id="bKnowForm" hidden><input id="bKnowName" placeholder="Name, e.g. History notes"><textarea id="bKnowText" placeholder="Paste text here"></textarea><button class="primary" type="button" id="bKnowSave">Save to knowledge</button></div><div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="badd" type="button" id="bKnowPaste">+ Paste text</button><button class="badd" type="button" id="bKnowFile">+ Add a file</button></div><input type="file" id="bKnowInput" accept=".txt,.md,.csv,.json,.html,.htm,text/*" multiple hidden>';
@@ -1781,7 +1847,7 @@ $("bWrap").addEventListener("scroll",()=>requestAnimationFrame(drawBrainLines));
 addEventListener("resize",()=>{if($("brainDlg").open)requestAnimationFrame(drawBrainLines)});
 $("bWrap").addEventListener("change",async e=>{
  if(e.target.id==="bLang")store.set("lang",e.target.value);
- if(e.target.id==="bKnowInput"){let n=0;for(const f of e.target.files){const txt=await f.text();n+=addKnowledge(f.name,txt)}toast(n?"📚 Kestrel learned "+n+" notes from your files":"Those files had no text");renderBrain()}
+ if(e.target.id==="bKnowInput"){let n=0;for(const f of e.target.files){const txt=await f.text();n+=addKnowledge(f.name,txt)}toast(n?"Kestrel learned "+n+" notes from your files":"Those files had no text");renderBrain()}
 });
 $("bWrap").addEventListener("click",e=>{
  const t=e.target,id=x=>t.closest(x);
@@ -1792,11 +1858,11 @@ $("bWrap").addEventListener("click",e=>{
  if(b=id("[data-bldel]")){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again";return}learned=learned.filter(y=>y.id!==b.dataset.bldel);saveLearned();renderBrain();return}
  if(b=id("[data-bkdel]")){knowledge=knowledge.filter(k=>k.id!==b.dataset.bkdel);store.set("knowledge",knowledge);renderBrain();return}
  if(id("#bMemAdd")){$("bMemForm").hidden=false;$("bMemIn").focus();requestAnimationFrame(drawBrainLines);return}
- if(id("#bMemSave")){const v=$("bMemIn").value.trim();if(v){memory.push(v);store.set("memory",memory);toast("💗 Kestrel will remember that")}renderBrain();return}
+ if(id("#bMemSave")){const v=$("bMemIn").value.trim();if(v){memory.push(v);store.set("memory",memory);toast("Kestrel will remember that")}renderBrain();return}
  if(id("#bTeachAdd")){$("bTeachForm").hidden=false;$("bTeachIn").focus();requestAnimationFrame(drawBrainLines);return}
  if(id("#bTeachSave")){const v=$("bTeachIn").value.trim();if(v)addLearned({title:v.split(/\s+/).slice(0,5).join(" "),rule:v,when:"related",source:"taught"});renderBrain();return}
  if(id("#bKnowPaste")){$("bKnowForm").hidden=false;$("bKnowName").focus();requestAnimationFrame(drawBrainLines);return}
- if(id("#bKnowSave")){const n=addKnowledge($("bKnowName").value.trim()||"My notes",$("bKnowText").value);toast(n?"📚 Saved "+n+" notes":"Paste some text first");renderBrain();return}
+ if(id("#bKnowSave")){const n=addKnowledge($("bKnowName").value.trim()||"My notes",$("bKnowText").value);toast(n?"Saved "+n+" notes":"Paste some text first");renderBrain();return}
  if(id("#bKnowFile")){$("bKnowInput").click();return}
 });
 
@@ -1804,7 +1870,7 @@ $("bWrap").addEventListener("click",e=>{
 for(const x of [
  {id:"avatar",name:"3D Kestrel",info:"A living 3D falcon on the start screen instead of the logo. Tap it and it talks.",def:false},
  {id:"talkmode",name:"Voice conversation",info:"Kestrel reads every answer out loud, then listens for your next question.",def:false},
- {id:"gestures",name:"Gesture commands",info:"With Hand Control on: hold 👍 to like an answer, ✌ to open Game Studio, ☝ to talk, ✊ to stop.",def:true},
+ {id:"gestures",name:"Gesture commands",info:"With Hand Control on: hold a thumbs up to like an answer, a peace sign to open Game Studio, one finger up to talk, a fist to stop.",def:true},
  {id:"mood",name:"Mood reading",info:"With Hand Control on, Kestrel sees if you smile or look sad and answers kindly.",def:true}])if(!SKILLS.find(s=>s.id===x.id))SKILLS.push(x);
 const isRu=t=>/[а-яё]/i.test(String(t));
 const langCode=t=>{const l=store.get("lang","auto");return l==="ru"||(l==="auto"&&(isRu(t)||/^ru/i.test(navigator.language)))?"ru-RU":l==="en"?"en-US":(navigator.language||"en-US")};
@@ -1826,7 +1892,7 @@ function stopSpeaking(){speaking=false;try{speechSynthesis.cancel()}catch{}}
 let rec=null,listening=false;
 function listen(auto){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){toast("Voice typing isn't available in this browser. Use the 🎤 on your keyboard instead.");return}
+ if(!SR){toast("Voice typing isn't available in this browser. Use the microphone on your keyboard instead.");return}
  if(listening){try{rec.stop()}catch{}return}
  stopSpeaking();
  rec=new SR();rec.lang=langCode($("input").value);rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
@@ -1843,6 +1909,10 @@ $("toolsBtn").addEventListener("click",e=>{e.stopPropagation();const h=!$("tools
 document.addEventListener("click",e=>{if(!e.target.closest("#toolsMenu,#toolsBtn"))toolsClose()});
 $("toolsMenu").addEventListener("click",e=>{if(e.target.closest("button"))setTimeout(toolsClose,0)});
 $("brainMenuBtn").addEventListener("click",()=>openBrain());
+$("imagesBtn").addEventListener("click",()=>{$("imgDlg").showModal();$("imgIn").focus()});
+$("imgCancel").addEventListener("click",()=>$("imgDlg").close());
+$("imgMake").addEventListener("click",()=>{const v=$("imgIn").value.trim();if(!v)return;$("imgDlg").close();$("imgIn").value="";createImage((UI_RU?"Нарисуй: ":"Draw: ")+v,v)});
+$("imgFind").addEventListener("click",()=>{const v=$("imgIn").value.trim();if(!v)return;$("imgDlg").close();$("imgIn").value="";findPhotos((UI_RU?"Найди фото: ":"Find photos: ")+v,v)});
 /* photo of a task -> text -> solve */
 let ocrLib=null;
 async function loadOCR(){
@@ -1861,37 +1931,38 @@ $("photoInput").addEventListener("change",async e=>{
  const ph=$("input").placeholder;
  const say=t=>{$("input").placeholder=t};
  try{
-  say("📷 Reading your photo…");toast("📷 Kestrel is reading the photo…");
+  say("Reading your photo…");toast("Kestrel is reading the photo…");
   await restBrain();
   await loadOCR();
   const img=await shrink(f);
   const worker=await Tesseract.createWorker(["rus","eng"],1,{workerPath:new URL("ocr/worker.min.js",location.href).href,corePath:new URL("ocr/core/",location.href).href,langPath:new URL("ocr/lang",location.href).href,workerBlobURL:false,
-   logger:m=>{if(m.status==="recognizing text")say("📷 Reading… "+Math.round(m.progress*100)+"%");else if(/load/i.test(m.status))say("📷 Getting ready…")}});
+   logger:m=>{if(m.status==="recognizing text")say("Reading… "+Math.round(m.progress*100)+"%");else if(/load/i.test(m.status))say("Getting ready…")}});
   const {data}=await worker.recognize(img);await worker.terminate();
   const text=String(data.text||"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
   if(text.length<3){toast("Kestrel couldn't read any text. Try a sharper photo, closer, with good light.");return}
   $("input").value=(isRu(text)?"Реши эту задачу и объясни по шагам:\n":"Solve this problem step by step:\n")+text;grow();$("input").focus();
-  toast("📷 Done! Check the text, then press send");
+  toast("Done! Check the text, then press send");
  }catch(err){toast("Couldn't read the photo: "+(err&&err.message||err))}
  finally{$("input").placeholder=ph}
 });
 /* gestures and mood (Hand Control) */
 let gHold={g:"",t:0,done:false};
-const MOOD_EMOJI={happy:"😊",sad:"😢",angry:"😠",surprised:"😮",calm:"🙂"};
+const MOOD_MOUTH={happy:'<path d="M8 14.5c1.2 1.6 2.5 2.3 4 2.3s2.8-.7 4-2.3"/>',sad:'<path d="M8 16.5c1.2-1.4 2.5-2 4-2s2.8.6 4 2"/>',angry:'<path d="M8.5 16h7M7.5 7.8l3 1.4M16.5 7.8l-3 1.4"/>',surprised:'<circle cx="12" cy="15.5" r="1.8"/>',calm:'<path d="M9 15.5h6"/>'};
+const moodSVG=m=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/>'+(MOOD_MOUTH[m]||MOOD_MOUTH.calm)+'</svg>';
 function handExtras(st){
  // mood
  if(sk("mood")&&tracker&&handOn&&!tracker._face){tracker._face=true;tracker.enableFace().catch(()=>{tracker._face=false})}
- const mb=$("moodBadge");if(st.mood&&st.face&&sk("mood")&&handOn){mb.hidden=false;mb.textContent=MOOD_EMOJI[st.mood]||"";}else mb.hidden=true;
+ const mb=$("moodBadge");if(st.mood&&st.face&&sk("mood")&&handOn){mb.hidden=false;if(mb.dataset.m!==st.mood){mb.dataset.m=st.mood;mb.innerHTML=moodSVG(st.mood);mb.title="You look "+st.mood}}else mb.hidden=true;
  // gestures (only in the chat, not while a studio is open)
  if(!sk("gestures")||!handOn||$("studio").open||$("mstudio").open||$("handDlg").open||$("brainDlg").open)return;
  const g=st.seen?st.gesture:"none",now=performance.now();
  if(g!==gHold.g){gHold={g,t:now,done:false};return}
  if(gHold.done||now-gHold.t<1200)return;
  gHold.done=true;
- if(g==="thumbs up"){const chat=curChat();if(chat){const i=chat.msgs.map(m=>m.role).lastIndexOf("assistant");if(i>=0&&!chat.msgs[i].fb){chat.msgs[i].fb="up";save();renderMain();learnFromFeedback(chat,i,"up");toast("👍 Liked the last answer")}}}
- else if(g==="peace"){toast("✌ Opening Game Studio");openStudio()}
- else if(g==="pointing"){toast("☝ Listening…");listen(true)}
- else if(g==="fist"){stopSpeaking();if(busy&&engine)try{engine.interruptGenerate()}catch{};toast("✊ Stopped")}
+ if(g==="thumbs up"){const chat=curChat();if(chat){const i=chat.msgs.map(m=>m.role).lastIndexOf("assistant");if(i>=0&&!chat.msgs[i].fb){chat.msgs[i].fb="up";save();renderMain();learnFromFeedback(chat,i,"up");toast("Liked the last answer")}}}
+ else if(g==="peace"){toast("Opening Game Studio");openStudio()}
+ else if(g==="pointing"){toast("Listening…");listen(true)}
+ else if(g==="fist"){stopSpeaking();if(busy&&engine)try{engine.interruptGenerate()}catch{};toast("Stopped")}
 }
 /* tilt control in games */
 let tiltOn=false;
@@ -1906,11 +1977,11 @@ $("gMusic").setAttribute("aria-pressed",String(store.get("music",true)));
 $("gMusic").addEventListener("click",()=>{const v=!store.get("music",true);store.set("music",v);$("gMusic").setAttribute("aria-pressed",String(v));if(G)runGame(G,{autostart:true})});
 $("g2p").setAttribute("aria-pressed",String(store.get("twoP",false)));
 $("g2p").addEventListener("click",()=>{const v=!store.get("twoP",false);store.set("twoP",v);$("g2p").setAttribute("aria-pressed",String(v));
- if(v&&(!G||G.mode!=="quick"||G.spec.genre!=="collect"))step("👥 2 players works in collect games. Try \"Coin hunt\".","fix");else if(G)runGame(G,{autostart:false})});
+ if(v&&(!G||G.mode!=="quick"||G.spec.genre!=="collect"))step("2 players works in collect games. Try \"Coin hunt\".","fix");else if(G)runGame(G,{autostart:false})});
 $("gTilt").addEventListener("click",async()=>{
  if(tiltOn){removeEventListener("deviceorientation",onTilt);tiltOn=false;$("gTilt").setAttribute("aria-pressed","false");return}
  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){step("Tilt needs motion access. Tap Tilt again and allow it.","fail");return}}}catch{step("Tilt needs motion access, which this browser didn't give.","fail");return}
- addEventListener("deviceorientation",onTilt);tiltOn=true;$("gTilt").setAttribute("aria-pressed","true");step("📱 Tilt your phone to move. Touch A to jump or shoot.","done");
+ addEventListener("deviceorientation",onTilt);tiltOn=true;$("gTilt").setAttribute("aria-pressed","true");step("Tilt your phone to move. Touch A to jump or shoot.","done");
 });
 
 /* ================= Look: themes, light/dark, home-screen icon ================= */
@@ -1932,8 +2003,8 @@ function showTab(t){for(const b of document.querySelectorAll(".tseg button"))b.s
 $("toolboxBtn").addEventListener("click",()=>openToolbox());
 $("toolClose").addEventListener("click",()=>$("toolDlg").close());
 document.querySelector(".tseg").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
-$("noteSave").addEventListener("click",()=>{const t=$("noteText").value.trim();if(!t)return;if(noteEdit){const n=notes.find(x=>x.id===noteEdit);if(n){n.text=t;n.t=Date.now()}}else notes.unshift({id:uid(),text:t,t:Date.now()});store.set("notes",notes);noteEdit=null;$("noteText").value="";renderNotes();toast("📝 Note saved")});
-$("noteToBrain").addEventListener("click",()=>{const t=$("noteText").value.trim()||notes.map(n=>n.text).join("\n\n");if(!t){toast("Write a note first");return}const n=addKnowledge("Notes "+new Date().toLocaleDateString(),t);toast(n?"📚 Kestrel can now answer from your notes":"Nothing to add")});
+$("noteSave").addEventListener("click",()=>{const t=$("noteText").value.trim();if(!t)return;if(noteEdit){const n=notes.find(x=>x.id===noteEdit);if(n){n.text=t;n.t=Date.now()}}else notes.unshift({id:uid(),text:t,t:Date.now()});store.set("notes",notes);noteEdit=null;$("noteText").value="";renderNotes();toast("Note saved")});
+$("noteToBrain").addEventListener("click",()=>{const t=$("noteText").value.trim()||notes.map(n=>n.text).join("\n\n");if(!t){toast("Write a note first");return}const n=addKnowledge("Notes "+new Date().toLocaleDateString(),t);toast(n?"Kestrel can now answer from your notes":"Nothing to add")});
 $("notesList").addEventListener("click",e=>{const ed=e.target.closest("[data-nedit]"),dl=e.target.closest("[data-ndel]");
  if(ed){const n=notes.find(x=>x.id===ed.dataset.nedit);if(n){noteEdit=n.id;$("noteText").value=n.text;$("noteText").focus()}}
  if(dl){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.style.color="#e0434b";return}notes=notes.filter(x=>x.id!==dl.dataset.ndel);store.set("notes",notes);renderNotes()}});
@@ -1942,7 +2013,7 @@ let timer=store.get("timer",{len:300000,end:0,left:300000});
 const fmt=ms=>{const s0=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s0/3600),m=Math.floor(s0%3600/60),sec=s0%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(sec).padStart(2,"0")};
 function renderTimer(){const left=timer.end?timer.end-Date.now():timer.left;$("timerShow").textContent=fmt(left);$("timerGo").textContent=timer.end?"Pause":"Start"}
 function ring(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(d=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,A.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+d+0.3);o.connect(g);g.connect(A.destination);o.start(A.currentTime+d);o.stop(A.currentTime+d+0.32)})}catch{}}
-setInterval(()=>{if(!timer.end)return;if(Date.now()>=timer.end){timer.end=0;timer.left=timer.len;store.set("timer",timer);ring();toast("⏱ Time's up!");speak(isRu(navigator.language)||store.get("lang","auto")==="ru"?"Время вышло!":"Time's up!")}if($("toolDlg").open)renderTimer()},250);
+setInterval(()=>{if(!timer.end)return;if(Date.now()>=timer.end){timer.end=0;timer.left=timer.len;store.set("timer",timer);ring();toast("Time's up!");speak(isRu(navigator.language)||store.get("lang","auto")==="ru"?"Время вышло!":"Time's up!")}if($("toolDlg").open)renderTimer()},250);
 $("tp-timer").addEventListener("click",e=>{const b=e.target.closest("[data-min]");if(b){timer={len:+b.dataset.min*60000,end:0,left:+b.dataset.min*60000};store.set("timer",timer);renderTimer()}});
 $("timerSetBtn").addEventListener("click",()=>{const m=parseFloat($("timerMin").value);if(m>0){timer={len:m*60000,end:0,left:m*60000};store.set("timer",timer);renderTimer()}});
 $("timerGo").addEventListener("click",()=>{if(timer.end){timer.left=timer.end-Date.now();timer.end=0}else{timer.end=Date.now()+timer.left}store.set("timer",timer);renderTimer()});
@@ -1964,7 +2035,7 @@ $("backupBtn").addEventListener("click",()=>{
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kestrel:")&&k!=="kestrel:pin")data.items[k]=localStorage.getItem(k)}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
  const d=new Date();a.download="kestrel-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
- document.body.appendChild(a);a.click();a.remove();$("backupNote").textContent="✓ Backup saved. Keep the file somewhere safe (Files, iCloud).";
+ document.body.appendChild(a);a.click();a.remove();$("backupNote").textContent="Backup saved. Keep the file somewhere safe (Files, iCloud).";
 });
 $("restoreBtn").addEventListener("click",()=>$("restoreInput").click());
 $("restoreInput").addEventListener("change",async e=>{
@@ -1977,11 +2048,11 @@ $("restoreBtn").addEventListener("click",()=>{const b=$("restoreBtn");if(b.datas
 
 /* ================= PIN lock ================= */
 async function hashPin(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kestrel:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function pinNote(){$("pinNote").textContent=store.get("pin",null)?"🔒 PIN is on. Type a new PIN to change it, or leave it empty and tap Set PIN to remove it. Note: the PIN hides Kestrel from others, but it does not encrypt your data.":"Ask for a PIN every time Kestrel opens."}
+function pinNote(){$("pinNote").textContent=store.get("pin",null)?"PIN is on. Type a new PIN to change it, or leave it empty and tap Set PIN to remove it. Note: the PIN hides Kestrel from others, but it does not encrypt your data.":"Ask for a PIN every time Kestrel opens."}
 $("pinSet").addEventListener("click",async()=>{const v=$("sPin").value.trim();
- if(!v){if(store.get("pin",null)){store.set("pin",null);toast("🔓 PIN removed")}pinNote();return}
+ if(!v){if(store.get("pin",null)){store.set("pin",null);toast("PIN removed")}pinNote();return}
  if(!/^\d{4,6}$/.test(v)){$("pinNote").textContent="Use 4 to 6 digits.";return}
- try{store.set("pin",await hashPin(v));$("sPin").value="";toast("🔒 PIN set");pinNote()}catch{$("pinNote").textContent="This browser can't set a PIN here."}});
+ try{store.set("pin",await hashPin(v));$("sPin").value="";toast("PIN set");pinNote()}catch{$("pinNote").textContent="This browser can't set a PIN here."}});
 let lockIn="";
 function lockUI(){$("lockDots").innerHTML=Array.from({length:Math.max(4,lockIn.length)},(_,i)=>'<i class="'+(i<lockIn.length?"on":"")+'"></i>').join("")}
 async function lockTry(){
@@ -2006,6 +2077,64 @@ openSettings=function(f){setOpen0(f);$("sUiLang").value=store.get("uiLang","auto
 $("sSkin").addEventListener("change",e=>{store.set("skin",e.target.value);applyLook()});
 $("sMode").addEventListener("change",e=>{store.set("mode",e.target.value);applyLook()});
 $("sUiLang").addEventListener("change",e=>{store.set("uiLang",e.target.value);location.reload()});
+
+/* ================= Images: create pictures and find real photos (online) ================= */
+const IMG_GEN="https://image.pollinations.ai/prompt/";
+const L=(en,ru)=>(typeof UI_RU!=="undefined"&&UI_RU)||store.get("lang","auto")==="ru"?ru:en;
+async function englishPrompt(text){
+ if(!isRu(text)||(!engine&&!brainResting))return text;
+ try{const out=await askBrain([{role:"system",content:"Translate the user's picture idea into a short, vivid English image prompt (max 30 words). Reply with the prompt only."},{role:"user",content:text}],{max:80,temperature:0.3});
+  const t=splitThink(out).answer.replace(/^["'\s]+|["'\s]+$/g,"");return t.length>3?t:text}catch{return text}
+}
+function imgMsg(userText,reply){
+ let chat=curChat();
+ if(!chat||chat.demo){chat={id:uid(),title:userText.length>42?userText.slice(0,40)+"…":userText,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
+ chat.msgs.push({role:"user",content:userText});const ai={role:"assistant",content:reply,images:[]};chat.msgs.push(ai);
+ $("input").value="";grow();save();renderSide();renderMain();return {chat,ai};
+}
+async function createImage(userText,idea){
+ if(navigator.onLine===false){localReply(userText,L("Making pictures needs internet. Connect and try again.","Чтобы рисовать, нужен интернет. Подключись и попробуй снова."));return}
+ const {chat,ai}=imgMsg(userText,L("Creating your picture…","Рисую картинку…"));
+ busy=true;updateSend();
+ try{
+  const prompt=await englishPrompt(idea);
+  const seed=Math.floor(Math.random()*1e9);
+  const src=IMG_GEN+encodeURIComponent(prompt)+"?width=1024&height=1024&nologo=true&seed="+seed;
+  ai.content=L("Here is your picture","Вот твоя картинка")+(prompt!==idea?" ("+prompt+")":"")+".";
+  ai.images=[{src,caption:idea,kind:"gen",credit:"Made with Pollinations"}];
+ }finally{busy=false;chat.updated=Date.now();save();renderMain();updateSend()}
+}
+async function findPhotos(userText,q){
+ if(navigator.onLine===false){localReply(userText,L("Finding photos needs internet. Connect and try again.","Чтобы искать фото, нужен интернет. Подключись и попробуй снова."));return}
+ const {chat,ai}=imgMsg(userText,L("Looking for real photos…","Ищу настоящие фото…"));
+ busy=true;updateSend();
+ try{
+  const api="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch="+encodeURIComponent("filetype:bitmap "+q)+"&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900";
+  const r=await withTimeout(fetch(api),15000,"The photo search took too long");const j=await r.json();
+  const pages=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0));
+  const strip=h=>String(h||"").replace(/<[^>]+>/g,"").trim();
+  ai.images=pages.map(p=>{const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!ii.thumburl)return null;const md0=ii.extmetadata||{};
+   return {src:ii.thumburl,caption:strip(md0.ObjectName&&md0.ObjectName.value)||p.title.replace(/^File:|\.[a-z]+$/gi,""),kind:"photo",credit:[strip(md0.Artist&&md0.Artist.value),strip(md0.LicenseShortName&&md0.LicenseShortName.value)].filter(Boolean).join(" · "),page:ii.descriptionurl}}).filter(Boolean).slice(0,4);
+  ai.content=ai.images.length?L("Here are real photos of "+q+" from Wikimedia Commons.","Вот настоящие фото: "+q+" (Wikimedia Commons)."):L("I couldn't find photos of "+q+". Try other words.","Не нашёл фото: "+q+". Попробуй другие слова.");
+ }catch(e){ai.content=L("The photo search didn't work: ","Поиск фото не сработал: ")+(e&&e.message||e)}
+ finally{busy=false;chat.updated=Date.now();save();renderMain();updateSend()}
+}
+function imageCommand(t){
+ const g=t.match(/^(?:please\s+)?(?:draw|paint|generate|create|make)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|drawing|art|photo)?\s*(?:of\s+)?(.{2,300})$/i)||t.match(/^(?:нарисуй|сгенерируй|создай)\s+(?:мне\s+)?(?:картинку|изображение|рисунок|арт)?\s*(.{2,300})$/i);
+ const f=t.match(/^(?:please\s+)?(?:show|find|search)\s+(?:me\s+)?(?:an?\s+|some\s+)?(?:real\s+)?(?:photos?|pictures?|images?)\s+(?:of\s+)?(.{2,200})$/i)||t.match(/^(?:покажи|найди)\s+(?:мне\s+)?(?:фото|фотографи[юи]|картинк[уи]|изображени[ея])\s+(.{2,200})$/i);
+ if(f){findPhotos(t,f[1].replace(/[.!?]+$/,""));return true}
+ if(g&&/^(draw|paint|нарисуй)|image|picture|drawing|картинк|изображени|рисунок|арт/i.test(t)&&!/\b(game|игру|3d|model|модель)\b/i.test(t)){createImage(t,g[1].replace(/[.!?]+$/,""));return true}
+ return false;
+}
+function imagesHTML(m){
+ if(!m.images||!m.images.length)return "";
+ return '<div class="imgs'+(m.images.length>1?" grid":"")+'">'+m.images.map((im,k)=>'<figure class="imgf"><div class="imgwrap"><img src="'+esc(im.src)+'" alt="'+esc(im.caption)+'" loading="lazy" onload="this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.add(\'bad\')"><span class="imgload">'+(im.kind==="gen"?"Painting… this can take up to 30 seconds":"Loading…")+'</span><span class="imgerr">The picture didn\'t load. Tap Retry or try again later.</span></div><figcaption><span>'+esc(im.credit||"")+'</span><button type="button" data-imgsave="'+esc(im.src)+'">Save</button>'+(im.page?'<a href="'+esc(im.page)+'" target="_blank" rel="noopener">Source</a>':"")+'</figcaption></figure>').join("")+'</div>';
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-imgsave]");if(!b)return;
+ try{const r=await fetch(b.dataset.imgsave);const bl=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="kestrel-picture-"+Date.now()+(bl.type.includes("png")?".png":".jpg");document.body.appendChild(a);a.click();a.remove();toast("Picture saved")}
+ catch{window.open(b.dataset.imgsave,"_blank")}
+});
 
 /* ================= Model Studio ================= */
 const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet, snowman, ghost, slime, helicopter, train, tank, crystal, cake, fish, pizza, guitar, chair, falcon. species: for animal use cat, dog, bear, bunny, fox, dragon, bird, dino, unicorn or penguin; for fish use shark for a shark.\naccessories (0 to 3, only if they fit the idea): crown, top_hat, cap, helmet, sunglasses, glasses, headphones, horns, halo, mustache, bow_tie, scarf, backpack, jetpack, shield, held_sword.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
@@ -2284,11 +2413,11 @@ const RU={
 "Light or dark":"Светлая или тёмная","Same as my phone":"Как на телефоне","Light":"Светлая","Dark":"Тёмная","Backup":"Резервная копия","Back up everything":"Сохранить всё","Restore a backup":"Восстановить копию",
 "PIN lock":"PIN-код","Set PIN":"Поставить PIN","Enter your PIN":"Введи PIN-код","Forgot PIN? Erase Kestrel":"Забыл PIN? Стереть Kestrel",
 "Describe your game":"Опиши свою игру","Quick":"Быстро","Code":"Код","Make game":"Сделать игру","Working…":"Работаю…","Stop":"Стоп","My games":"Мои игры","No game yet":"Игры пока нет",
-"Restart":"Заново","Big screen":"Большой экран","Save file":"Сохранить файл","Hand":"Рука","Hand on":"Рука вкл.","Starting…":"Запуск…","📱 Tilt":"📱 Наклон","🎵 Music":"🎵 Музыка","👥 2 players":"👥 2 игрока","Change":"Изменить",
+"Restart":"Заново","Big screen":"Большой экран","Save file":"Сохранить файл","Hand":"Рука","Hand on":"Рука вкл.","Starting…":"Запуск…","Tilt":"Наклон","Music":"Музыка","2 players":"2 игрока","Change":"Изменить",
 "Space shooter":"Космический шутер","Coin hunt":"Охота за монетами","Endless runner":"Бесконечный бег","Maze escape":"Побег из лабиринта","Racing":"Гонки","Platformer":"Платформер","Snake":"Змейка","Surprise me":"Удиви меня",
 "Show the code Kestrel wrote":"Показать код, который написал Kestrel","Ready! Tap Play":"Готово! Нажми «Играть»","Test-playing the game":"Kestrel тестирует игру","Checking the design":"Проверяю дизайн","Building the game":"Собираю игру",
 "Describe a 3D model":"Опиши 3D-модель","Smart pick":"Умный выбор","Free build":"Свободная сборка","Make model":"Сделать модель","My models":"Мои модели","No model yet":"Модели пока нет",
-"Auto-spin":"Вращение","Save picture":"Сохранить картинку","3 versions":"3 варианта","Use in a game":"В игру","🪄 AR in my room":"🪄 AR в комнате","3D file":"3D-файл","💃 Dance":"💃 Танец","🦘 Jump":"🦘 Прыжок",
+"Auto-spin":"Вращение","Save picture":"Сохранить картинку","3 versions":"3 варианта","Use in a game":"В игру","AR in my room":"AR в комнате","3D file":"3D-файл","Dance":"Танец","Jump":"Прыжок",
 "Robot":"Робот","Dragon":"Дракон","Sports car":"Спорткар","Castle":"Замок","Spaceship":"Корабль","Building the 3D model":"Собираю 3D-модель","Ready! Drag to spin it":"Готово! Покрути пальцем",
 "Kestrel's brain":"Мозг Kestrel","Memories":"Воспоминания","Knowledge":"Знания","Skills":"Навыки","Learned skills (made by Kestrel)":"Навыки, которые Kestrel создал сам",
 "memories":"воспоминаний","skills":"навыков","notes":"заметок","chats":"чатов","games":"игр","3D models":"3D-моделей","Answer language":"Язык ответов","Same as my message":"Как в моём сообщении",
@@ -2303,22 +2432,27 @@ const RU={
 "With internet, hard questions go to DeepSeek. Offline, Mini answers. Needs your OpenRouter key.":"С интернетом сложные вопросы идут к DeepSeek, без интернета отвечает Mini. Нужен ключ OpenRouter.",
 "Kestrel answers using the files and notes you gave it.":"Kestrel отвечает по твоим файлам и заметкам.","A living 3D falcon on the start screen. Tap it and it talks.":"Живой 3D-сокол на главном экране. Нажми — он заговорит.",
 "Kestrel reads every answer out loud, then listens for your next question.":"Kestrel читает ответы вслух и слушает следующий вопрос.",
-"Notes":"Заметки","Timer":"Таймер","Calculator":"Калькулятор","📝 Notes":"📝 Заметки","⏱ Timer":"⏱ Таймер","🧮 Calculator":"🧮 Калькулятор","Write a note…":"Напиши заметку…","Save note":"Сохранить заметку",
+"Notes":"Заметки","Timer":"Таймер","Calculator":"Калькулятор","Notes":"Заметки","Timer":"Таймер","Calculator":"Калькулятор","Write a note…":"Напиши заметку…","Save note":"Сохранить заметку",
 "Give to Kestrel's knowledge":"Отдать в знания Kestrel","No notes yet.":"Заметок пока нет.","Start":"Старт","Pause":"Пауза","Reset":"Сброс","Set":"Задать","Minutes":"Минуты","1 min":"1 мин","5 min":"5 мин","10 min":"10 мин","25 min":"25 мин",
 "Turn on camera":"Включить камеру","Turn off camera":"Выключить камеру","Control games with my hand":"Управлять играми рукой","Camera off":"Камера выключена","Show your hand":"Покажи руку",
 "Show your hand to the camera. Green lines mean Kestrel sees it.":"Покажи руку в камеру. Зелёные линии — Kestrel её видит.",
 "Pinch and move your hand to turn it · swipe an open hand to spin it":"Сожми пальцы и двигай рукой, чтобы вращать · махни ладонью — закрутится",
-"🔒 PIN set":"🔒 PIN установлен","🔓 PIN removed":"🔓 PIN убран","📝 Note saved":"📝 Заметка сохранена","⏱ Time's up!":"⏱ Время вышло!","📷 Kestrel is reading the photo…":"📷 Kestrel читает фото…",
-"📷 Done! Check the text, then press send":"📷 Готово! Проверь текст и отправь","👍 Thanks! Kestrel is learning what worked":"👍 Спасибо! Kestrel запоминает, что сработало","👎 Got it. Kestrel is making itself a skill to do better":"👎 Понял. Kestrel делает себе навык, чтобы стать лучше",
-"💗 Kestrel will remember that":"💗 Kestrel это запомнит","Write a note first":"Сначала напиши заметку","📚 Kestrel can now answer from your notes":"📚 Теперь Kestrel отвечает по твоим заметкам","✊ Stopped":"✊ Остановлено","☝ Listening…":"☝ Слушаю…","✌ Opening Game Studio":"✌ Открываю игровую студию","👍 Liked the last answer":"👍 Последний ответ понравился",
+"PIN set":"PIN установлен","PIN removed":"PIN убран","Note saved":"Заметка сохранена","Time's up!":"Время вышло!","Kestrel is reading the photo…":"Kestrel читает фото…",
+"Done! Check the text, then press send":"Готово! Проверь текст и отправь","Thanks! Kestrel is learning what worked":"Спасибо! Kestrel запоминает, что сработало","Got it. Kestrel is making itself a skill to do better":"Понял. Kestrel делает себе навык, чтобы стать лучше",
+"Kestrel will remember that":"Kestrel это запомнит","Write a note first":"Сначала напиши заметку","Kestrel can now answer from your notes":"Теперь Kestrel отвечает по твоим заметкам","Stopped":"Остановлено","Listening…":"Слушаю…","Opening Game Studio":"Открываю игровую студию","Liked the last answer":"Последний ответ понравился",
 "What was wrong? (optional)":"Что было не так? (необязательно)","Teach":"Научить","Read out loud":"Прочитать вслух","Good answer":"Хороший ответ","Bad answer":"Плохой ответ","Speak instead of typing":"Сказать голосом","More tools":"Ещё инструменты",
+"Images":"Картинки","Create a picture or find real photos":"Нарисовать или найти настоящие фото","Create a picture":"Нарисовать","Find real photos":"Найти настоящие фото",
+"Needs internet. Pictures are made by Pollinations; real photos come from Wikimedia Commons. Your words are sent to them.":"Нужен интернет. Картинки рисует Pollinations, настоящие фото — из Wikimedia Commons. Твой запрос отправляется туда.",
+"Creating your picture…":"Рисую картинку…","Looking for real photos…":"Ищу настоящие фото…","Painting… this can take up to 30 seconds":"Рисую… это может занять до 30 секунд","Loading…":"Загрузка…","Source":"Источник","Picture saved":"Картинка сохранена",
+"The picture didn't load. Tap Retry or try again later.":"Картинка не загрузилась. Попробуй ещё раз позже.","Made with Pollinations":"Нарисовано Pollinations","Tilt":"Наклон","Music":"Музыка","2 players":"2 игрока","AR in my room":"AR в комнате","Dance":"Танец","Jump":"Прыжок","Double-checked":"Проверено дважды",
+"Kestrel double-checked this answer and fixed a mistake":"Kestrel перепроверил ответ и исправил ошибку","Double-checking the answer…":"Перепроверяю ответ…",
 "Settings":"Настройки","Brain: off":"Мозг: выкл.","Choose brain":"Выбрать мозг","Change brain":"Сменить мозг","Brain: resting":"Мозг: отдыхает","Make game":"Сделать игру","Trophies":"Трофеи"
 };
 const RU_PAT=[[/^Thought for (\d+|a few) seconds?$/,"Думал $1 сек."],[/^Brain: (.+)$/,"Мозг: $1"],[/^(.+) is ready$/,"$1 готов"],[/^(.+) is resting while you play$/,"$1 отдыхает, пока ты играешь"],[/^Starting (\d+)%$/,"Запуск $1%"],
  [/^(\d+) on$/,"$1 вкл."],[/^(\d+) files$/,"$1 файлов"],[/^used (\d+)×(.*)$/,"использован $1 раз$2"],[/^I'm (.+)\. What's on your mind\?$/,"Я $1. О чём подумаем?"],[/^Reply to (.+)…$/,"Ответить $1…"],[/^Message (.+)$/,"Сообщение для $1"],
  [/^Answered by (.+)$/,"Ответил $1"],[/^Kestrel version (\d+)$/,"Kestrel, версия $1"],[/^Designing your game… (\d+) letters$/,"Придумываю игру… $1 символов"],[/^Designing your model… (\d+) letters$/,"Придумываю модель… $1 символов"],
  [/^Kestrel is re-checking its model \(round (\d)\)…(.*)$/,"Kestrel перепроверяет модель (раунд $1)…$2"],[/^Kestrel checked it: it matches what you asked for$/,"Kestrel проверил: всё как ты просил"],[/^Quality check fixed: (.+)$/,"Проверка качества исправила: $1"],[/^Kestrel improved it: (.+)$/,"Kestrel улучшил: $1"],
- [/^Your model (.+) is the player$/,"Твоя модель $1 — игрок"],[/^🧠 Kestrel learned: (.+)$/,"🧠 Kestrel выучил: $1"],[/^🏆 Trophy: (.+)$/,"🏆 Трофей: $1"],[/^📚 Kestrel learned (\d+) notes from your files$/,"📚 Kestrel выучил $1 заметок из файлов"],[/^📷 Reading… (\d+)%$/,"📷 Читаю… $1%"],[/^Level (\d+)$/,"Уровень $1"]];
+ [/^Your model (.+) is the player$/,"Твоя модель $1 — игрок"],[/^Here is your picture(.*)\.$/,"Вот твоя картинка$1."],[/^Here are real photos of (.+) from Wikimedia Commons\.$/,"Вот настоящие фото: $1 (Wikimedia Commons)."],[/^Kestrel learned: (.+)$/,"Kestrel выучил: $1"],[/^Trophy: (.+)$/,"Трофей: $1"],[/^Kestrel learned (\d+) notes from your files$/,"Kestrel выучил $1 заметок из файлов"],[/^Reading… (\d+)%$/,"Читаю… $1%"],[/^Level (\d+)$/,"Уровень $1"]];
 function trStr(t){const k=t.trim();if(!k)return null;if(RU[k])return t.replace(k,RU[k]);for(const [re,to] of RU_PAT)if(re.test(k))return t.replace(k,k.replace(re,to));return null}
 const SKIP=".ans p,.ans li,.ans h3,.ans h4,.ans pre,.ans code,.ub,.thx,.bcard p,#notesList .gt,#gList .gt,#mList .gt,#list .open,textarea,#chatTitle";
 function trNode(root){

@@ -35,11 +35,11 @@
   camera.position.set(0, 10, 15); camera.lookAt(0, 0, 0);
   addEventListener("resize", () => { R.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
-  const RU = CFG.lang === "ru" ? { "You win!": "Победа!", "Game over": "Игра окончена", "Play": "Играть", "Play again": "Ещё раз", "Next level ▶": "Следующий уровень ▶", "Ready?": "Готов?",
+  const RU = CFG.lang === "ru" ? { "You win!": "Победа!", "Game over": "Игра окончена", "Play": "Играть", "Play again": "Ещё раз", "Next level": "Следующий уровень", "Ready?": "Готов?",
     "Move with the joystick. Press A for action.": "Двигайся джойстиком. Кнопка A — действие.", "Move with arrows or WASD. Space for action.": "Стрелки или WASD — движение. Пробел — действие.",
     "Score": "Очки", "Lives": "Жизни", "Goal": "Цель", "Survive": "Продержись", "Time": "Время", "Find the exit": "Найди выход", "Best": "Рекорд", "Level": "Уровень", "Length": "Длина", "Climb to the flag": "Доберись до флага", "Height": "Высота",
-    "Coins": "Монеты", "Gems": "Кристаллы", "Stars": "Звёзды", "Left": "Осталось", "Player 1": "Игрок 1", "Player 2": "Игрок 2" } : null;
-  const tr = t => { if (!RU || t == null) return t; t = String(t); if (RU[t]) return RU[t]; return t.replace(/^(Score|Lives|Goal|Survive|Time|Best|Level|Length|Height|Coins|Gems|Stars|Left)\b/, m => RU[m] || m).replace(/(Player [12])/, m => RU[m] || m); };
+    "Coins": "Монеты", "Gems": "Кристаллы", "Stars": "Звёзды", "Left": "Осталось", "Blue": "Синий", "Red": "Красный", "New record!": "Новый рекорд!" } : null;
+  const tr = t => { if (!RU || t == null) return t; t = String(t); if (RU[t]) return RU[t]; return t.replace(/^(Score|Lives|Goal|Survive|Time|Best|Level|Length|Height|Coins|Gems|Stars|Left)\b/, m => RU[m] || m).replace(/^(Blue|Red):/, m => (RU[m.slice(0, -1)] || m.slice(0, -1)) + ":"); };
   const K = window.K = { THREE, scene, camera, renderer: R, frames: 0, state: "ready", score: 0, touch };
 
   /* ---------- HUD and cards ---------- */
@@ -200,8 +200,8 @@
     post({ type: "result", win, score: K.score, level: CFG.level || 1 });
     const best = Math.max(CFG.best || 0, K.score), rec = K.score > (CFG.best || 0) && K.score > 0;
     setTimeout(() => {
-      if (win) card("You win!", (msg || "") + (K.score ? "  Score: " + K.score : "") + (rec ? "  🏆 New record!" : ""), "Next level ▶", () => post({ type: "next" }), "Play again", () => post({ type: "restart" }));
-      else card("Game over", (msg || "") + (K.score ? "  Score: " + K.score : "") + (rec ? "  🏆 New record!" : best ? "  Best: " + best : ""), "Play again", () => post({ type: "restart" }));
+      if (win) card("You win!", (msg || "") + (K.score ? "  Score: " + K.score : "") + (rec ? "  New record!" : ""), "Next level", () => post({ type: "next" }), "Play again", () => post({ type: "restart" }));
+      else card("Game over", (msg || "") + (K.score ? "  Score: " + K.score : "") + (rec ? "  New record!" : best ? "  Best: " + best : ""), "Play again", () => post({ type: "restart" }));
     }, 500);
   }
   K.win = msg => end(true, msg || "Great job!");
@@ -503,8 +503,8 @@
       }
       if (exit) { exit.rotation.y += dt * 2; if (exit.position.distanceTo(P.pl.position) < 1.8) K.win("You found the exit!"); }
       if (P2) {
-        K.hud("🔵 Player 1: " + score1, "🔴 Player 2: " + score2, "Left " + items.length);
-        if (P.lives <= 0 || P2.lives <= 0 || !items.length) K.win(score1 === score2 ? "It's a draw!" : (score1 > score2 ? "🔵 Player 1" : "🔴 Player 2") + " wins " + Math.max(score1, score2) + " to " + Math.min(score1, score2) + "!");
+        K.hud("Blue: " + score1, "Red: " + score2, "Left " + items.length);
+        if (P.lives <= 0 || P2.lives <= 0 || !items.length) K.win(score1 === score2 ? "It's a draw!" : (score1 > score2 ? "Blue" : "Red") + " wins " + Math.max(score1, score2) + " to " + Math.min(score1, score2) + "!");
         return;
       }
       goalHud(sp, ctx); checkGoal(sp, ctx);
