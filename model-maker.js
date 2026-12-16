@@ -7,8 +7,13 @@
    KestrelModels.variants(spec)     -> 3 different versions */
 (function () {
   "use strict";
-  const KINDS = ["car", "robot", "house", "tree", "spaceship", "rocket", "airplane", "boat", "castle", "sword", "character", "animal", "flower", "mushroom", "planet"];
-  const SPECIES = ["cat", "dog", "bear", "bunny", "fox", "dragon", "bird"];
+  const KINDS = ["car", "robot", "house", "tree", "spaceship", "rocket", "airplane", "boat", "castle", "sword", "character", "animal", "flower", "mushroom", "planet",
+    "snowman", "ghost", "slime", "helicopter", "train", "tank", "crystal", "cake"];
+  const SPECIES = ["cat", "dog", "bear", "bunny", "fox", "dragon", "bird", "dino", "unicorn", "penguin"];
+  const ACCESSORIES = ["crown", "top_hat", "cap", "helmet", "sunglasses", "glasses", "headphones", "horns", "halo", "mustache", "bow_tie", "scarf", "backpack", "jetpack", "shield", "held_sword"];
+  const ACC_WORDS = [[/crown|корон/, "crown"], [/top hat|tophat|цилиндр/, "top_hat"], [/\bcaps?\b|baseball|кепк/, "cap"], [/helmet|шлем/, "helmet"], [/sunglass|shades|солнцезащ|тёмные очки|темные очки/, "sunglasses"],
+    [/(?<!sun)glasses|spectacles|(?<!тёмные )(?<!темные )очк/, "glasses"], [/headphone|headset|наушник/, "headphones"], [/horn|рог/, "horns"], [/halo|angel|нимб|ангел/, "halo"], [/mustache|moustache|усы|усам/, "mustache"],
+    [/bow ?tie|бабочк/, "bow_tie"], [/scarf|шарф/, "scarf"], [/backpack|рюкзак/, "backpack"], [/jet ?pack|реактивн/, "jetpack"], [/shield|щит/, "shield"], [/holding a sword|with a sword|с мечом|sword in/, "held_sword"]];
   const STYLES = ["cute", "cool", "realistic", "futuristic", "retro"];
   const COLORS = {
     red: 0xe63946, orange: 0xf77f00, yellow: 0xfcbf49, lime: 0xa3e635, green: 0x2fb36b, cyan: 0x22d3ee, blue: 0x2563eb, navy: 0x1e3a8a,
@@ -20,28 +25,33 @@
   const PAIR = { red: ["white", "gold"], orange: ["white", "brown"], yellow: ["brown", "orange"], lime: ["green", "white"], green: ["lime", "gold"], cyan: ["navy", "white"],
     blue: ["white", "yellow"], navy: ["gold", "cyan"], purple: ["gold", "pink"], pink: ["white", "purple"], white: ["blue", "red"], black: ["red", "gold"],
     gray: ["blue", "yellow"], brown: ["orange", "white"], gold: ["red", "white"], silver: ["blue", "cyan"] };
-  const FRONT = { car: "x", airplane: "x", spaceship: "x", animal: "x", boat: "x", rocket: "y", sword: "y", planet: "z", robot: "z", character: "z", house: "z", tree: "z", castle: "z", flower: "z", mushroom: "z" };
+  const FRONT = { car: "x", airplane: "x", spaceship: "x", animal: "x", boat: "x", rocket: "y", sword: "y", planet: "z", robot: "z", character: "z", house: "z", tree: "z", castle: "z", flower: "z", mushroom: "z",
+    snowman: "z", ghost: "z", slime: "z", helicopter: "x", train: "x", tank: "x", crystal: "z", cake: "z", parts: "z" };
 
   function normalize(s) {
     s = s || {};
     const one = (v, list, d) => list.includes(v) ? v : d;
     const col = (v, d) => COLORS[v] != null ? v : d;
-    const kind = one(s.kind, KINDS, "robot");
+    const kind = Array.isArray(s.parts) && s.parts.length ? "parts" : one(s.kind, KINDS, "robot");
     const f = s.features || {};
     return {
       name: String(s.name || kind[0].toUpperCase() + kind.slice(1)).slice(0, 40),
       kind, species: one(s.species, SPECIES, "cat"), style: one(s.style, STYLES, "cute"),
       main: col(s.main, "blue"), second: col(s.second, "white"), accent: col(s.accent, "yellow"),
       details: Math.max(1, Math.min(5, Math.round(Number(s.details) || 3))),
+      accessories: Array.isArray(s.accessories) ? [...new Set(s.accessories.filter(a => ACCESSORIES.includes(a)))].slice(0, 4) : [],
+      parts: Array.isArray(s.parts) ? s.parts.slice(0, 40) : null,
       features: { wings: !!f.wings, glow: !!f.glow, pattern: !!f.pattern, face: f.face == null ? true : !!f.face, outline: f.outline == null ? true : !!f.outline, animate: f.animate == null ? true : !!f.animate }
     };
   }
 
-  const KIND_WORDS = [[/planet|планет/, "planet"], [/spaceship|space ship|\bufo\b|starship|нло/, "spaceship"], [/\bcars?\b|truck|машин|авто/, "car"], [/robot|робот|mech/, "robot"],
+  const KIND_WORDS = [[/snow ?man|снеговик/, "snowman"], [/ghost|призрак|привидени/, "ghost"], [/slime|blob|monster|слайм|слизн|монстр/, "slime"], [/helicopter|вертол/, "helicopter"],
+    [/\btrains?\b|locomotive|поезд|паровоз/, "train"], [/\btanks?\b|танк/, "tank"], [/crystal|\bgems?\b|diamond|кристалл|алмаз/, "crystal"], [/cake|cupcake|торт|пирожн/, "cake"],
+    [/planet|планет/, "planet"], [/spaceship|space ship|\bufo\b|starship|нло/, "spaceship"], [/\bcars?\b|truck|машин|авто/, "car"], [/robot|робот|mech/, "robot"],
     [/house|home|cottage|дом/, "house"], [/tree|дерев|ёлк|елк|pine/, "tree"], [/rocket|ракет/, "rocket"], [/airplane|aeroplane|\bplanes?\b|\bjets?\b|самолёт|самолет/, "airplane"],
     [/boat|\bships?\b|sail|лодк|яхт|корабл/, "boat"], [/castle|fortress|tower|замок|крепост/, "castle"], [/sword|blade|меч/, "sword"],
     [/person|character|hero|\bgirl|\bboy|\bman\b|woman|knight|wizard|человек|герой|девоч|мальчик|рыцар|волшеб/, "character"],
-    [/\bcats?\b|kitten|\bdogs?\b|puppy|\bbears?\b|bunny|rabbit|\bfox|dragon|\bbirds?\b|animal|кот|кош|собак|пёс|пес[^тн]|медвед|заяц|кролик|лис[аиуы]|дракон|птиц|животн/, "animal"],
+    [/\bcats?\b|kitten|\bdogs?\b|puppy|\bbears?\b|bunny|rabbit|\bfox|dragon|\bbirds?\b|animal|dino|t-?rex|unicorn|horse|pony|penguin|кот|кош|динозавр|единорог|лошад|пони|пингвин|собак|пёс|пес[^тн]|медвед|заяц|кролик|лис[аиуы]|дракон|птиц|животн/, "animal"],
     [/flower|\brose|tulip|цвет|роза/, "flower"], [/mushroom|гриб/, "mushroom"]];
   const COLOR_WORDS = [[/red|красн/, "red"], [/orange|оранж/, "orange"], [/yellow|жёлт|желт/, "yellow"], [/lime|салат/, "lime"], [/green|зелён|зелен/, "green"], [/cyan|turquoise|бирюз/, "cyan"],
     [/navy|dark blue|тёмно-син|темно-син/, "navy"], [/blue|син|голуб/, "blue"], [/purple|violet|фиолет/, "purple"], [/pink|розов/, "pink"], [/white|бел/, "white"], [/black|чёрн|черн/, "black"],
@@ -56,22 +66,26 @@
     return {
       t, kind: kw ? kw[1] : null, colors: found.map(x => x[1]),
       wings: /wing|крыл/.test(t), glow: /glow|neon|light up|shin|свет|неон|сия/.test(t), pattern: /stripe|spot|pattern|полос|пятн|узор/.test(t),
-      detailed: /detail|детал|epic|awesome|круто/.test(t), simple: /simple|прост/.test(t), noFace: /no face|без лиц/.test(t)
+      detailed: /detail|детал|epic|awesome|круто/.test(t), simple: /simple|прост/.test(t), noFace: /no face|без лиц/.test(t),
+      accessories: ACC_WORDS.filter(([re]) => re.test(t)).map(x => x[1])
     };
   }
 
   function guess(text) {
     const h = hits(text), t = h.t, has = re => re.test(t);
     const kind = h.kind || "robot";
-    const species = has(/dragon|дракон/) ? "dragon" : has(/\bdogs?\b|puppy|пёс|пес[^тн]|собак/) ? "dog" : has(/\bbears?\b|медвед/) ? "bear" : has(/bunny|rabbit|заяц|кролик/) ? "bunny" : has(/\bfox|лис[аиуы]/) ? "fox" : has(/\bbirds?\b|птиц/) ? "bird" : "cat";
+    const species = has(/dino|t-?rex|динозавр/) ? "dino" : has(/unicorn|horse|pony|единорог|лошад|пони/) ? "unicorn" : has(/penguin|пингвин/) ? "penguin" : has(/dragon|дракон/) ? "dragon" : has(/\bdogs?\b|puppy|пёс|пес[^тн]|собак/) ? "dog" : has(/\bbears?\b|медвед/) ? "bear" : has(/bunny|rabbit|заяц|кролик/) ? "bunny" : has(/\bfox|лис[аиуы]/) ? "fox" : has(/\bbirds?\b|птиц/) ? "bird" : "cat";
     const defaults = { car: ["red", "black", "yellow"], robot: ["blue", "silver", "cyan"], house: ["white", "red", "brown"], tree: ["green", "brown", "red"], spaceship: ["silver", "blue", "cyan"],
       rocket: ["white", "red", "orange"], airplane: ["white", "blue", "red"], boat: ["brown", "white", "red"], castle: ["gray", "blue", "gold"], sword: ["silver", "gold", "brown"],
-      character: ["blue", "red", "brown"], animal: species === "dragon" ? ["green", "lime", "gold"] : species === "bear" ? ["brown", "orange", "pink"] : species === "bunny" ? ["white", "pink", "pink"] : ["orange", "white", "pink"],
+      character: ["blue", "red", "brown"], snowman: ["red", "black", "orange"], ghost: ["white", "purple", "cyan"], slime: ["lime", "green", "white"], helicopter: ["red", "white", "yellow"],
+      train: ["red", "black", "gold"], tank: ["green", "brown", "gray"], crystal: ["cyan", "purple", "white"], cake: ["pink", "white", "red"],
+      animal: species === "dino" ? ["green", "lime", "orange"] : species === "unicorn" ? ["white", "pink", "gold"] : species === "penguin" ? ["black", "white", "orange"] : species === "dragon" ? ["green", "lime", "gold"] : species === "bear" ? ["brown", "orange", "pink"] : species === "bunny" ? ["white", "pink", "pink"] : ["orange", "white", "pink"],
       flower: ["pink", "green", "yellow"], mushroom: ["red", "white", "white"], planet: ["cyan", "purple", "gold"] }[kind];
     const cols = h.colors;
     const style = has(/futur|sci-fi|neon|cyber|футур/) ? "futuristic" : has(/retro|pixel|\bold\b|ретро/) ? "retro" : has(/real|реалист/) ? "realistic" : has(/scary|dark|evil|страш|зл/) ? "cool" : "cute";
+    const accessories = ACC_WORDS.filter(([re]) => re.test(t)).map(x => x[1]);
     return normalize({
-      name: String(text || "").trim().split(/\s+/).slice(0, 3).join(" ") || kind, kind, species, style,
+      name: String(text || "").trim().split(/\s+/).slice(0, 3).join(" ") || kind, kind, species, style, accessories,
       main: cols[0] || defaults[0], second: cols[1] || defaults[1], accent: cols[2] || cols[1] || defaults[2],
       details: h.simple ? 2 : h.detailed ? 5 : 4,
       features: { wings: h.wings || (kind === "animal" && species === "dragon"), glow: h.glow || style === "futuristic", pattern: h.pattern, face: !h.noFace }
@@ -98,6 +112,9 @@
     if (s.kind === "tree" && !["green", "lime", "pink", "orange", "yellow", "red", "white"].includes(s.main)) fix("leaves look better green", () => { s.main = "green"; });
     if (s.kind === "flower" && ["green", "brown", "black"].includes(s.main) && !h.colors.includes(s.main)) fix("petals look better pink", () => { s.main = "pink"; });
     if (s.kind === "sword" && ["brown", "black"].includes(s.main) && !h.colors.includes(s.main)) fix("blades look better silver", () => { s.main = "silver"; });
+    for (const a of h.accessories) if (!s.accessories.includes(a) && s.accessories.length < 4) fix("added the " + a.replace("_", " ") + " you asked for", () => { s.accessories.push(a); });
+    if (s.kind === "animal" && /dino|t-?rex|динозавр/.test(h.t) && s.species !== "dino") fix("made it a dinosaur", () => { s.species = "dino"; });
+    if (s.kind === "animal" && /unicorn|единорог/.test(h.t) && s.species !== "unicorn") fix("made it a unicorn", () => { s.species = "unicorn"; });
     if (s.kind === "animal" && s.species === "dragon" && !s.features.wings && !/no wing|без крыл/.test(h.t)) fix("dragons need wings", () => { s.features.wings = true; });
     return { spec: s, notes };
   }
@@ -105,7 +122,7 @@
   function describe(spec) {
     const s = normalize(spec), f = s.features;
     return [s.kind === "animal" ? "a " + s.species + " (animal)" : "a " + s.kind, s.style + " style", s.main + " body", s.second + " second color", s.accent + " details",
-      "detail level " + s.details + " of 5", f.wings ? "with wings" : "no wings", f.glow ? "glowing" : "not glowing", f.pattern ? "with a pattern" : "no pattern", f.face ? "with a cute face" : "no face"].join(", ");
+      "detail level " + s.details + " of 5", s.accessories.length ? "wearing " + s.accessories.join(", ").replace(/_/g, " ") : "no accessories", f.wings ? "with wings" : "no wings", f.glow ? "glowing" : "not glowing", f.pattern ? "with a pattern" : "no pattern", f.face ? "with a cute face" : "no face"].join(", ");
   }
 
   function variants(spec) {
@@ -151,6 +168,8 @@
     const cone = (r, h, n) => new T.ConeGeometry(r, h, n || seg);
     function prism(points, depth) { const sh = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y))); const geo = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1 }); geo.translate(0, 0, -depth / 2); return geo; }
     const blinkers = [];
+    const AN = {}; // where accessories go: head (top of head), neck, back, hand
+    const anchor = (name, obj, x, y, z, r, face) => { AN[name] = { obj, at: [x, y, z], r: r || 0.4, face: face || "z" }; };
     function eyes(x, y, z, size, spread, parent, axis) {
       if (!s.features.face) return;
       for (const sx of [-1, 1]) {
@@ -222,6 +241,7 @@
         anim(t => { for (const [a, sx] of arms) a.rotation.x = Math.sin(t * 2 + sx) * 0.25; head.rotation.y = Math.sin(t * 0.8) * 0.25; });
         if (s.features.wings) for (const sx of [-1, 1]) { const w = add(prism([[0, 0], [1.1, 0.5], [0.9, -0.2]], 0.06), mat(A), sx * 0.45, 1.85, -0.45, body); w.rotation.y = sx > 0 ? -0.3 : Math.PI + 0.3; }
         if (D >= 4) add(rbox(0.5, 0.6, 0.3), mat(S), 0, 1.6, -0.5, body);
+        anchor("head", head, 0, 0.33, 0, 0.45); anchor("neck", body, 0, 2.17, 0, 0.32); anchor("back", body, 0, 1.6, -0.4); anchor("hand", arms[1][0], 0, -1.05, 0.12);
         bob(body, 0.04, 2.5);
       },
       house() {
@@ -370,11 +390,25 @@
         if (D >= 4) { add(cyl(0.44, 0.44, 0.05), mat(S), 0, 0.38, 0, head); add(cyl(0.28, 0.3, 0.3), mat(S), 0, 0.55, 0, head); }
         if (D >= 5) { const cape = add(prism([[-0.4, 0], [0.4, 0], [0.55, -1.1], [-0.55, -1.1]], 0.04), mat(A), 0, 1.65, -0.26, body); sway(cape, 0.08, 2, "x"); }
         if (s.features.wings) for (const sx of [-1, 1]) { const w = add(prism([[0, 0], [0.9, 0.6], [0.7, -0.3]], 0.04), mat("white", { transparent: true, opacity: 0.85 }), sx * 0.3, 1.5, -0.3, body); w.rotation.y = sx > 0 ? -0.4 : Math.PI + 0.4; }
+        anchor("head", head, 0, 0.36, 0, 0.4); anchor("neck", body, 0, 1.68, 0, 0.26); anchor("back", body, 0, 1.3, -0.24); anchor("hand", arms[1][0], 0, -0.8, 0.12);
         anim(t => { body.scale.y = 1 + Math.sin(t * 2.2) * 0.012; });
       },
       animal() {
         const sp = s.species, bodyM = mat(M), belly = mat(S), big = sp === "bear" ? 1.15 : 1;
+        if (sp === "penguin") {
+          const pg = grp(0, 0, 0), ph = grp(0.05, 1.7, 0, pg);
+          add(sph(0.6, 1, 1.25, 1), bodyM, 0, 0.85, 0, pg); add(sph(0.48, 0.7, 1.1, 0.9), belly, 0.2, 0.8, 0, pg);
+          add(sph(0.42), bodyM, 0, 0, 0, ph); add(sph(0.3, 0.7, 0.8, 0.9), belly, 0.18, -0.05, 0, ph);
+          add(cone(0.08, 0.28, 8), mat("orange"), 0.45, -0.05, 0, ph).rotation.z = -Math.PI / 2;
+          eyes(0.33, 0.08, 0, 0.07, 0.15, ph, "x"); cheeks(0.32, -0.08, 0, 0.05, 0.24, ph, "x");
+          const flips = [];
+          for (const z of [-1, 1]) { const f = grp(0, 1.2, z * 0.55, pg); add(sph(0.12, 0.6, 2.4, 0.5), bodyM, 0, -0.25, 0, f); flips.push([f, z]); add(sph(0.12, 1.6, 0.4, 1), mat("orange"), 0.15, 0.05, z * 0.22, pg); }
+          anim(t => { flips.forEach(([f, z]) => { f.rotation.x = z * (0.2 + Math.abs(Math.sin(t * 4)) * 0.4); }); pg.rotation.z = Math.sin(t * 3) * 0.05; });
+          anchor("head", ph, 0, 0.4, 0, 0.42, "x"); anchor("neck", pg, 0.08, 1.38, 0, 0.36, "x"); anchor("back", pg, -0.55, 0.95, 0, 0.4, "x");
+          return;
+        }
         const a = grp(0, 0, 0), head = grp(0.75, 1.45, 0, a);
+        if (sp === "unicorn") { head.position.set(0.85, 1.75, 0); }
         add(sph(0.6 * big, 1.35, 0.95, 1), bodyM, 0, 0.85, 0, a);
         add(sph(0.42 * big, 1.1, 0.8, 0.9), belly, 0.15, 0.78, 0.12, a);
         add(sph(0.48 * big), bodyM, 0, 0, 0, head);
@@ -385,14 +419,29 @@
           let e = null;
           if (sp === "bunny") e = add(sph(0.12, 1, 3.2, 0.6), bodyM, -0.05, 0.65, z, head);
           else if (sp === "bear" || sp === "dog") e = add(sph(0.15), sp === "dog" ? mat(A === "pink" ? "brown" : A) : bodyM, -0.05, 0.38, z, head);
+          else if (sp === "dino") e = null;
           else if (sp !== "bird") { e = add(cone(0.16, 0.38, 8), bodyM, -0.02, 0.48, z, head); if (D >= 3) add(cone(0.09, 0.22, 8), mat("pink"), 0.03, 0.45, z, head); }
           if (e) ears.push(e);
         }
         eyes(0.4, 0.14, 0, 0.085, 0.2, head, "x");
         cheeks(0.38, -0.1, 0, 0.06, 0.3, head, "x");
         if (D >= 4 && (sp === "cat" || sp === "fox")) for (const z of [-1, 1]) for (const dy of [-0.03, 0.03]) add(rbox(0.3, 0.012, 0.012, 0.004), mat("black"), 0.55, -0.06 + dy, z * 0.2, head).rotation.y = z * 0.4;
-        for (const [x, z] of [[-0.45, -0.3], [-0.45, 0.3], [0.45, -0.3], [0.45, 0.3]]) { add(cyl(0.12, 0.13, 0.45, 12), bodyM, x, 0.24, z, a); if (D >= 3) add(sph(0.14, 1.2, 0.5, 1), belly, x + 0.04, 0.03, z, a); }
+        const legH = sp === "unicorn" ? 0.75 : 0.45;
+        if (sp === "unicorn") a.children[0].position.y = 1.05;
+        for (const [x, z] of [[-0.45, -0.3], [-0.45, 0.3], [0.45, -0.3], [0.45, 0.3]]) { add(cyl(0.12, 0.13, legH, 12), bodyM, x, legH / 2, z, a); if (D >= 3) add(sph(0.14, 1.2, 0.5, 1), sp === "unicorn" ? mat(A) : belly, x + 0.04, 0.03, z, a); }
+        if (sp === "unicorn") {
+          add(cone(0.08, 0.55, 12), mat("gold", { emissive: COLORS.gold, emissiveIntensity: s.features.glow ? 0.6 : 0.1 }), 0.15, 0.6, 0, head).rotation.z = -0.35;
+          const mane = [S === "white" ? "pink" : S, A, "purple", "cyan"];
+          for (let i = 0; i < 6; i++) add(sph(0.13), mat(mane[i % mane.length]), -0.2 - i * 0.13, 0.35 - i * 0.12, 0, head);
+        }
+        if (sp === "dino") {
+          for (let i = 0; i < 6; i++) add(cone(0.1, 0.3, 4), mat(A), -0.6 + i * 0.24, 1.48 - Math.abs(i - 2.5) * 0.04, 0, a).rotation.y = Math.PI / 4;
+          for (const z of [-1, 1]) add(cone(0.035, 0.1, 6), mat("white"), 0.45, -0.22, z * 0.1, head).rotation.x = Math.PI;
+          for (const z of [-0.3, 0.3]) add(sph(0.08, 1, 2, 1), bodyM, 0.55, 0.95, z, a).rotation.z = 0.6;
+        }
         let tail = null;
+        if (sp === "dino") { tail = grp(-0.8, 0.95, 0, a); add(cone(0.3, 1.3, 16), bodyM, -0.55, 0, 0, tail).rotation.z = Math.PI / 2; }
+        if (sp === "unicorn") { tail = grp(-0.85, 1.2, 0, a); for (let i = 0; i < 4; i++) add(sph(0.14 - i * 0.02), mat(["pink", "purple", "cyan", "gold"][i]), -0.1 * i, -0.15 * i, 0, tail); }
         if (sp === "fox" || sp === "cat" || sp === "dog" || sp === "dragon") { tail = grp(-0.85, 1.0, 0, a); add(sph(0.16, 1, 3.5, 1), sp === "fox" ? mat(S) : bodyM, 0, 0.35, 0, tail); if (sp === "fox" || D >= 4) add(sph(0.15), mat(sp === "fox" ? "white" : S), 0, 0.88, 0, tail); tail.rotation.z = 0.7; }
         if (sp === "bunny" || sp === "bear") add(sph(0.15), belly, -0.8, 0.95, 0, a);
         if (sp === "bird") add(cone(0.1, 0.3, 8), mat("orange"), 0.55, -0.05, 0, head).rotation.z = -Math.PI / 2;
@@ -401,6 +450,7 @@
         if (s.features.wings || sp === "dragon" || sp === "bird") for (const sz of [-1, 1]) { const w = grp(0.1, 1.25, sz * 0.45, a); add(prism([[0, 0], [-0.9, 0.9], [-1.1, 0.1]], 0.04), mat(sp === "dragon" ? A : M), 0, 0, 0, w); w.rotation.x = sz * -0.6; wings.push([w, sz]); }
         if (s.features.pattern) for (let i = 0; i < 6; i++) add(sph(0.1, 1, 0.5, 1), mat(A === S ? "white" : A), -0.4 + (i % 3) * 0.35, 1.25 + Math.floor(i / 3) * 0.12, (i % 2 ? 0.3 : -0.3), a);
         if (s.features.glow) add(new T.TorusGeometry(0.2, 0.04, 8, 20), glowM(A), 0.35, 1.15, 0, a).rotation.y = Math.PI / 2;
+        anchor("head", head, -0.05, 0.46 * big, 0, 0.45 * big, "x"); anchor("neck", a, 0.52, 1.2, 0, 0.36, "x"); anchor("back", a, -0.1, 1.42, 0, 0.45, "up");
         anim(t => {
           a.scale.y = 1 + Math.sin(t * 2.5) * 0.015;
           head.rotation.z = Math.sin(t * 1.3) * 0.08;
@@ -438,6 +488,114 @@
         if (D >= 4) for (let i = 0; i < 7; i++) { const an = i * 0.9; add(cone(0.05, 0.22, 5), mat("lime"), Math.cos(an) * 0.55, 0.1, Math.sin(an) * 0.55); }
         anim(t => { const k = Math.sin(t * 2.6); m.scale.set(1 - k * 0.02, 1 + k * 0.03, 1 - k * 0.02); });
       },
+      snowman() {
+        const sm = grp(0, 0, 0), head = grp(0, 2.25, 0, sm), snow = mat("white", { roughness: 0.9 });
+        add(sph(0.75), snow, 0, 0.7, 0, sm); add(sph(0.55), snow, 0, 1.6, 0, sm); add(sph(0.4), snow, 0, 0, 0, head);
+        add(cone(0.07, 0.4, 10), mat("orange"), 0, -0.03, 0.55, head).rotation.x = Math.PI / 2;
+        eyes(0, 0.12, 0.34, 0.06, 0.14, head); cheeks(0, -0.05, 0.36, 0.05, 0.22, head);
+        for (let i = 0; i < 3; i++) add(sph(0.06), mat("black"), 0, 1.35 + i * 0.22, 0.52 - Math.abs(i - 1) * 0.03, sm);
+        const arms = [];
+        for (const sx of [-1, 1]) { const ar = grp(sx * 0.5, 1.7, 0, sm); add(cyl(0.03, 0.04, 0.8, 6), mat("brown"), sx * 0.35, 0.15, 0, ar).rotation.z = -sx * 1.1; arms.push([ar, sx]); }
+        add(new T.TorusGeometry(0.38, 0.1, 10, 24), mat(M), 0, 1.98, 0, sm).rotation.x = Math.PI / 2;
+        add(rbox(0.16, 0.5, 0.06, 0.03), mat(M), 0.18, 1.75, 0.38, sm);
+        if (!s.accessories.length) s.accessories = ["top_hat"];
+        anim(t => { arms.forEach(([ar, sx]) => { ar.rotation.z = Math.sin(t * 2 + sx) * 0.2; }); head.rotation.z = Math.sin(t * 1.3) * 0.08; });
+        anchor("head", head, 0, 0.38, 0, 0.4); anchor("neck", sm, 0, 1.98, 0, 0.4); anchor("back", sm, 0, 1.6, -0.5); anchor("hand", arms[1][0], 0.65, 0.5, 0);
+      },
+      ghost() {
+        const gh = grp(0, 0.3, 0), gm = mat(M, { transparent: true, opacity: 0.92, emissive: s.features.glow ? COLORS[M] : 0x000000, emissiveIntensity: 0.4 });
+        add(sph(0.7), gm, 0, 1.4, 0, gh); add(new T.CylinderGeometry(0.7, 0.8, 1.0, seg, 1, true), gm, 0, 0.9, 0, gh);
+        for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; add(cone(0.18, 0.35, 8), gm, Math.cos(an) * 0.68, 0.25, Math.sin(an) * 0.68, gh).rotation.x = Math.PI; }
+        eyes(0, 1.5, 0.6, 0.13, 0.22, gh); cheeks(0, 1.3, 0.66, 0.08, 0.36, gh);
+        add(sph(0.1, 1, 1.3, 0.5), mat("black"), 0, 1.25, 0.66, gh);
+        const arms = []; for (const sx of [-1, 1]) arms.push([add(sph(0.18, 1.6, 0.8, 0.8), gm, sx * 0.75, 1.1, 0.1, gh), sx]);
+        bob(gh, 0.15, 1.6); anim(t => { gh.rotation.z = Math.sin(t * 1.2) * 0.06; arms.forEach(([a2, sx]) => { a2.position.y = 1.1 + Math.sin(t * 3 + sx) * 0.08; }); });
+        anchor("head", gh, 0, 2.08, 0, 0.6); anchor("neck", gh, 0, 1.0, 0, 0.62); anchor("back", gh, 0, 1.2, -0.65); anchor("hand", gh, 0.85, 1.05, 0.15);
+      },
+      slime() {
+        const sl = grp(0, 0, 0), jelly = mat(M, { transparent: true, opacity: 0.85, roughness: 0.08, metalness: 0.1, emissive: s.features.glow ? COLORS[M] : 0x000000, emissiveIntensity: 0.35 });
+        add(sph(0.9, 1.25, 0.85, 1.15), jelly, 0, 0.76, 0, sl);
+        add(sph(0.22, 1.4, 0.6, 1), mat("white", { transparent: true, opacity: 0.5 }), -0.35, 1.3, 0.35, sl);
+        eyes(0, 0.95, 0.85, 0.15, 0.3, sl); cheeks(0, 0.72, 0.92, 0.1, 0.5, sl);
+        add(new T.TorusGeometry(0.12, 0.03, 8, 16, Math.PI), mat("black"), 0, 0.72, 0.95, sl).rotation.z = Math.PI;
+        if (D >= 3) for (let i = 0; i < 4; i++) add(sph(0.12 - i * 0.015), jelly, Math.cos(i * 1.7) * 1.15, 0.12, Math.sin(i * 1.7) * 1.0);
+        if (s.features.pattern) for (let i = 0; i < 5; i++) add(sph(0.08), mat(A), Math.cos(i * 1.3) * 0.5, 0.5 + (i % 2) * 0.4, 0.75);
+        anim(t => { const k = Math.sin(t * 3); sl.scale.set(1 + k * 0.05, 1 - k * 0.07, 1 + k * 0.05); });
+        anchor("head", sl, 0, 1.5, 0, 0.6); anchor("neck", sl, 0, 0.6, 0, 1.0); anchor("back", sl, 0, 0.9, -0.9); anchor("hand", sl, 1.05, 0.7, 0.3);
+      },
+      helicopter() {
+        const h = grp(0, 0.2, 0);
+        add(sph(0.65, 1.5, 1, 1), mat(M), 0, 1.0, 0, h);
+        add(sph(0.45, 1.1, 0.85, 0.95), mat(0x7fd3ff, { roughness: 0.05, transparent: true, opacity: 0.85 }), 0.5, 1.1, 0, h);
+        add(cyl(0.12, 0.22, 1.6), mat(M), -1.5, 1.1, 0, h).rotation.z = Math.PI / 2;
+        add(prism([[0, 0], [0.45, 0], [0.05, 0.55]], 0.06), mat(S), -2.25, 1.15, 0, h);
+        const tail = grp(-2.25, 1.3, 0.08, h); for (let i = 0; i < 2; i++) add(rbox(0.05, 0.6, 0.08, 0.02), mat("black"), 0, 0, 0, tail).rotation.z = i * Math.PI / 2;
+        add(cyl(0.05, 0.05, 0.35, 8), mat("gray"), 0, 1.75, 0, h);
+        const rotor = grp(0, 1.95, 0, h); add(cyl(0.1, 0.1, 0.1), mat(A), 0, 0, 0, rotor);
+        for (let i = 0; i < 2; i++) add(rbox(2.6, 0.04, 0.16, 0.02), mat("black"), 0, 0, 0, rotor).rotation.y = i * Math.PI / 2;
+        for (const z of [-0.45, 0.45]) { add(cyl(0.04, 0.04, 1.6, 8), mat("gray"), 0, 0.2, z, h).rotation.z = Math.PI / 2; for (const x of [-0.4, 0.4]) add(cyl(0.03, 0.03, 0.4, 6), mat("gray"), x, 0.38, z, h); }
+        if (D >= 3 || s.features.pattern) add(rbox(1.2, 0.12, 1.32, 0.05), mat(A), -0.2, 0.85, 0, h);
+        if (cute) eyes(0.95, 1.15, 0, 0.09, 0.2, h, "x");
+        anim((t, dt) => { rotor.rotation.y += dt * 20; tail.rotation.z += dt * 25; });
+        bob(h, 0.07, 1.8); sway(h, 0.04, 1.2, "x");
+      },
+      train() {
+        const tr = grp(0, 0, 0);
+        add(rbox(2.2, 0.22, 1.0, 0.05), mat("black"), 0, 0.5, 0, tr);
+        add(cyl(0.45, 0.45, 1.5), mat(M), 0.3, 1.05, 0, tr).rotation.z = Math.PI / 2;
+        add(cyl(0.47, 0.47, 0.1), mat(A), 1.05, 1.05, 0, tr).rotation.z = Math.PI / 2;
+        add(rbox(0.8, 1.1, 1.0), mat(S), -0.75, 1.15, 0, tr); add(rbox(1.0, 0.1, 1.15, 0.04), mat(M), -0.75, 1.75, 0, tr);
+        for (const z of [-0.51, 0.51]) add(rbox(0.4, 0.35, 0.04, 0.03), mat(0x9fd8ff), -0.75, 1.3, z, tr);
+        add(cyl(0.12, 0.17, 0.5), mat("black"), 0.7, 1.7, 0, tr);
+        add(prism([[0, 0], [0.4, 0], [0, 0.4]], 0.9), mat(A), 1.1, 0.3, 0, tr);
+        add(sph(0.12), glowM(0xfff3b0), 1.12, 1.1, 0, tr);
+        const wheels = [];
+        for (const x of [-0.75, 0, 0.7]) for (const z of [-0.52, 0.52]) { const w = grp(x, 0.32, z, tr); w.rotation.x = Math.PI / 2; add(cyl(0.3, 0.3, 0.1), mat(A), 0, 0, 0, w); add(cyl(0.12, 0.12, 0.12), mat("black"), 0, 0, 0, w); wheels.push(w); }
+        const puffs = []; for (let i = 0; i < 3; i++) puffs.push(add(sph(0.15), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }), 0.7, 2.0, 0, tr));
+        if (D >= 4) { add(rbox(1.4, 0.7, 0.95), mat(S === "black" ? "red" : S), -2.0, 0.95, 0, tr); for (const x of [-2.4, -1.6]) for (const z of [-0.5, 0.5]) { const w = grp(x, 0.32, z, tr); w.rotation.x = Math.PI / 2; add(cyl(0.25, 0.25, 0.1), mat(A), 0, 0, 0, w); wheels.push(w); } }
+        if (cute) eyes(1.08, 1.12, 0, 0.1, 0.22, tr, "x");
+        anim((t, dt) => { wheels.forEach(w => { w.rotation.y -= dt * 3; }); puffs.forEach((p, i) => { const k = (t * 0.5 + i / 3) % 1; p.position.set(0.7 - k * 0.8, 2.0 + k * 1.0, 0); p.scale.setScalar(0.6 + k * 1.6); p.material.opacity = 0.7 * (1 - k); }); });
+      },
+      tank() {
+        const tk = grp(0, 0, 0);
+        for (const z of [-0.65, 0.65]) { add(rbox(2.3, 0.5, 0.42, 0.2), mat("black", { roughness: 0.9 }), 0, 0.3, z, tk); for (let i = 0; i < 5; i++) add(cyl(0.15, 0.15, 0.44), mat("gray"), -0.85 + i * 0.42, 0.28, z, tk).rotation.x = Math.PI / 2; }
+        add(rbox(2.0, 0.45, 1.0), mat(M), 0, 0.72, 0, tk);
+        const tur = grp(-0.1, 0.95, 0, tk);
+        add(new T.SphereGeometry(0.55, seg, Math.max(4, seg / 2), 0, Math.PI * 2, 0, Math.PI / 2), mat(M), 0, 0, 0, tur);
+        add(cyl(0.08, 0.1, 1.4), mat(S === "gray" ? "black" : S), 0.85, 0.2, 0, tur).rotation.z = Math.PI / 2 - 0.08;
+        add(cyl(0.12, 0.12, 0.1), mat("gray"), 0, 0.55, 0, tur);
+        if (D >= 3 || s.features.pattern) for (let i = 0; i < 4; i++) add(sph(0.16, 1.5, 0.3, 1), mat(A), -0.7 + i * 0.45, 0.96, (i % 2 ? 0.25 : -0.25), tk);
+        if (D >= 4) add(rbox(0.5, 0.12, 0.3, 0.03), glowM(0xfff3b0), 1.0, 0.8, 0, tk);
+        if (cute) eyes(0.4, 0.2, 0, 0.09, 0.2, tur, "x");
+        anim(t => { tur.rotation.y = Math.sin(t * 0.6) * 0.5; });
+      },
+      crystal() {
+        const cr = grp(0, 0, 0);
+        add(new T.DodecahedronGeometry(0.75), mat("gray", { flatShading: true, roughness: 0.9 }), 0, 0.3, 0, cr).scale.set(1.3, 0.5, 1.2);
+        const cm = new T.MeshStandardMaterial({ color: COLORS[M], flatShading: true, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.9, emissive: COLORS[M], emissiveIntensity: s.features.glow ? 0.5 : 0.18 });
+        const sm2 = mat(S, { flatShading: true, roughness: 0.1, transparent: true, opacity: 0.9, emissive: COLORS[S], emissiveIntensity: 0.2 });
+        add(new T.CylinderGeometry(0, 0.32, 0.6, 6), cm, 0, 2.15, 0, cr); add(cyl(0.32, 0.32, 1.4, 6), cm, 0, 1.15, 0, cr);
+        const n = 2 + D;
+        for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2, k = 0.55 + (i % 3) * 0.15, c = grp(Math.cos(an) * 0.45, 0.55, Math.sin(an) * 0.45, cr); add(cyl(0.16 * k, 0.16 * k, 1.1 * k, 6), i % 2 ? sm2 : cm, 0, 0.55 * k, 0, c); add(new T.CylinderGeometry(0, 0.16 * k, 0.35 * k, 6), i % 2 ? sm2 : cm, 0, 1.28 * k, 0, c); c.rotation.z = Math.cos(an) * -0.45; c.rotation.x = Math.sin(an) * 0.45; }
+        if (cute) eyes(0, 1.3, 0.3, 0.09, 0.14, cr);
+        const sp2 = []; for (let i = 0; i < 4; i++) sp2.push(add(sph(0.05), glowM("white"), 0, 0, 0, cr));
+        anim(t => { cm.emissiveIntensity = (s.features.glow ? 0.5 : 0.18) + Math.sin(t * 2) * 0.12; sp2.forEach((p, i) => { const an = t * 1.2 + i * 1.6; p.position.set(Math.cos(an) * 1.0, 1.2 + Math.sin(t * 2 + i) * 0.6, Math.sin(an) * 1.0); p.scale.setScalar(0.5 + Math.abs(Math.sin(t * 4 + i))); }); });
+      },
+      cake() {
+        const ck = grp(0, 0, 0);
+        add(cyl(1.25, 1.25, 0.06), mat("white", { metalness: 0.3, roughness: 0.3 }), 0, 0.03, 0, ck);
+        add(cyl(1.0, 1.0, 0.7), mat(M), 0, 0.41, 0, ck); add(cyl(1.02, 1.02, 0.1), mat(S), 0, 0.8, 0, ck);
+        add(cyl(0.7, 0.7, 0.6), mat(M), 0, 1.15, 0, ck); add(cyl(0.72, 0.72, 0.1), mat(S), 0, 1.48, 0, ck);
+        for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2; add(sph(0.1, 1, 1.6, 1), mat(S), Math.cos(an) * 1.0, 0.68, Math.sin(an) * 1.0, ck); }
+        for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2; add(sph(0.08, 1, 1.5, 1), mat(S), Math.cos(an) * 0.7, 1.38, Math.sin(an) * 0.7, ck); }
+        const flames = [], nC = Math.min(5, 1 + Math.floor(D / 1.5));
+        for (let i = 0; i < nC; i++) { const an = i / nC * Math.PI * 2, r = nC > 1 ? 0.35 : 0; add(cyl(0.04, 0.04, 0.4, 8), mat(["red", "blue", "yellow", "lime", "purple"][i]), Math.cos(an) * r, 1.73, Math.sin(an) * r, ck); flames.push(add(sph(0.06, 1, 1.8, 1), glowM("orange"), Math.cos(an) * r, 2.0, Math.sin(an) * r, ck)); }
+        if (D >= 3) for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2 + 0.2; add(sph(0.09), mat(A === M ? "red" : A), Math.cos(an) * 0.55, 1.58, Math.sin(an) * 0.55, ck); }
+        if (D >= 4 || s.features.pattern) for (let i = 0; i < 24; i++) { const an = i * 2.39, h2 = 0.2 + (i % 5) * 0.12; add(rbox(0.05, 0.02, 0.02, 0.005), mat(["yellow", "cyan", "pink", "lime"][i % 4]), Math.cos(an) * 1.01, h2, Math.sin(an) * 1.01, ck).rotation.y = -an; }
+        if (cute) { eyes(0, 0.5, 1.0, 0.1, 0.25, ck); cheeks(0, 0.35, 1.02, 0.07, 0.42, ck); }
+        anim(t => flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(t * 15 + i * 2) * 0.4; }));
+      },
+      parts() { buildParts(s, add, mat, glowM, rbox, sph, cyl, cone); },
       planet() {
         const p = grp(0, 1.4, 0);
         const ball = add(sph(1.0), mat(M, { roughness: 0.6 }), 0, 0, 0, p);
@@ -452,11 +610,106 @@
       }
     };
     B[s.kind]();
+    if (s.accessories.length) addAccessories(s, AN, g, add, grp, mat, glowM, rbox, sph, cyl, cone, prism, anim);
     if (blinkers.length) { const next = 1 + Math.random() * 2; anim(t => { const k = t % 4.2, shut = Math.abs(k - next) < 0.08; for (const e of blinkers) e.scale.y = shut ? 0.12 : 1; }); }
     if (s.features.outline && !retro) addOutlines(g, s.style === "cool" || s.style === "futuristic" ? 0x05070f : 0x1a1530);
     const box = new THREE.Box3().setFromObject(g);
     g.userData.spec = s; g.userData.anims = anims; g.userData.front = FRONT[s.kind]; g.userData.height = box.max.y - Math.min(0, box.min.y);
     return g;
+  }
+
+  /* accessories that fit on any model */
+  function addAccessories(s, AN, g, add, grp, mat, glowM, rbox, sph, cyl, cone, prism, anim) {
+    const T = THREE;
+    let head = AN.head;
+    if (!head) { const b = new T.Box3().setFromObject(g), sz = b.getSize(new T.Vector3()); head = { obj: g, at: [(b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2], r: Math.max(0.25, Math.min(sz.x, sz.z) * 0.3), face: FRONT[s.kind] === "x" ? "x" : "z" }; }
+    const place = an => { const o = grp(an.at[0], an.at[1], an.at[2], an.obj); if (an.face === "x") o.rotation.y = Math.PI / 2; return o; };
+    const acc2 = s.accent === s.main ? "red" : s.accent;
+    for (const acc of s.accessories) {
+      const r = head.r;
+      if (acc === "crown") { const o = place(head); add(new T.CylinderGeometry(r * 0.62, r * 0.55, r * 0.35, 18, 1, true), mat("gold", { side: T.DoubleSide }), 0, r * 0.1, 0, o); for (let i = 0; i < 5; i++) { const an = i / 5 * Math.PI * 2; add(cone(r * 0.12, r * 0.32, 8), mat("gold"), Math.cos(an) * r * 0.58, r * 0.4, Math.sin(an) * r * 0.58, o); add(sph(r * 0.07), glowM(["red", "blue", "lime", "purple", "cyan"][i]), Math.cos(an) * r * 0.6, r * 0.12, Math.sin(an) * r * 0.6, o); } }
+      else if (acc === "top_hat") { const o = place(head); add(cyl(r * 0.95, r * 0.95, r * 0.06), mat("black"), 0, 0, 0, o); add(cyl(r * 0.6, r * 0.62, r * 1.0), mat("black"), 0, r * 0.52, 0, o); add(cyl(r * 0.63, r * 0.63, r * 0.16), mat(s.accent === "black" ? "red" : s.accent), 0, r * 0.16, 0, o); }
+      else if (acc === "cap") { const o = place(head); add(new T.SphereGeometry(r * 0.95, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(acc2), 0, -r * 0.45, 0, o); add(rbox(r * 1.2, r * 0.07, r * 0.8, r * 0.03), mat(acc2), 0, -r * 0.42, r * 0.95, o); add(sph(r * 0.1), mat("white"), 0, r * 0.5, 0, o); }
+      else if (acc === "helmet") { const o = place(head); add(new T.SphereGeometry(r * 1.12, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mat("silver"), 0, -r * 0.8, 0, o); add(rbox(r * 1.3, r * 0.35, r * 0.1, r * 0.05), mat(0x2a3a6a, { roughness: 0.05, metalness: 0.6 }), 0, -r * 0.85, r * 1.0, o); add(rbox(r * 0.12, r * 0.4, r * 1.6, r * 0.05), mat(acc2), 0, r * 0.3, -r * 0.1, o); }
+      else if (acc === "sunglasses" || acc === "glasses") {
+        const o = place(head), y = -r * 0.8, z = r * 1.14;
+        for (const sx of [-1, 1]) { if (acc === "sunglasses") add(rbox(r * 0.42, r * 0.27, r * 0.06, r * 0.08), mat("black", { roughness: 0.1, metalness: 0.5 }), sx * r * 0.27, y, z, o); else add(new T.TorusGeometry(r * 0.17, r * 0.035, 8, 20), mat("black"), sx * r * 0.27, y, z, o); }
+        add(rbox(r * 0.2, r * 0.05, r * 0.05, r * 0.01), mat("black"), 0, y + r * 0.04, z, o);
+      }
+      else if (acc === "headphones") { const o = place(head); add(new T.TorusGeometry(r * 1.02, r * 0.07, 8, 26, Math.PI), mat("black"), 0, -r * 0.75, 0, o); for (const sx of [-1, 1]) add(cyl(r * 0.28, r * 0.28, r * 0.2, 16), mat(acc2), sx * r * 1.02, -r * 0.8, 0, o).rotation.z = Math.PI / 2; }
+      else if (acc === "horns") { const o = place(head); for (const sx of [-1, 1]) add(cone(r * 0.13, r * 0.55, 10), mat(s.accent === s.main ? "white" : s.accent), sx * r * 0.45, r * 0.05, 0, o).rotation.z = -sx * 0.45; }
+      else if (acc === "halo") { const o = place(head); const hl = add(new T.TorusGeometry(r * 0.55, r * 0.07, 10, 30), new T.MeshStandardMaterial({ color: COLORS.gold, emissive: COLORS.gold, emissiveIntensity: 0.9 }), 0, r * 0.45, 0, o); hl.rotation.x = Math.PI / 2; anim(t => { hl.position.y = r * 0.45 + Math.sin(t * 2) * r * 0.08; }); }
+      else if (acc === "mustache") { const o = place(head); for (const sx of [-1, 1]) add(sph(r * 0.15, 1.6, 0.6, 0.7), mat("brown"), sx * r * 0.17, -r * 1.15, r * 1.08, o).rotation.z = sx * 0.3; }
+      else if (acc === "bow_tie" || acc === "scarf") {
+        const nk = AN.neck || { obj: head.obj, at: [head.at[0], head.at[1] - head.r * 2, head.at[2]], r: head.r, face: head.face };
+        const o = place(nk), r2 = nk.r;
+        if (acc === "bow_tie") { for (const sx of [-1, 1]) add(cone(r2 * 0.25, r2 * 0.4, 4), mat(acc2), sx * r2 * 0.2, 0, r2 * 0.95, o).rotation.z = sx * Math.PI / 2; add(sph(r2 * 0.1), mat(acc2), 0, 0, r2 * 0.98, o); }
+        else { add(new T.TorusGeometry(r2 * 0.92, r2 * 0.22, 10, 24), mat(acc2), 0, 0, 0, o).rotation.x = Math.PI / 2; const tail = add(rbox(r2 * 0.4, r2 * 1.1, r2 * 0.12, r2 * 0.05), mat(acc2), r2 * 0.35, -r2 * 0.5, r2 * 0.85, o); anim(t => { tail.rotation.z = Math.sin(t * 3) * 0.15; }); }
+      }
+      else if (acc === "backpack" || acc === "jetpack") {
+        const bk = AN.back; if (!bk) continue;
+        const o = grp(bk.at[0], bk.at[1], bk.at[2], bk.obj); if (bk.face === "x") o.rotation.y = Math.PI / 2; if (bk.face === "up") o.rotation.x = -Math.PI / 2;
+        if (acc === "backpack") { add(rbox(0.55, 0.6, 0.3, 0.1), mat(s.accent === s.main ? "orange" : s.accent), 0, 0, -0.15, o); add(rbox(0.4, 0.2, 0.08, 0.04), mat(s.second), 0, -0.1, -0.32, o); }
+        else { const fl = []; for (const sx of [-1, 1]) { add(cyl(0.13, 0.13, 0.6, 16), mat("silver"), sx * 0.17, 0, -0.18, o); add(cone(0.13, 0.2, 16), mat("red"), sx * 0.17, 0.4, -0.18, o); const f = add(cone(0.1, 0.35, 10), glowM("orange"), sx * 0.17, -0.48, -0.18, o); f.rotation.x = Math.PI; fl.push(f); } anim(t => fl.forEach((f, i) => { f.scale.y = 0.8 + Math.abs(Math.sin(t * 16 + i)) * 0.6; })); }
+      }
+      else if (acc === "shield" || acc === "held_sword") {
+        const hd = AN.hand; if (!hd) continue;
+        const o = grp(hd.at[0], hd.at[1], hd.at[2], hd.obj);
+        if (acc === "shield") { add(cyl(0.38, 0.38, 0.08, 24), mat(s.accent === s.main ? "silver" : s.accent), 0, 0.1, 0.12, o).rotation.x = Math.PI / 2; add(sph(0.1), mat("gold"), 0, 0.1, 0.18, o); add(new T.TorusGeometry(0.36, 0.035, 8, 24), mat("gold"), 0, 0.1, 0.16, o); }
+        else { const sw = grp(0, 0, 0.05, o); sw.rotation.x = -Math.PI / 2 + 0.3; add(prism([[-0.06, 0], [0.06, 0], [0.06, 0.9], [0, 1.05], [-0.06, 0.9]], 0.03), mat("silver"), 0, 0.15, 0, sw); add(rbox(0.36, 0.06, 0.08, 0.02), mat("gold"), 0, 0.14, 0, sw); add(cyl(0.035, 0.035, 0.25, 8), mat("brown"), 0, 0, 0, sw); }
+      }
+    }
+  }
+
+  /* free build: the brain composes a model from simple parts; Kestrel fixes the result */
+  const PART_SHAPES = ["box", "ball", "cylinder", "cone", "ring", "capsule"];
+  function fixParts(parts) {
+    const notes = [], num = (v, a, b, d) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+    const ps = (Array.isArray(parts) ? parts : []).filter(p => p && typeof p === "object").slice(0, 30).map(p => ({
+      shape: PART_SHAPES.includes(p.shape) ? p.shape : "box", color: COLORS[p.color] != null ? p.color : "gray", glow: !!p.glow,
+      x: num(p.x, -6, 6, 0), y: num(p.y, -6, 6, 0.5), z: num(p.z, -6, 6, 0), w: num(p.w, 0.03, 6, 0.5), h: num(p.h, 0.03, 6, 0.5), d: num(p.d, 0.03, 6, 0.5),
+      rx: num(p.rx, -360, 360, 0), ry: num(p.ry, -360, 360, 0), rz: num(p.rz, -360, 360, 0)
+    }));
+    if ((parts || []).length > 30) notes.push("used the first 30 parts");
+    if (!ps.length) return { parts: [{ shape: "ball", color: "blue", glow: false, x: 0, y: 0.8, z: 0, w: 1.6, h: 1.6, d: 1.6, rx: 0, ry: 0, rz: 0 }], notes: ["there were no parts, so Kestrel made a ball"] };
+    const box = p => { const rr = Math.max(p.w, p.h, p.d) / 2, k = (p.rx || p.ry || p.rz) ? rr : 0; const hw = k || p.w / 2, hh = k || p.h / 2, hd = k || p.d / 2; return { x1: p.x - hw, x2: p.x + hw, y1: p.y - hh, y2: p.y + hh, z1: p.z - hd, z2: p.z + hd }; };
+    const touch = (a, b, m) => a.x1 - m < b.x2 && a.x2 + m > b.x1 && a.y1 - m < b.y2 && a.y2 + m > b.y1 && a.z1 - m < b.z2 && a.z2 + m > b.z1;
+    let pulled = 0;
+    if (ps.length > 1) {
+      const biggest = ps.reduce((m, p) => p.w * p.h * p.d > m.w * m.h * m.d ? p : m, ps[0]);
+      for (const p of ps) {
+        if (p === biggest) continue;
+        let n = 0;
+        while (n < 40 && !ps.some(q => q !== p && touch(box(p), box(q), 0.02))) {
+          const t = ps.filter(q => q !== p).reduce((m, q) => Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < Math.hypot(m.x - p.x, m.y - p.y, m.z - p.z) ? q : m);
+          p.x += (t.x - p.x) * 0.15; p.y += (t.y - p.y) * 0.15; p.z += (t.z - p.z) * 0.15; n++;
+        }
+        if (n) pulled++;
+      }
+    }
+    if (pulled) notes.push("joined " + pulled + " floating part" + (pulled > 1 ? "s" : ""));
+    const all = ps.map(box), minY = Math.min(...all.map(b => b.y1)), cx = (Math.min(...all.map(b => b.x1)) + Math.max(...all.map(b => b.x2))) / 2, cz = (Math.min(...all.map(b => b.z1)) + Math.max(...all.map(b => b.z2))) / 2;
+    if (Math.abs(minY) > 0.05) notes.push("put it on the ground");
+    for (const p of ps) { p.y -= minY; p.x -= cx; p.z -= cz; }
+    const span = Math.max(...ps.map(box).map(b => Math.max(b.x2 - b.x1, b.y2, b.z2 - b.z1)));
+    if (span < 1.8 || span > 4.8) { const k = 3 / span; for (const p of ps) { p.x *= k; p.y *= k; p.z *= k; p.w *= k; p.h *= k; p.d *= k; } notes.push("resized it to fit"); }
+    const colors = new Set(ps.map(p => p.color));
+    if (colors.size === 1 && ps.length > 3) { const c = [...colors][0]; ps.forEach((p, i) => { if (i % 3 === 2) p.color = PAIR[c][0]; }); notes.push("everything was one color, added a second color"); }
+    return { parts: ps, notes };
+  }
+  function buildParts(s, add, mat, glowM, rbox, sph, cyl, cone) {
+    const T = THREE, ps = fixParts(s.parts || []).parts, deg = Math.PI / 180;
+    for (const p of ps) {
+      const m = p.glow ? glowM(p.color) : mat(p.color);
+      let geo;
+      if (p.shape === "box") geo = rbox(p.w, p.h, p.d, Math.max(0.005, Math.min(p.w, p.h, p.d) * 0.12));
+      else if (p.shape === "ball") geo = sph(0.5, p.w, p.h, p.d);
+      else if (p.shape === "cylinder") { geo = cyl(0.5, 0.5, 1); geo.scale(p.w, p.h, p.d); }
+      else if (p.shape === "cone") { geo = cone(0.5, 1); geo.scale(p.w, p.h, p.d); }
+      else if (p.shape === "ring") { geo = new T.TorusGeometry(0.42, 0.08, 12, 36); geo.scale(p.w, p.h, p.d); }
+      else { geo = new T.CapsuleGeometry(0.3, 0.4, 6, 16); geo.scale(p.w / 0.6, p.h, p.d / 0.6); }
+      const o = add(geo, m, p.x, p.y, p.z); o.rotation.set(p.rx * deg, p.ry * deg, p.rz * deg);
+    }
   }
 
   // cartoon outlines: a slightly bigger, inside-out dark copy of each part
@@ -476,5 +729,5 @@
     }
   }
 
-  window.KestrelModels = { KINDS, SPECIES, STYLES, COLORS: NAMES, FRONT, normalize, guess, critic, describe, variants, build, hits };
+  window.KestrelModels = { KINDS, SPECIES, STYLES, ACCESSORIES, PART_SHAPES, COLORS: NAMES, FRONT, normalize, guess, critic, describe, variants, build, hits, fixParts };
 })();

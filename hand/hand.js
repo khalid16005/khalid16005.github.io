@@ -5,23 +5,31 @@ import { FilesetResolver, HandLandmarker } from "./vision_bundle.mjs";
 const here = new URL(".", import.meta.url).href;
 const CONNECTIONS = HandLandmarker.HAND_CONNECTIONS;
 
-export async function createHandTracker({ gpu = false } = {}) {
+export async function createHandTracker({ gpu = false, video: givenVideo = null } = {}) {
   const fileset = await FilesetResolver.forVisionTasks(here);
   const landmarker = await HandLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: here + "hand_landmarker.task", delegate: gpu ? "GPU" : "CPU" },
     runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: 0.5, minTrackingConfidence: 0.5
   });
 
-  const video = document.createElement("video");
-  video.playsInline = true; video.muted = true; video.setAttribute("playsinline", ""); video.setAttribute("muted", "");
-  const state = { x: 0, y: 0, action: false, gesture: "none", seen: false, fingers: 0, landmarks: null };
+  // iPhone Safari only delivers camera frames to a video that is on the page, so use one that is
+  const video = givenVideo || document.createElement("video");
+  video.playsInline = true; video.muted = true; video.autoplay = true; video.setAttribute("playsinline", ""); video.setAttribute("muted", ""); video.setAttribute("autoplay", "");
+  if (!video.isConnected) { video.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"; document.body.appendChild(video); }
+  const state = { x: 0, y: 0, px: 0.5, py: 0.5, action: false, gesture: "none", seen: false, fingers: 0, landmarks: null };
   const listeners = new Set();
   let stream = null, running = false, lastVideoTime = -1, lastSeen = 0, canvases = new Set();
 
   async function start() {
     if (running) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("NoCamera: this browser can't use the camera here");
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    video.srcObject = stream; await video.play();
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    // wait until real frames arrive (up to 6 seconds)
+    const t0 = performance.now();
+    while (video.readyState < 2 && performance.now() - t0 < 6000) await new Promise(r => setTimeout(r, 100));
+    if (video.readyState < 2) throw new Error("NoFrames: the camera started but sent no picture");
     running = true; requestAnimationFrame(loop);
   }
   function stop() {
@@ -51,6 +59,7 @@ export async function createHandTracker({ gpu = false } = {}) {
     const cx = (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5, cy = (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5;
     const dz = v => { const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v) * Math.min(1, (a - 0.12) / 0.6); };
     const tx = dz((0.5 - cx) / 0.22), ty = dz((0.5 - cy) / 0.2);
+    state.px = 1 - cx; state.py = cy; // mirrored, 0..1 across the picture
     state.x += (tx - state.x) * 0.5; state.y += (ty - state.y) * 0.5;
     state.gesture = g; state.fingers = n + (thumb ? 1 : 0);
     state.action = g === "pinch" || g === "fist";
