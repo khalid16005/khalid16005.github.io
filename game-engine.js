@@ -48,7 +48,8 @@
     const b = document.createElement("button"); b.textContent = btn; box.appendChild(b);
     if (small) { const s = document.createElement("small"); s.textContent = small; box.appendChild(s); }
     c.appendChild(box); document.body.appendChild(c);
-    const go = e => { if (e) e.preventDefault(); c.remove(); removeEventListener("keydown", key); onClick(); };
+    const go = e => { if (e) e.preventDefault(); if (!c.isConnected) return; c.remove(); removeEventListener("keydown", key); cardGo = null; onClick(); };
+    cardGo = () => go();
     const key = e => { if (e.key === " " || e.key === "Enter") go(e); };
     b.addEventListener("click", go); addEventListener("keydown", key);
     return c;
@@ -81,13 +82,22 @@
     const upB = () => { btnDown = false; btn.classList.remove("on"); };
     btn.addEventListener("pointerup", upB); btn.addEventListener("pointercancel", upB);
   }
+  // hand control: the Kestrel page sends hand position and pinch/fist from the camera
+  let hand = null, cardGo = null;
+  addEventListener("message", e => {
+    const d = e.data; if (!d || d.kg !== "hand") return;
+    const wasAct = hand && hand.action;
+    hand = d; hand.t = performance.now();
+    if (cardGo && d.action && !wasAct) cardGo();
+  });
   function readInput() {
     let x = joy.x, y = joy.y;
+    if (hand && hand.seen && performance.now() - hand.t < 400) { x = hand.x; y = hand.y; }
     if (keys.has("arrowleft") || keys.has("a")) x = -1;
     if (keys.has("arrowright") || keys.has("d")) x = 1;
     if (keys.has("arrowup") || keys.has("w")) y = 1;
     if (keys.has("arrowdown") || keys.has("s")) y = -1;
-    let action = btnDown || keys.has(" ") || keys.has("j") || keys.has("enter");
+    let action = btnDown || keys.has(" ") || keys.has("j") || keys.has("enter") || !!(hand && hand.seen && hand.action && performance.now() - hand.t < 400);
     if (CFG.autotest) { const t = Math.floor(K.time * 3); x = Math.sin(t * 1.7); y = Math.cos(t * 1.3); action = t % 2 === 0; }
     inp.x = Math.max(-1, Math.min(1, x)); inp.y = Math.max(-1, Math.min(1, y));
     inp.actionPressed = action && !prevAction; inp.action = action; prevAction = action;

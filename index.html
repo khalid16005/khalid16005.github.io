@@ -214,6 +214,21 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
  #thinkBtn .pl{display:none}
  .pill{padding:0 10px}
 }
+.handview{position:relative;border-radius:16px;overflow:hidden;background:#0a1022;aspect-ratio:4/3;margin-bottom:10px}
+.handview video,.handview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.hlabel{position:absolute;left:10px;bottom:10px;background:rgba(5,10,30,.7);color:#7dffa6;font-weight:600;padding:5px 12px;border-radius:999px;font-size:14px}
+.toggle{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:6px}.toggle input{width:20px;height:20px;accent-color:var(--acc)}
+.handmini{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:132px;height:99px;border-radius:14px;overflow:hidden;background:rgba(5,10,30,.75);z-index:70;border:2px solid #22ff66;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+.handmini canvas{width:100%;height:100%;transform:scaleX(-1)}
+.handmini span{position:absolute;left:6px;bottom:4px;color:#7dffa6;font:600 11px Inter,sans-serif}
+.skill{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.skill input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+.skill b{display:block;font-size:15px}.skill small{color:var(--muted);font-size:13px}
+.memlist{margin-top:12px;font-size:14px}.memlist li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.memlist ul{list-style:none;margin:6px 0 0;padding:0}.memlist button{color:#e0434b;font-size:13px}
+#handBtn[aria-pressed=true]{color:#16a34a;border-color:#16a34a;background:light-dark(#e8fbe9,#12301c)}
+.autodl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:14px;color:var(--muted)}
+.autodl .prog{flex:1 1 160px;margin:0}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -238,6 +253,10 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></symbol>
  <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15.4A2.8 2.8 0 0 0 6.9 17.5L9 15h6l2.1 2.5a2.8 2.8 0 0 0 4.9-2.1l-.7-6.8A4 4 0 0 0 17.3 5Z"/></symbol>
+ <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7Z"/></symbol>
  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
@@ -251,6 +270,9 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
    <button class="ib x" id="closeNav" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button></div>
   <button class="btn newbtn" id="newBtn" type="button"><svg class="i"><use href="#i-new"/></svg>New chat</button>
   <button class="btn" id="studioBtn" type="button"><svg class="i"><use href="#i-game"/></svg>Game Studio</button>
+  <button class="btn" id="mStudioBtn" type="button"><svg class="i"><use href="#i-cube"/></svg>Model Studio</button>
+  <button class="btn" id="handSideBtn" type="button"><svg class="i"><use href="#i-hand"/></svg>Hand Control</button>
+  <button class="btn" id="skillsBtn" type="button"><svg class="i"><use href="#i-spark"/></svg>Skills</button>
   <div class="label">Chats</div>
   <nav class="list" id="list"></nav>
   <div class="foot">
@@ -274,6 +296,8 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
      <button class="pill" id="modelChip" type="button"><svg class="i"><use href="#i-chip"/></svg><span id="chipText">Choose model</span></button>
      <button class="pill" id="thinkBtn" type="button" aria-pressed="false" aria-label="Think"><svg class="i"><use href="#i-bulb"/></svg><span class="pl">Think</span></button>
      <button class="pill" id="gameBtn" type="button" aria-label="Game Studio"><svg class="i"><use href="#i-game"/></svg><span class="pl">Games</span></button>
+     <button class="pill" id="modelBtn" type="button" aria-label="Model Studio"><svg class="i"><use href="#i-cube"/></svg><span class="pl">3D</span></button>
+     <button class="pill" id="handBtn" type="button" aria-label="Hand Control" aria-pressed="false"><svg class="i"><use href="#i-hand"/></svg></button>
      <button class="send" id="sendBtn" type="submit" aria-label="Send" disabled><svg class="i" id="sendIcon"><use href="#i-up"/></svg></button>
     </div>
    </form>
@@ -334,6 +358,60 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
    <details id="gCodeBox" hidden><summary>Show the code Kestrel wrote</summary><pre><code id="gCode"></code></pre></details>
   </section>
  </div>
+</dialog>
+
+<dialog id="mstudio" class="studio" aria-label="Model Studio">
+ <header class="st-head">
+  <h3><svg class="i"><use href="#i-cube"/></svg>Model Studio</h3>
+  <button class="ib" id="msClose" type="button" aria-label="Close Model Studio"><svg class="i"><use href="#i-x"/></svg></button>
+ </header>
+ <div class="st-body" id="msBody">
+  <section class="st-make">
+   <div class="brainrow"><span class="dot" id="msDot"></span><span id="msBrain">Brain: off</span><button type="button" id="msBrainBtn">Choose brain</button></div>
+   <label class="f" for="mIdea">Describe a 3D model</label>
+   <textarea id="mIdea" placeholder="A cute green dragon with gold wings"></textarea>
+   <div class="gchips" id="mChips"></div>
+   <div class="mk"><button class="primary" type="button" id="mMake">Make model</button></div>
+   <ol class="steps" id="mSteps"></ol>
+   <div class="glist" id="mList"></div>
+  </section>
+  <section class="st-play">
+   <div class="st-frame" id="mWrap" style="background:radial-gradient(circle at 50% 40%,#2a3a7a,#0a1022)">
+    <canvas id="mCanvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+    <div class="st-empty" id="mEmpty"><div><svg class="i"><use href="#i-cube"/></svg><div>Your 3D model appears here.<br>Drag to spin it, pinch to zoom.</div></div></div>
+   </div>
+   <div class="gbar">
+    <b id="mTitle">No model yet</b>
+    <button type="button" id="mSpin" disabled><svg class="i"><use href="#i-retry"/></svg>Auto-spin</button>
+    <button type="button" id="mPic" disabled><svg class="i"><use href="#i-save"/></svg>Save picture</button>
+   </div>
+   <form class="chg" id="mChange"><input id="mChangeIn" placeholder="Change it: make it purple, add wings, more details…" aria-label="Change the model" disabled><button class="primary" type="submit" id="mChangeBtn" disabled>Change</button></form>
+  </section>
+ </div>
+</dialog>
+
+<dialog id="handDlg" aria-label="Hand Control">
+ <h3>Hand Control</h3>
+ <p class="sub">Kestrel watches your hand through the front camera and draws green lines on it. Move your hand to move in games. Pinch or make a fist for the A button. The camera picture never leaves your phone.</p>
+ <div class="handview"><video id="hVideo" playsinline muted></video><canvas id="hCanvas"></canvas><div class="hlabel" id="hLabel">Camera off</div></div>
+ <div class="ptext" id="hStatus"></div>
+ <label class="toggle"><input type="checkbox" id="hGames" checked> Control games with my hand</label>
+ <div class="acts2">
+  <button class="ghost" type="button" id="hClose">Close</button>
+  <button class="primary" type="button" id="hStart">Turn on camera</button>
+ </div>
+</dialog>
+
+<div class="handmini" id="handMini" hidden><canvas id="hMiniCanvas"></canvas><span id="hMiniLabel">hand</span></div>
+
+<dialog id="skillsDlg" aria-label="Skills">
+ <h3>Kestrel's skills</h3>
+ <p class="sub">Skills make Kestrel smarter and more useful. They work offline, with every brain.</p>
+ <div id="skillList"></div>
+ <label class="f" for="skLang" style="display:block;font-weight:500;margin:14px 0 6px;font-size:14px">Answer language</label>
+ <select id="skLang"><option value="auto">Same as my message</option><option value="en">English</option><option value="ru">Русский</option></select>
+ <div class="memlist" id="memList"></div>
+ <div class="acts2"><button class="primary" type="button" id="skClose">Done</button></div>
 </dialog>
 
 <dialog id="setDlg">
@@ -459,7 +537,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="8";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="9";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -670,6 +748,7 @@ async function load(){
 }
 async function autoStart(){
  if(cfg.model==="online"){if(orKey)startModel("online",true);return}
+ if(!cfg.model){autoFirstDownload();return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
  try{const w=await getLib();if(await inCache(w,cfg.model))startModel(cfg.model,true)}catch{}
 }
@@ -677,6 +756,7 @@ async function autoStart(){
 /* chatting */
 function send(text){
  text=String(text||"").trim();if(busy||!text)return;
+ if(skillCommand(text))return;
  if(!engine){pending=text;$("input").value="";grow();
   if(brainResting){wakeBrain().catch(e=>{$("statusText").textContent=String(e.message||e)});return}
   if(!loading)openModels();return}
@@ -692,7 +772,7 @@ async function generate(chat){
  const t0=Date.now();
  try{
   const hist=chat.msgs.slice(0,-1).slice(-12).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}));
-  const stream=await engine.chat.completions.create({messages:[{role:"system",content:cfg.prompt||DEFAULT_PROMPT},...hist],stream:true,temperature:0.7,
+  const stream=await engine.chat.completions.create({messages:[{role:"system",content:buildSystem(hist.length?hist[hist.length-1].content:"")},...hist],stream:true,temperature:0.7,
    extra_body:{enable_thinking:$("thinkBtn").getAttribute("aria-pressed")==="true"}});
   let last=0;
   for await(const ch of stream){
@@ -1104,6 +1184,288 @@ $("gList").addEventListener("click",e=>{
   games=games.filter(g=>g.id!==d.dataset.gdel);store.set("games",games);if(G&&G.id===d.dataset.gdel)G=null;studioUI();return}
  if(p){G=games.find(g=>g.id===p.dataset.gplay)||null;if(G){stepsReset();libs().then(()=>runGame(G,{}));$("gIdea").value=G.idea||""}studioUI()}
 });
+
+/* ================= Skills ================= */
+const SKILLS=[
+ {id:"math",name:"Exact math",info:"Kestrel calculates numbers exactly instead of guessing.",def:true},
+ {id:"memory",name:"Memory",info:'Say "remember that …" (or "запомни …") and Kestrel keeps it, even offline. Say "forget everything" to clear it.',def:true},
+ {id:"clock",name:"Date and time",info:"Kestrel knows today's date and the time.",def:true},
+ {id:"homework",name:"Homework helper",info:"Explains step by step, shows the working and checks the answer.",def:false},
+ {id:"makers",name:"Make from chat",info:'Say "make a game about …" or "make a 3D model of …" and Kestrel opens the right studio and builds it.',def:true},
+ {id:"handchat",name:"Hand control from chat",info:'Say "turn on hand control" to start the camera.',def:true}];
+let skillOn=store.get("skills",{}),memory=store.get("memory",[]);
+const sk=id=>skillOn[id]!=null?skillOn[id]:SKILLS.find(x=>x.id===id).def;
+function renderSkills(){
+ $("skillList").innerHTML=SKILLS.map(x=>'<label class="skill"><input type="checkbox" data-sk="'+x.id+'"'+(sk(x.id)?" checked":"")+'><span><b>'+esc(x.name)+'</b><small>'+esc(x.info)+'</small></span></label>').join("");
+ $("skLang").value=store.get("lang","auto");
+ $("memList").innerHTML=memory.length?'<b>Kestrel remembers</b><ul>'+memory.map((m,i)=>'<li><span>'+esc(m)+'</span><button type="button" data-mdel="'+i+'">Forget</button></li>').join("")+'</ul>':"";
+}
+$("skillsBtn").addEventListener("click",()=>{closeNav();renderSkills();$("skillsDlg").showModal()});
+$("skClose").addEventListener("click",()=>$("skillsDlg").close());
+$("skillList").addEventListener("change",e=>{const c=e.target.closest("[data-sk]");if(c){skillOn[c.dataset.sk]=c.checked;store.set("skills",skillOn)}});
+$("skLang").addEventListener("change",e=>store.set("lang",e.target.value));
+$("memList").addEventListener("click",e=>{const b=e.target.closest("[data-mdel]");if(b){memory.splice(+b.dataset.mdel,1);store.set("memory",memory);renderSkills()}});
+
+/* safe calculator: numbers, + - * / ^ ( ), × ÷, and "x" between numbers */
+function calc(expr){
+ const src=expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/(\d)\s*[xх]\s*(?=\d)/gi,"$1*").replace(/,/g,".").replace(/\s+/g,"");
+ let i=0;
+ const num=()=>{const m=src.slice(i).match(/^\d+(\.\d+)?/);if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])};
+ const atom=()=>{if(src[i]==="-"){i++;return -atom()}if(src[i]==="("){i++;const v=add();if(src[i]!==")")throw 0;i++;return v}return num()};
+ const pow=()=>{let v=atom();if(src[i]==="^"){i++;v=Math.pow(v,pow())}return v};
+ const mul=()=>{let v=pow();while(src[i]==="*"||src[i]==="/"){const o=src[i++],r=pow();v=o==="*"?v*r:v/r}return v};
+ const add=()=>{let v=mul();while(src[i]==="+"||src[i]==="-"){const o=src[i++],r=mul();v=o==="+"?v+r:v-r}return v};
+ const v=add();if(i!==src.length||!isFinite(v))throw 0;
+ return Math.round(v*1e10)/1e10;
+}
+function mathFacts(text){
+ const out=[];
+ for(const m of String(text).matchAll(/(\d+(?:[.,]\d+)?)\s*%\s*(?:of|от)\s*(\d+(?:[.,]\d+)?)/gi)){const a=parseFloat(m[1].replace(",",".")),b=parseFloat(m[2].replace(",","."));out.push(m[0]+" = "+Math.round(a*b/100*1e10)/1e10)}
+ for(const m of String(text).matchAll(/[\d(][\d\s.,()+\-*/^×÷xх]*[\d)]/g)){
+  const e=m[0].trim();if(!/\d\s*[+\-*/^×÷xх]\s*[\d(]/.test(e)||e.length>80)continue;
+  try{out.push(e+" = "+calc(e))}catch{}
+  if(out.length>=4)break;
+ }
+ return out;
+}
+function buildSystem(userText){
+ const parts=[cfg.prompt||DEFAULT_PROMPT];
+ const lang=store.get("lang","auto");
+ parts.push(lang==="en"?"Always answer in English.":lang==="ru"?"Всегда отвечай на русском языке.":"Answer in the same language as the user's last message.");
+ if(sk("clock"))parts.push("Right now it is "+new Date().toLocaleString([], {weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"})+".");
+ if(sk("memory")&&memory.length)parts.push("Things the user asked you to remember:\n- "+memory.join("\n- "));
+ if(sk("homework"))parts.push("You are a homework helper: explain step by step, show the working, check the final answer, and keep it encouraging.");
+ if(sk("math")&&userText){const f=mathFacts(userText);if(f.length)parts.push("Exact calculator results (these are correct, use them): "+f.join("; "))}
+ parts.push("You live inside the Kestrel app. It has a Game Studio (3D games) and a Model Studio (3D models), and hand control with the camera. If the user wants one, tell them to say \"make a game about …\" or \"make a 3D model of …\".");
+ return parts.join("\n\n");
+}
+function localReply(userText,reply){
+ let chat=curChat();
+ if(!chat||chat.demo){chat={id:uid(),title:userText.length>42?userText.slice(0,40)+"…":userText,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
+ chat.msgs.push({role:"user",content:userText},{role:"assistant",content:reply});chat.updated=Date.now();
+ $("input").value="";grow();save();renderSide();renderMain();
+}
+function skillCommand(text){
+ const t=text.trim(),low=t.toLowerCase();
+ if(sk("memory")){
+  const m=t.match(/^(?:please\s+)?(?:remember(?:\s+that)?|запомни(?:,?\s*что)?)\s+(.{2,300})$/i);
+  if(m){memory.push(m[1].replace(/[.!]+$/,""));store.set("memory",memory);localReply(t,"Got it, I'll remember: **"+m[1].replace(/[.!]+$/,"")+"**");return true}
+  if(/^(forget everything|forget all|забудь вс[её])/i.test(low)){memory=[];store.set("memory",memory);localReply(t,"Done. I forgot everything you asked me to remember.");return true}
+  if(/^(what do you remember|что ты помнишь)/i.test(low)){localReply(t,memory.length?"Here's what I remember:\n"+memory.map(x=>"- "+x).join("\n"):"You haven't asked me to remember anything yet.");return true}
+ }
+ if(sk("makers")){
+  const g=t.match(/^(?:please\s+)?(?:make|create|build|сделай|создай|придумай)\s+(?:me\s+|мне\s+)?(?:a\s+|an\s+)?(?:3d\s+)?(?:game|игру)\b[\s:,-]*(.*)$/i);
+  if(g){localReply(t,"Opening the **Game Studio** and making it now 🎮");openStudio();$("gIdea").value=(g[1]||"").trim()||t;setTimeout(()=>$("gMake").click(),150);return true}
+  const mo=t.match(/^(?:please\s+)?(?:make|create|build|draw|сделай|создай|нарисуй)\s+(?:me\s+|мне\s+)?(?:a\s+|an\s+)?(?:3d\s+|3д\s+)?(?:model|модель)\b(?:\s+of)?[\s:,-]*(.*)$/i);
+  if(mo){localReply(t,"Opening the **Model Studio** and making it now");openMStudio();$("mIdea").value=(mo[1]||"").trim()||t;setTimeout(()=>$("mMake").click(),150);return true}
+ }
+ if(sk("handchat")&&/(turn on|start|enable|включи|запусти).{0,20}(hand|рук)/i.test(low)){localReply(t,"Starting **Hand Control**. Allow the camera when Safari asks.");openHand(true);return true}
+ return false;
+}
+
+/* ================= Hand control ================= */
+let tracker=null,handOn=false,handLoading=false;
+async function ensureTracker(){
+ if(tracker)return tracker;
+ const mod=await import(new URL("hand/hand.js",location.href).href);
+ tracker=await mod.createHandTracker({gpu:!isPhone});
+ tracker.addCanvas($("hCanvas"));tracker.addCanvas($("hMiniCanvas"));
+ tracker.onUpdate(onHand);
+ return tracker;
+}
+async function startHand(){
+ if(handOn||handLoading)return;handLoading=true;
+ $("hStatus").textContent="Starting the hand tracker…";$("hStart").disabled=true;
+ try{
+  const tr=await ensureTracker();
+  $("hStatus").textContent="Asking for the camera…";
+  await tr.start();
+  $("hVideo").srcObject=tr.video.srcObject;try{await $("hVideo").play()}catch{}
+  handOn=true;$("hStatus").textContent="Show your hand to the camera. Green lines mean Kestrel sees it.";
+ }catch(e){
+  const m=String(e&&(e.name||"")+" "+(e.message||e));
+  $("hStatus").textContent=/NotAllowed|Permission/i.test(m)?"The camera was blocked. On iPhone: Settings → Apps → Safari → Camera → Allow, then try again.":
+   /NotFound|Overconstrained/i.test(m)?"No front camera was found.":
+   /hand_landmarker|fetch|load/i.test(m)?"The hand tracker files aren't on your website yet, or the internet is off on first use. Try again with internet.":
+   "Hand control couldn't start: "+m;
+ }finally{handLoading=false;$("hStart").disabled=false;handUI()}
+}
+function stopHand(){if(tracker)tracker.stop();handOn=false;$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
+function handUI(){
+ $("hStart").textContent=handOn?"Turn off camera":"Turn on camera";
+ $("handBtn").setAttribute("aria-pressed",String(handOn));
+ updMini();
+}
+function updMini(){
+ const mini=$("handMini"),gameOpen=$("studio").open,modelOpen=$("mstudio").open;
+ const show=handOn&&!$("handDlg").open&&(gameOpen||modelOpen);
+ mini.hidden=!show;
+ const host=gameOpen?$("studio"):modelOpen?$("mstudio"):document.body;
+ if(mini.parentNode!==host)host.appendChild(mini);
+}
+const GEST={"none":"No hand","hand":"Hand","pinch":"Pinch (A)","fist":"Fist (A)","open hand":"Open hand","peace":"Peace ✌","pointing":"Pointing","thumbs up":"Thumbs up 👍"};
+function onHand(st){
+ const label=GEST[st.gesture]||st.gesture;
+ $("hLabel").textContent=st.seen?label+" · "+st.fingers+" fingers":"Show your hand";
+ $("hMiniLabel").textContent=st.seen?label:"no hand";
+ if(!handOn)return;
+ if($("hGames").checked&&$("studio").open){const f=$("gFrame");if(f&&f.contentWindow)f.contentWindow.postMessage({kg:"hand",x:st.x,y:st.y,action:st.action,seen:st.seen},"*")}
+ if($("mstudio").open&&mv&&st.seen){mv.handX=st.x;mv.handY=st.y}
+}
+function openHand(autostart){closeNav();$("handDlg").showModal();updMini();if(autostart)startHand()}
+$("handBtn").addEventListener("click",()=>openHand(false));
+$("handSideBtn").addEventListener("click",()=>openHand(false));
+$("hStart").addEventListener("click",()=>handOn?stopHand():startHand());
+$("hClose").addEventListener("click",()=>{$("handDlg").close();updMini()});
+$("handDlg").addEventListener("close",updMini);
+setInterval(updMini,700);
+
+/* ================= Model Studio ================= */
+const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet. species (only matters for animal): cat, dog, bear, bunny, fox, dragon, bird.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
+const M_EX_IDEA="a cute green dragon with gold wings";
+const M_EX={name:"Jade Dragon",kind:"animal",species:"dragon",style:"cute",main:"green",second:"lime",accent:"gold",details:4,features:{wings:true,glow:false,pattern:false,face:true}};
+let mv=null,mModels=store.get("models3d",[]),MCUR=null,mBusy=false;
+async function loadModelLibs(){
+ if(!window.THREE)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="three.min.js";sc.onload=res;sc.onerror=()=>rej(new Error("3D library missing"));document.head.appendChild(sc)});
+ if(!window.KestrelModels)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="model-maker.js?v="+APP_VERSION;sc.onload=res;sc.onerror=()=>rej(new Error("model maker missing"));document.head.appendChild(sc)});
+}
+function modelSchema(){const K=window.KestrelModels;return {type:"object",properties:{name:{type:"string"},kind:{type:"string",enum:K.KINDS},species:{type:"string",enum:K.SPECIES},style:{type:"string",enum:K.STYLES},
+ main:{type:"string",enum:K.COLORS},second:{type:"string",enum:K.COLORS},accent:{type:"string",enum:K.COLORS},details:{type:"integer"},
+ features:{type:"object",properties:{wings:{type:"boolean"},glow:{type:"boolean"},pattern:{type:"boolean"},face:{type:"boolean"}},required:["wings","glow","pattern","face"]}},
+ required:["name","kind","species","style","main","second","accent","details","features"]}}
+function initViewer(){
+ if(mv)return mv;
+ const T=THREE,canvas=$("mCanvas");
+ const R=new T.WebGLRenderer({canvas,antialias:!isPhone,alpha:true,preserveDrawingBuffer:true});
+ R.setPixelRatio(isPhone?1:Math.min(devicePixelRatio||1,2));
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,0.05,200);
+ const env=new T.Scene();const sky=new T.Mesh(new T.SphereGeometry(10,16,12),new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true}));
+ const cols=[],pos=sky.geometry.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i)/10;const c=new T.Color(0xbfd4ff).lerp(new T.Color(0x1a2450),Math.max(0,-y)).lerp(new T.Color(0xffffff),Math.max(0,y)*0.6);cols.push(c.r,c.g,c.b)}
+ sky.geometry.setAttribute("color",new T.Float32BufferAttribute(cols,3));env.add(sky);
+ const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(env,0.04).texture;pm.dispose();
+ scene.add(new T.HemisphereLight(0xffffff,0x334477,0.5));
+ const key=new T.DirectionalLight(0xffffff,1.1);key.position.set(4,7,5);scene.add(key);
+ const rim=new T.DirectionalLight(0x88aaff,0.6);rim.position.set(-5,3,-4);scene.add(rim);
+ const disc=new T.Mesh(new T.CylinderGeometry(2.6,2.7,0.15,48),new T.MeshStandardMaterial({color:0x1d2c63,roughness:0.9}));disc.position.y=-0.08;scene.add(disc);
+ const sc=document.createElement("canvas");sc.width=sc.height=128;const cx=sc.getContext("2d");const gr=cx.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.fillRect(0,0,128,128);
+ const blob=new T.Mesh(new T.PlaneGeometry(3,3),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=0.002;scene.add(blob);
+ mv={R,scene,cam,model:null,rotY:-0.6,rotX:0.32,dist:6,target:new T.Vector3(0,1,0),spin:true,handX:0,handY:0,raf:0,blob};
+ const ptrs=new Map();let pinch0=0,dist0=6;
+ canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});mv.spin=false;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=mv.dist}});
+ canvas.addEventListener("pointermove",e=>{const p=ptrs.get(e.pointerId);if(!p)return;
+  if(ptrs.size===1){mv.rotY+=(e.clientX-p.x)*0.01;mv.rotX=Math.max(-0.2,Math.min(1.2,mv.rotX+(e.clientY-p.y)*0.006))}
+  p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)mv.dist=Math.max(mv.minD,Math.min(mv.maxD,dist0*pinch0/d))}});
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0};canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
+ canvas.addEventListener("wheel",e=>{e.preventDefault();mv.dist=Math.max(mv.minD,Math.min(mv.maxD,mv.dist*(1+e.deltaY*0.001)))},{passive:false});
+ mv.minD=2;mv.maxD=20;
+ let last=performance.now();
+ const loop=now=>{if(!mv)return;mv.raf=requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  if(canvas.width!==Math.floor(w*R.getPixelRatio())||canvas.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  if(mv.spin)mv.rotY+=dt*0.5;
+  if(handOn&&(mv.handX||mv.handY)){mv.rotY+=mv.handX*dt*2.2;mv.rotX=Math.max(-0.2,Math.min(1.2,mv.rotX-mv.handY*dt*1.2))}
+  const t=mv.target;cam.position.set(t.x+Math.sin(mv.rotY)*Math.cos(mv.rotX)*mv.dist,t.y+Math.sin(mv.rotX)*mv.dist,t.z+Math.cos(mv.rotY)*Math.cos(mv.rotX)*mv.dist);cam.lookAt(t);
+  R.render(scene,cam)};
+ mv.raf=requestAnimationFrame(loop);
+ return mv;
+}
+function disposeViewer(){
+ if(!mv)return;cancelAnimationFrame(mv.raf);
+ try{mv.R.dispose();mv.R.forceContextLoss()}catch{}
+ mv=null;
+ const old=$("mCanvas"),c=document.createElement("canvas");c.id="mCanvas";c.style.cssText=old.style.cssText;old.replaceWith(c);
+}
+function showModel(spec){
+ const v=initViewer();
+ if(v.model){v.scene.remove(v.model);v.model.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ const m=KestrelModels.build(spec);v.scene.add(m);v.model=m;
+ m.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial)o.material.envMapIntensity=o.material.metalness>0.5?1:0.25});
+ const box=new THREE.Box3().setFromObject(m),sph=box.getBoundingSphere(new THREE.Sphere());
+ v.target.copy(sph.center);v.dist=sph.radius/Math.sin(THREE.MathUtils.degToRad(19))*1.05;v.minD=sph.radius*1.2;v.maxD=sph.radius*8;v.spin=true;
+ v.blob.scale.setScalar(Math.max(0.6,sph.radius/1.5));
+ $("mEmpty").hidden=true;
+}
+function mStepsReset(){$("mSteps").innerHTML=""}
+function mStep(text,cls){const items=$("mSteps").querySelectorAll("li.now");items.forEach(li=>{li.classList.remove("now");li.classList.add("done")});const li=document.createElement("li");li.textContent=text;if(cls)li.className=cls;$("mSteps").appendChild(li);return li}
+function mUI(){
+ const n=brainName();
+ $("msDot").classList.toggle("on",!!engine);$("msBrain").textContent=n?"Brain: "+n:brainResting?"Brain: resting":"Brain: off";$("msBrainBtn").textContent=n?"Change brain":"Choose brain";
+ $("mMake").disabled=mBusy;$("mMake").textContent=mBusy?"Working…":"Make model";
+ const on=!!MCUR&&!mBusy;for(const id of ["mSpin","mPic","mChangeIn","mChangeBtn"])$(id).disabled=!on;
+ $("mTitle").textContent=MCUR?MCUR.name:"No model yet";
+ $("mList").innerHTML=mModels.length?"<h4>My models</h4>"+mModels.map(x=>'<div class="gitem"><button type="button" class="gt" data-mplay="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.spec.kind)+'</small></button><button type="button" class="del" data-mdel3="'+esc(x.id)+'" aria-label="Delete model">'+ic("x")+'</button></div>').join(""):"";
+ $("msBody").classList.toggle("hasgame",!!MCUR);
+}
+async function makeModel(idea,change){
+ if(mBusy||busy)return;mBusy=true;busy=true;mStepsReset();mUI();
+ try{
+  await loadModelLibs();
+  const K=window.KestrelModels,text=change||idea;
+  const g=K.guess(change?MCUR.idea+" "+change:idea);
+  const said=t=>{const s=" "+t.toLowerCase()+" ";return {kind:g.kind!=="robot"||/robot|робот/.test(s),colors:K.COLORS.filter(c=>s.includes(c))}};
+  let spec=null;
+  if(engine||brainResting){
+   if(isPhone)disposeViewer();
+   const li=mStep(change?"Kestrel is changing the model…":"Kestrel is designing your model…","now");
+   const msgs=[{role:"system",content:MODEL_SYS},{role:"user",content:M_EX_IDEA},{role:"assistant",content:JSON.stringify(M_EX)},
+    {role:"user",content:change?"Current model:\n"+JSON.stringify(MCUR.spec)+"\nChange request: "+change+"\nReply with the full updated JSON.":idea}];
+   let txt="";
+   for(let a=1;a<=2&&!spec;a++){
+    try{txt=await askBrain(a===1?msgs:[...msgs,{role:"assistant",content:txt.slice(0,1200)},{role:"user",content:"That was not valid JSON. Reply with only the corrected JSON object."}],{schema:modelSchema(),max:400},n=>{li.textContent=(change?"Changing the model… ":"Designing your model… ")+n+" letters"});spec=parseJSON(txt)}
+    catch(e){if(a===1)mStep("Kestrel made a mistake and is fixing it","fix")}
+   }
+   if(!spec){mStep("Using Kestrel's model templates instead","fix");spec=change?Object.assign({},MCUR.spec):g}
+   const h=said(text),fixes=[];
+   if(h.kind&&spec.kind!==g.kind&&!change){spec.kind=g.kind;spec.species=g.species;fixes.push("type")}
+   if(h.colors.length&&!h.colors.includes(spec.main)&&!change){spec.main=h.colors[0];if(h.colors[1])spec.second=h.colors[1];fixes.push("colors")}
+   spec.features=Object.assign({},spec.features||{});
+   for(const f of ["wings","glow","pattern"])if(g.features[f]&&new RegExp(f==="wings"?"wing|крыл":f==="glow"?"glow|neon|свет":"stripe|spot|pattern|полос|пятн","i").test(text))spec.features[f]=true;
+   if(fixes.length)mStep("Kestrel fixed: "+fixes.join(", "),"fix");
+  }else{
+   mStep("No brain on: using Kestrel's model templates","now");
+   spec=change?Object.assign({},MCUR.spec,(()=>{const c=K.guess(change),h=said(change),o={};if(h.colors.length){o.main=h.colors[0];if(h.colors[1])o.second=h.colors[1]}if(h.kind){o.kind=c.kind;o.species=c.species}o.features=Object.assign({},MCUR.spec.features);for(const f of ["wings","glow","pattern"])if(c.features[f])o.features[f]=true;if(/more detail|детал/i.test(change))o.details=5;return o})()):g;
+  }
+  spec=K.normalize(spec);
+  await restBrain();
+  mStep("Building the 3D model","now");
+  showModel(spec);
+  MCUR={id:change?MCUR.id:uid(),name:spec.name,idea:change?MCUR.idea+". "+change:idea,spec,updated:Date.now()};
+  mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
+  mStep("Ready! Drag to spin it","now");
+ }catch(e){mStep("Something went wrong: "+(e&&e.message||e),"fail")}
+ finally{mBusy=false;busy=false;mUI();updateSend()}
+}
+async function openMStudio(){closeNav();$("mstudio").showModal();mUI();updMini();
+ try{await loadModelLibs();if(MCUR&&!mv){await restBrain();showModel(MCUR.spec)}}catch(e){mStep(String(e.message||e),"fail")}}
+$("modelBtn").addEventListener("click",openMStudio);$("mStudioBtn").addEventListener("click",openMStudio);
+$("msClose").addEventListener("click",()=>{if(mBusy)return;disposeViewer();$("mstudio").close();updMini()});
+$("mstudio").addEventListener("cancel",e=>{if(mBusy)e.preventDefault();else disposeViewer()});
+$("msBrainBtn").addEventListener("click",openModels);
+$("mChips").innerHTML=[["Robot","A blue robot with glowing cyan eyes and wings"],["Dragon","A cute green dragon with gold wings"],["Sports car","A red sports car with yellow stripes"],["Castle","A gray castle with blue roofs"],["Spaceship","A futuristic silver spaceship that glows"],["Surprise me",""]].map(([l,i])=>'<button type="button" data-idea="'+esc(i)+'">'+esc(l)+'</button>').join("");
+$("mChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]");if(!b)return;const S=["A pink bunny with white spots","A purple planet with gold rings that glows","A cozy white house with a red roof, detailed","A glowing cyan sword with a gold guard","A brown sail boat with a red flag","A red mushroom with white spots and a cute face","An orange fox","A white rocket with red stripes"];$("mIdea").value=b.dataset.idea||S[Math.floor(Math.random()*S.length)]});
+$("mMake").addEventListener("click",()=>{let i=$("mIdea").value.trim();if(!i){i="A cute green dragon with gold wings";$("mIdea").value=i}makeModel(i,null)});
+$("mChange").addEventListener("submit",e=>{e.preventDefault();const c=$("mChangeIn").value.trim();if(!c||!MCUR)return;$("mChangeIn").value="";makeModel(null,c)});
+$("mSpin").addEventListener("click",()=>{if(mv)mv.spin=!mv.spin});
+$("mPic").addEventListener("click",()=>{if(!mv)return;mv.R.render(mv.scene,mv.cam);const a=document.createElement("a");a.href=mv.R.domElement.toDataURL("image/png");a.download=(MCUR?MCUR.name:"model").replace(/[^\p{L}\p{N}]+/gu,"-").toLowerCase()+".png";document.body.appendChild(a);a.click();a.remove()});
+$("mList").addEventListener("click",async e=>{
+ if(mBusy)return;const p=e.target.closest("[data-mplay]"),d=e.target.closest("[data-mdel3]");
+ if(d){if(d.dataset.sure!=="1"){d.dataset.sure="1";d.style.color="#e0434b";setTimeout(()=>{d.dataset.sure="";d.style.color=""},2500);return}mModels=mModels.filter(x=>x.id!==d.dataset.mdel3);store.set("models3d",mModels);if(MCUR&&MCUR.id===d.dataset.mdel3)MCUR=null;mUI();return}
+ if(p){MCUR=mModels.find(x=>x.id===p.dataset.mplay)||null;if(MCUR){await loadModelLibs();await restBrain();showModel(MCUR.spec);$("mIdea").value=MCUR.idea||""}mUI()}
+});
+
+/* ================= Automatic brain download on first open ================= */
+async function autoFirstDownload(){
+ if(SAFE||cfg.model||orKey||!("gpu" in navigator))return false;
+ const gi=await checkGPU();if(!gi.ok)return false;
+ const pick=isPhone||!gi.f16?"Llama-3.2-1B-Instruct-q4f16_1-MLC":"Qwen3-4B-q4f16_1-MLC";
+ if(bad.includes(pick))return false;
+ const m=MODELS.find(x=>x.id===pick);
+ notice="Kestrel is downloading its brain ("+m.name+", "+m.size+", one time only). Keep this page open. You can chat as soon as it's ready, even offline.";renderMain();
+ const ok=await startModel(pick,true);
+ notice=ok?"":"The automatic download didn't finish. Tap Choose model to try again, or check your internet.";renderMain();
+ return ok;
+}
 
 /* bring over chats from the earlier version */
 try{const old=JSON.parse(localStorage.getItem("myai:history")||"null");

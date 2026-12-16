@@ -1,7 +1,9 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v6";
-const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js"];
+const VERSION = "kestrel-site-v7";
+const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js", "./model-maker.js"];
+// Saved too when possible, so hand control works offline (about 23 MB).
+const EXTRA = ["./hand/hand.js", "./hand/vision_bundle.mjs", "./hand/vision_wasm_internal.js", "./hand/vision_wasm_internal.wasm", "./hand/hand_landmarker.task"];
 const LIB = "./web-llm.js";
 const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
@@ -10,6 +12,7 @@ self.addEventListener("install", e => {
     await c.addAll(CORE);
     // Save the AI library right away, so offline mode works after the very first visit.
     try { await c.add(new Request(LIB, { cache: "no-cache" })); } catch (err) {}
+    for (const f of EXTRA) { try { await c.add(new Request(f, { cache: "no-cache" })); } catch (err) {} }
   }).then(() => self.skipWaiting()));
 });
 
@@ -41,14 +44,12 @@ self.addEventListener("fetch", e => {
         }).catch(() => caches.match("./index.html"))
       );
     } else {
+      // Newest file when online (cheap check with the server), saved copy when offline.
       e.respondWith(
-        caches.match(req, { ignoreSearch: true }).then(hit => {
-          const net = fetch(req.url, { cache: "no-cache" }).then(res => {
-            if (res.ok) caches.open(VERSION).then(c => c.put(req, res.clone()));
-            return res;
-          }).catch(() => hit);
-          return hit || net;
-        })
+        fetch(req.url, { cache: "no-cache" }).then(res => {
+          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.url.split("?")[0], copy)); }
+          return res;
+        }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match(req.url.split("?")[0])))
       );
     }
     return;
