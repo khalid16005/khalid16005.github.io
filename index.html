@@ -229,6 +229,10 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
 #handBtn[aria-pressed=true]{color:#16a34a;border-color:#16a34a;background:light-dark(#e8fbe9,#12301c)}
 .autodl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:12px 0 0;font-size:14px;color:var(--muted)}
 .autodl .prog{flex:1 1 160px;margin:0}
+.mvers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mvers button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:4px;text-align:center;font-size:12px;color:var(--muted)}
+.mvers button:hover{border-color:var(--acc2)}
+.mvers img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:radial-gradient(circle at 50% 40%,#2a3a7a,#0a1022);display:block;margin-bottom:4px}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -384,7 +388,10 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
     <b id="mTitle">No model yet</b>
     <button type="button" id="mSpin" disabled><svg class="i"><use href="#i-retry"/></svg>Auto-spin</button>
     <button type="button" id="mPic" disabled><svg class="i"><use href="#i-save"/></svg>Save picture</button>
+    <button type="button" id="mVers" disabled><svg class="i"><use href="#i-spark"/></svg>3 versions</button>
+    <button type="button" id="mUse" disabled><svg class="i"><use href="#i-game"/></svg>Use in a game</button>
    </div>
+   <div class="mvers" id="mVersions" hidden></div>
    <form class="chg" id="mChange"><input id="mChangeIn" placeholder="Change it: make it purple, add wings, more details…" aria-label="Change the model" disabled><button class="primary" type="submit" id="mChangeBtn" disabled>Change</button></form>
   </section>
  </div>
@@ -537,7 +544,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="9";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="10";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -904,6 +911,7 @@ const PRESETS=[
  ["Surprise me",""]];
 const SURPRISE=["A candy world where a ball collects stars while cubes bounce around","A neon car racing down lanes dodging spikes for 60 seconds","An ocean maze where a robot looks for gems and the exit","A desert shooter where a ship fights rocks and collects stars","A snowy runner robot jumping over ghosts","Survive 45 seconds in a haunted night forest full of ghosts"];
 
+let pendingPlayer=null;
 let games=store.get("games",[]),G=null,gMode="quick",gRun=0,gWait=null,gLib=null,gStopFlag=false;
 const has=(t,re)=>re.test(t);
 function guessSpec(idea){
@@ -980,8 +988,8 @@ function stepsDone(){const last=stepEls[stepEls.length-1];if(last&&last.classLis
 /* building and running games */
 async function libs(){
  if(gLib)return gLib;
- const [a,b]=await Promise.all([fetch("three.min.js").then(r=>{if(!r.ok)throw new Error("3D library missing");return r.text()}),fetch("game-engine.js").then(r=>{if(!r.ok)throw new Error("game engine missing");return r.text()})]);
- return gLib={three:a,eng:b};
+ const [a,b,c]=await Promise.all([fetch("three.min.js").then(r=>{if(!r.ok)throw new Error("3D library missing");return r.text()}),fetch("game-engine.js").then(r=>{if(!r.ok)throw new Error("game engine missing");return r.text()}),fetch("model-maker.js").then(r=>r.ok?r.text():"").catch(()=>"")]);
+ return gLib={three:a,eng:b,mm:c};
 }
 const noEnd=s=>String(s).replace(/<\/(script)/gi,"<\\/$1");
 function buildDoc(g,flags){
@@ -991,7 +999,7 @@ function buildDoc(g,flags){
   :'try{KestrelGame.start('+JSON.stringify(g.spec).replace(/</g,"\\u003c")+')}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+esc(g.title||"Game")+'</title></head><body>'+
   '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx})+'<\/script>'+
-  '<script>'+noEnd(gLib.three)+'<\/script><script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
+  '<script>'+noEnd(gLib.three)+'<\/script>'+(g.spec&&g.spec.playerModel&&gLib.mm?'<script>'+noEnd(gLib.mm)+'<\/script>':'')+'<script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
 }
 async function runGame(g,flags){
  gRun++;const run=gRun;
@@ -1087,6 +1095,8 @@ async function quickLoop(idea,change){
    if(fixes.length)step("Kestrel fixed: "+fixes.join(", "),"fix");
   }
   spec=stripSpec(spec);
+  if(change&&G&&G.spec&&G.spec.playerModel)spec.playerModel=G.spec.playerModel;
+  else if(pendingPlayer){spec.playerModel=pendingPlayer;step("Your model "+pendingPlayer.name+" is the player","done");pendingPlayer=null}
   let g={id:change?G.id:uid(),mode:"quick",idea:change?G.idea+". "+change:idea,title:String(spec.title||guess.title).slice(0,40),spec};
   step(isPhone?"Building the game":"Test-playing the game","now");
   let r=isPhone?{type:"ok"}:await testGame(g);
@@ -1325,6 +1335,21 @@ const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model S
 const M_EX_IDEA="a cute green dragon with gold wings";
 const M_EX={name:"Jade Dragon",kind:"animal",species:"dragon",style:"cute",main:"green",second:"lime",accent:"gold",details:4,features:{wings:true,glow:false,pattern:false,face:true}};
 let mv=null,mModels=store.get("models3d",[]),MCUR=null,mBusy=false;
+const REVIEW_SYS="You check 3D models that Kestrel made. Compare what the user asked for with what was made. Only suggest a change when something does not match the user's words or clearly looks bad. Use \"keep\" for everything that is fine. Reply with JSON only.";
+function reviewSchema(){const K=window.KestrelModels,keep=a=>["keep",...a];return {type:"object",properties:{matches:{type:"boolean"},
+ main:{type:"string",enum:keep(K.COLORS)},second:{type:"string",enum:keep(K.COLORS)},accent:{type:"string",enum:keep(K.COLORS)},style:{type:"string",enum:keep(K.STYLES)},
+ more_details:{type:"boolean"},wings:{type:"string",enum:["keep","add","remove"]},glow:{type:"string",enum:["keep","add","remove"]},pattern:{type:"string",enum:["keep","add","remove"]}},
+ required:["matches","main","second","accent","style","more_details","wings","glow","pattern"]}}
+function applyReview(spec,r){
+ const out=[];if(!r||typeof r!=="object")return out;
+ const K=window.KestrelModels;
+ for(const k of ["main","second","accent"])if(r[k]&&r[k]!=="keep"&&K.COLORS.includes(r[k])&&r[k]!==spec[k]){out.push(k+" color → "+r[k]);spec[k]=r[k]}
+ if(r.style&&r.style!=="keep"&&K.STYLES.includes(r.style)&&r.style!==spec.style){out.push("style → "+r.style);spec.style=r.style}
+ if(r.more_details&&spec.details<5){spec.details=Math.min(5,spec.details+1);out.push("more details")}
+ spec.features=Object.assign({},spec.features);
+ for(const f of ["wings","glow","pattern"]){const v=r[f];if(v==="add"&&!spec.features[f]){spec.features[f]=true;out.push("added "+f)}else if(v==="remove"&&spec.features[f]){spec.features[f]=false;out.push("removed "+f)}}
+ return out;
+}
 async function loadModelLibs(){
  if(!window.THREE)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="three.min.js";sc.onload=res;sc.onerror=()=>rej(new Error("3D library missing"));document.head.appendChild(sc)});
  if(!window.KestrelModels)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="model-maker.js?v="+APP_VERSION;sc.onload=res;sc.onerror=()=>rej(new Error("model maker missing"));document.head.appendChild(sc)});
@@ -1345,8 +1370,9 @@ function initViewer(){
  const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(env,0.04).texture;pm.dispose();
  scene.add(new T.HemisphereLight(0xffffff,0x334477,0.5));
  const key=new T.DirectionalLight(0xffffff,1.1);key.position.set(4,7,5);scene.add(key);
+ if(!isPhone){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});key.shadow.bias=-0.0015}
  const rim=new T.DirectionalLight(0x88aaff,0.6);rim.position.set(-5,3,-4);scene.add(rim);
- const disc=new T.Mesh(new T.CylinderGeometry(2.6,2.7,0.15,48),new T.MeshStandardMaterial({color:0x1d2c63,roughness:0.9}));disc.position.y=-0.08;scene.add(disc);
+ const disc=new T.Mesh(new T.CylinderGeometry(2.6,2.7,0.15,48),new T.MeshStandardMaterial({color:0x1d2c63,roughness:0.9}));disc.position.y=-0.08;disc.receiveShadow=true;scene.add(disc);
  const sc=document.createElement("canvas");sc.width=sc.height=128;const cx=sc.getContext("2d");const gr=cx.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.55)");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.fillRect(0,0,128,128);
  const blob=new T.Mesh(new T.PlaneGeometry(3,3),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));blob.rotation.x=-Math.PI/2;blob.position.y=0.002;scene.add(blob);
  mv={R,scene,cam,model:null,rotY:-0.6,rotX:0.32,dist:6,target:new T.Vector3(0,1,0),spin:true,handX:0,handY:0,raf:0,blob};
@@ -1364,6 +1390,7 @@ function initViewer(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   if(canvas.width!==Math.floor(w*R.getPixelRatio())||canvas.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   if(mv.spin)mv.rotY+=dt*0.5;
+  if(mv.model&&mv.model.userData.anims)for(const f of mv.model.userData.anims)f(now/1000,dt);
   if(handOn&&(mv.handX||mv.handY)){mv.rotY+=mv.handX*dt*2.2;mv.rotX=Math.max(-0.2,Math.min(1.2,mv.rotX-mv.handY*dt*1.2))}
   const t=mv.target;cam.position.set(t.x+Math.sin(mv.rotY)*Math.cos(mv.rotX)*mv.dist,t.y+Math.sin(mv.rotX)*mv.dist,t.z+Math.cos(mv.rotY)*Math.cos(mv.rotX)*mv.dist);cam.lookAt(t);
   R.render(scene,cam)};
@@ -1392,7 +1419,7 @@ function mUI(){
  const n=brainName();
  $("msDot").classList.toggle("on",!!engine);$("msBrain").textContent=n?"Brain: "+n:brainResting?"Brain: resting":"Brain: off";$("msBrainBtn").textContent=n?"Change brain":"Choose brain";
  $("mMake").disabled=mBusy;$("mMake").textContent=mBusy?"Working…":"Make model";
- const on=!!MCUR&&!mBusy;for(const id of ["mSpin","mPic","mChangeIn","mChangeBtn"])$(id).disabled=!on;
+ const on=!!MCUR&&!mBusy;for(const id of ["mSpin","mPic","mVers","mUse","mChangeIn","mChangeBtn"])$(id).disabled=!on;
  $("mTitle").textContent=MCUR?MCUR.name:"No model yet";
  $("mList").innerHTML=mModels.length?"<h4>My models</h4>"+mModels.map(x=>'<div class="gitem"><button type="button" class="gt" data-mplay="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.spec.kind)+'</small></button><button type="button" class="del" data-mdel3="'+esc(x.id)+'" aria-label="Delete model">'+ic("x")+'</button></div>').join(""):"";
  $("msBody").classList.toggle("hasgame",!!MCUR);
@@ -1416,17 +1443,32 @@ async function makeModel(idea,change){
     catch(e){if(a===1)mStep("Kestrel made a mistake and is fixing it","fix")}
    }
    if(!spec){mStep("Using Kestrel's model templates instead","fix");spec=change?Object.assign({},MCUR.spec):g}
-   const h=said(text),fixes=[];
-   if(h.kind&&spec.kind!==g.kind&&!change){spec.kind=g.kind;spec.species=g.species;fixes.push("type")}
-   if(h.colors.length&&!h.colors.includes(spec.main)&&!change){spec.main=h.colors[0];if(h.colors[1])spec.second=h.colors[1];fixes.push("colors")}
-   spec.features=Object.assign({},spec.features||{});
-   for(const f of ["wings","glow","pattern"])if(g.features[f]&&new RegExp(f==="wings"?"wing|крыл":f==="glow"?"glow|neon|свет":"stripe|spot|pattern|полос|пятн","i").test(text))spec.features[f]=true;
-   if(fixes.length)mStep("Kestrel fixed: "+fixes.join(", "),"fix");
+   if(change){const h=said(change);if(h.colors.length&&!h.colors.includes(spec.main)&&/color|colour|make it|цвет|сделай/i.test(change))spec.main=h.colors[0]}
   }else{
    mStep("No brain on: using Kestrel's model templates","now");
    spec=change?Object.assign({},MCUR.spec,(()=>{const c=K.guess(change),h=said(change),o={};if(h.colors.length){o.main=h.colors[0];if(h.colors[1])o.second=h.colors[1]}if(h.kind){o.kind=c.kind;o.species=c.species}o.features=Object.assign({},MCUR.spec.features);for(const f of ["wings","glow","pattern"])if(c.features[f])o.features[f]=true;if(/more detail|детал/i.test(change))o.details=5;return o})()):g;
   }
   spec=K.normalize(spec);
+  // 1) Kestrel's own quality check
+  const request=change?MCUR.idea+". "+change:idea;
+  let q=K.critic(spec,change?change:idea);spec=q.spec;
+  mStep(q.notes.length?"Quality check fixed: "+q.notes.join("; "):"Quality check: looks good",q.notes.length?"fix":"done");
+  // 2) the brain re-checks its own model against your words (up to 2 rounds)
+  if(engine||brainResting){
+   for(let round=1;round<=2;round++){
+    const li=mStep("Kestrel is re-checking its model (round "+round+")…","now");
+    let r=null;
+    try{
+     const txt=await askBrain([{role:"system",content:REVIEW_SYS},{role:"user",content:"The user asked for: "+request+"\nKestrel made: "+K.describe(spec)+"\nDoes it match what they asked for, and do the colors look good together? If not, say what to change."}],{schema:reviewSchema(),max:220,temperature:0.2},n=>{li.textContent="Kestrel is re-checking its model (round "+round+")… "+n+" letters"});
+     r=parseJSON(txt);
+    }catch{mStep("The re-check didn't work this time, keeping the model","fix");break}
+    const changed=applyReview(spec,r);
+    if(!changed.length){mStep("Kestrel checked it: it matches what you asked for","done");break}
+    spec=K.critic(spec,change?change:idea).spec;
+    mStep("Kestrel improved it: "+changed.join(", "),"fix");
+    if(r.matches)break;
+   }
+  }
   await restBrain();
   mStep("Building the 3D model","now");
   showModel(spec);
@@ -1447,6 +1489,24 @@ $("mChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]")
 $("mMake").addEventListener("click",()=>{let i=$("mIdea").value.trim();if(!i){i="A cute green dragon with gold wings";$("mIdea").value=i}makeModel(i,null)});
 $("mChange").addEventListener("submit",e=>{e.preventDefault();const c=$("mChangeIn").value.trim();if(!c||!MCUR)return;$("mChangeIn").value="";makeModel(null,c)});
 $("mSpin").addEventListener("click",()=>{if(mv)mv.spin=!mv.spin});
+$("mVers").addEventListener("click",()=>{
+ if(!MCUR||!mv)return;
+ const vs=KestrelModels.variants(MCUR.spec),pics=[];
+ const keep=MCUR.spec,rot=mv.rotY;
+ for(const v of vs){showModel(v);mv.rotY=-0.6;const t=mv.target,c=mv.cam;c.position.set(t.x+Math.sin(-0.6)*Math.cos(mv.rotX)*mv.dist,t.y+Math.sin(mv.rotX)*mv.dist,t.z+Math.cos(-0.6)*Math.cos(mv.rotX)*mv.dist);c.lookAt(t);mv.R.render(mv.scene,c);pics.push(mv.R.domElement.toDataURL("image/png"))}
+ showModel(keep);mv.rotY=rot;
+ $("mVersions").hidden=false;
+ $("mVersions").innerHTML=vs.map((v,i)=>'<button type="button" data-ver="'+i+'"><img alt="" src="'+pics[i]+'">'+esc(v.name.replace(/^.*\(|\)$/g,""))+'</button>').join("");
+ $("mVersions").onclick=e=>{const b=e.target.closest("[data-ver]");if(!b)return;const v=vs[+b.dataset.ver];
+  MCUR={id:uid(),name:v.name,idea:MCUR.idea,spec:v,updated:Date.now()};mModels=[MCUR,...mModels].slice(0,40);store.set("models3d",mModels);showModel(v);$("mVersions").hidden=true;mUI()};
+});
+$("mUse").addEventListener("click",()=>{
+ if(!MCUR)return;pendingPlayer=MCUR.spec;
+ const name=MCUR.name;disposeViewer();$("mstudio").close();
+ openStudio();G=null;studioUI();stepsReset();
+ $("gIdea").value="A coin hunt where my "+name+" collects stars and avoids the ghosts";
+ step("Your model "+name+" will be the player. Change the idea if you like, then tap Make game.","now");
+});
 $("mPic").addEventListener("click",()=>{if(!mv)return;mv.R.render(mv.scene,mv.cam);const a=document.createElement("a");a.href=mv.R.domElement.toDataURL("image/png");a.download=(MCUR?MCUR.name:"model").replace(/[^\p{L}\p{N}]+/gu,"-").toLowerCase()+".png";document.body.appendChild(a);a.click();a.remove()});
 $("mList").addEventListener("click",async e=>{
  if(mBusy)return;const p=e.target.closest("[data-mplay]"),d=e.target.closest("[data-mdel3]");

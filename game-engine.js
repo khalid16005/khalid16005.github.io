@@ -282,7 +282,8 @@
       items: { shape: one(it.shape, ["coin", "gem", "star"], "coin"), count: clampN(it.count, 0, 50, 15) },
       goal: { type: one(g.type, ["collect_all", "score", "survive", "reach_exit"], genre === "maze" ? "reach_exit" : genre === "collect" ? "collect_all" : "score"), target: clampN(g.target, 0, 100000, 0), seconds: clampN(g.seconds, 0, 600, 0) },
       world: { size: one(w.size, ["small", "medium", "large"], "medium"), obstacles: clampN(w.obstacles, 0, 40, 8) },
-      difficulty: clampN(s.difficulty, 1, 10, 4)
+      difficulty: clampN(s.difficulty, 1, 10, 4),
+      playerModel: s.playerModel && typeof s.playerModel === "object" ? s.playerModel : null
     };
     if (out.goal.type === "collect_all" && out.items.count === 0) out.items.count = 12;
     if (out.goal.type === "survive" && out.enemies.count === 0) out.enemies.count = 6;
@@ -293,8 +294,26 @@
   const fmtT = s => Math.max(0, Math.ceil(s)) + "s";
 
   /* ---- collect & maze share a walking player ---- */
+  // the player can be a model made in Kestrel's Model Studio
+  function playerMesh(sp, th, fallback, flying) {
+    if (sp.playerModel && window.KestrelModels) {
+      try {
+        const inner = KestrelModels.build(sp.playerModel), box = new THREE.Box3().setFromObject(inner), size = box.getSize(new THREE.Vector3());
+        const sc = (flying ? 2.2 : 2.1) / Math.max(size.x * 0.8, size.y, size.z * 0.8); inner.scale.setScalar(sc);
+        const wrap = new THREE.Group(), holder = new THREE.Group(); wrap.add(inner); holder.add(wrap);
+        const front = inner.userData.front;
+        if (front === "x") wrap.rotation.y = Math.PI / 2; else if (front === "z") wrap.rotation.y = Math.PI; else if (front === "y") wrap.rotation.x = -Math.PI / 2;
+        inner.position.y = flying ? -(box.min.y + size.y / 2) * sc : -0.6 - box.min.y * sc;
+        const anims = inner.userData.anims || [];
+        if (anims.length) K.onFrame(dt => { for (const f of anims) f(K.time, dt); });
+        holder.userData.custom = true;
+        return holder;
+      } catch (e) { post({ type: "error", msg: "Player model: " + (e && e.message || e) }); }
+    }
+    return shape(fallback, COL.player, th.glow);
+  }
   function walker(sp, th, opts) {
-    const pl = shape(sp.player.shape, COL.player, th.glow); pl.position.set(opts.x || 0, 0.6, opts.z || 0); scene.add(pl);
+    const pl = playerMesh(sp, th, sp.player.shape); pl.position.set(opts.x || 0, 0.6, opts.z || 0); scene.add(pl);
     const speed = 4 + sp.player.speed * 1.0;
     const st = { pl, vy: 0, ground: true, inv: 0, lives: sp.player.lives };
     st.move = (dt, solids, bound) => {
@@ -311,7 +330,7 @@
       }
       if (Math.abs(vx) + Math.abs(vz) > 0.1) {
         const target = Math.atan2(-vx, -vz); let d = target - pl.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); pl.rotation.y += d * Math.min(1, dt * 12);
-        if (sp.player.shape === "ball") { pl.rotation.x -= (p.z - oz) * 1.5; pl.rotation.z += (p.x - ox) * 1.5; }
+        if (sp.player.shape === "ball" && !pl.userData.custom) { pl.rotation.x -= (p.z - oz) * 1.5; pl.rotation.z += (p.x - ox) * 1.5; }
       }
       if (sp.player.jump && inp.actionPressed && st.ground) { st.vy = 9; st.ground = false; K.sound("jump"); }
       st.vy -= 25 * dt; p.y += st.vy * dt; if (p.y <= 0.6) { p.y = 0.6; st.vy = 0; st.ground = true; }
@@ -476,8 +495,8 @@
     for (let i = 0; i < n; i++) { pos[i * 3] = K.rand(-60, 60); pos[i * 3 + 1] = K.rand(-35, 35); pos[i * 3 + 2] = K.rand(-170, 10); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: th.stars || th.glow ? 0xffffff : th.wall, size: 0.35 })));
-    const pl = shape(sp.player.shape === "ball" ? "ship" : sp.player.shape, COL.player, true); pl.scale.setScalar(1.3); scene.add(pl);
-    if (sp.player.shape !== "ship") pl.rotation.y = Math.PI;
+    const pl = playerMesh(sp, th, sp.player.shape === "ball" ? "ship" : sp.player.shape, true); if (!pl.userData.custom) pl.scale.setScalar(1.3); scene.add(pl);
+    if (sp.player.shape !== "ship" && !pl.userData.custom) pl.rotation.y = Math.PI;
     camera.position.set(0, 2.2, 12); camera.lookAt(0, 0, -20);
     const ctx = { got: 0, total: sp.items.count || 10, target: sp.goal.target || 300, lives: () => lives };
     let lives = sp.player.lives, inv = 0, fire = 0, spawn = 0, coinT = 3;
@@ -526,7 +545,7 @@
         d.position.set(side * K.rand(7, 10), th.trees ? 1.75 : d.geometry.parameters.height / 2, -i * 20 + K.rand(0, 20)); scene.add(d); deco.push(d);
       }
     }
-    const pl = shape(sp.player.shape, COL.player, th.glow); pl.position.set(0, 0.6, 0); scene.add(pl);
+    const pl = playerMesh(sp, th, sp.player.shape); pl.position.set(0, 0.6, 0); scene.add(pl);
     camera.position.set(0, 5, 9); camera.lookAt(0, 1, -12);
     let lane = 1, vy = 0, lives = sp.player.lives, inv = 0, spawn = 1, dist = 0, prevX = 0, prevUp = false;
     const base = 12 + sp.player.speed * 1.4, obs = [], coins = [];
