@@ -302,6 +302,32 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 .tools button[aria-pressed=true] svg.i{color:#16a34a}
 #micBtn.listen{color:#fff;background:#e0434b;border-color:#e0434b;animation:pulse 1.2s infinite}
 .moodbadge{font-size:20px;line-height:1}
+/* themes */
+:root[data-skin=neon]{--bg:light-dark(#f7f0ff,#0a0018);--side:light-dark(#efe3ff,#12052a);--card:light-dark(#ffffff,#170a33);--ink:light-dark(#1c0b33,#f3e9ff);--muted:light-dark(#6b5a8a,#b9a6dd);--line:light-dark(#e2d2fb,#3a1f66);--ub:light-dark(#f2dcff,#2a0f52);--hover:light-dark(#ecdcff,#22104a);--acc:#d61fb8;--acc2:light-dark(#b0169a,#22d3ee)}
+:root[data-skin=forest]{--bg:light-dark(#f3f8f1,#0c1a10);--side:light-dark(#e6f1e2,#10251a);--card:light-dark(#ffffff,#13291c);--ink:light-dark(#10261a,#e3f3e6);--muted:light-dark(#4f6b58,#9dbfa7);--line:light-dark(#d3e6d6,#21422d);--ub:light-dark(#dcefd9,#1b3a26);--hover:light-dark(#dcecd8,#1a3624);--acc:#2f7a3a;--acc2:light-dark(#2f7a3a,#6fd68a)}
+:root[data-skin=sunset]{--bg:light-dark(#fff6ef,#1a0f0b);--side:light-dark(#ffeadd,#241510);--card:light-dark(#ffffff,#2a1912);--ink:light-dark(#2a140b,#ffeadf);--muted:light-dark(#7a5848,#d1a993);--line:light-dark(#f5d6c3,#4a2a1d);--ub:light-dark(#ffe0cc,#3d2216);--hover:light-dark(#ffe4d3,#382016);--acc:#e8572a;--acc2:light-dark(#d4481d,#ff9a6b)}
+:root[data-skin=candy]{--bg:light-dark(#fff3f9,#1d0c16);--side:light-dark(#ffe4f2,#28101e);--card:light-dark(#ffffff,#301424);--ink:light-dark(#3a0f27,#ffe6f3);--muted:light-dark(#8a5470,#e0a8c6);--line:light-dark(#fbd0e6,#4d1e36);--ub:light-dark(#ffd6ec,#43172f);--hover:light-dark(#ffdcee,#3d162b);--acc:#e0459b;--acc2:light-dark(#c92f85,#ff8cc8)}
+/* toolbox */
+.tseg{grid-template-columns:repeat(3,1fr);margin:6px 0 12px}
+.tnotes{display:grid;gap:6px;margin-bottom:10px;max-height:34dvh;overflow-y:auto}
+.tnotes .gitem small{display:block;margin:2px 0 0}
+.tbig{font:600 clamp(40px,12vw,64px)/1.1 Inter,sans-serif;text-align:center;margin:8px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tpre{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tpre button,.tkeys button{border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;font-weight:600}
+.tpre button:hover,.tkeys button:hover{background:var(--hover)}
+.tkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tkeys button.op{color:var(--acc2)}.tkeys button.eq{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tcalc{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:20px;text-align:right}
+/* lock screen */
+.lock{position:fixed;inset:0;z-index:200;background:radial-gradient(900px 600px at 50% 20%,#1b2a66,#060914);display:grid;place-items:center;color:#fff}
+.lockbox{display:grid;justify-items:center;gap:14px;padding:20px}
+.lockbox h3{margin:0;font:600 22px "Source Serif 4",serif}
+.ldots{display:flex;gap:12px;min-height:16px}.ldots i{width:14px;height:14px;border-radius:50%;border:2px solid #9fb0dc}.ldots i.on{background:#fff;border-color:#fff}
+.ldots.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.lkeys{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.lkeys button{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font:500 28px Inter,sans-serif}
+.lkeys button:active{background:rgba(255,255,255,.25)}
+.lforget{color:#9fb0dc;font-size:13px;margin-top:6px}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -383,6 +409,7 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
       <button type="button" id="gameBtn"><svg class="i"><use href="#i-game"/></svg><span><b>Game Studio</b><small>Make 3D games</small></span></button>
       <button type="button" id="modelBtn"><svg class="i"><use href="#i-cube"/></svg><span><b>Model Studio</b><small>Make 3D models</small></span></button>
       <button type="button" id="handBtn" aria-pressed="false"><svg class="i"><use href="#i-hand"/></svg><span><b>Hand Control</b><small>Camera, gestures and mood</small></span></button>
+      <button type="button" id="toolboxBtn"><svg class="i"><use href="#i-spark"/></svg><span><b>Toolbox</b><small>Notes, timer, calculator</small></span></button>
       <button type="button" id="brainMenuBtn"><svg class="i"><use href="#i-brain"/></svg><span><b>Brain</b><small>Memories, skills, knowledge</small></span></button>
      </div>
      <input type="file" id="photoInput" accept="image/*" hidden>
@@ -529,6 +556,38 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 </dialog>
 <div class="toast" id="toast" hidden></div>
 
+<dialog id="toolDlg" aria-label="Toolbox">
+ <h3>Toolbox</h3>
+ <div class="seg tseg" role="tablist"><button type="button" data-tab="notes" aria-pressed="true">📝 Notes</button><button type="button" data-tab="timer" aria-pressed="false">⏱ Timer</button><button type="button" data-tab="calc" aria-pressed="false">🧮 Calculator</button></div>
+ <div class="tpane" id="tp-notes">
+  <div class="tnotes" id="notesList"></div>
+  <textarea id="noteText" placeholder="Write a note…" style="width:100%;min-height:110px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-size:16px"></textarea>
+  <div class="acts2"><button class="ghost" type="button" id="noteToBrain">Give to Kestrel's knowledge</button><button class="primary" type="button" id="noteSave">Save note</button></div>
+ </div>
+ <div class="tpane" id="tp-timer" hidden>
+  <div class="tbig" id="timerShow">05:00</div>
+  <div class="tpre"><button type="button" data-min="1">1 min</button><button type="button" data-min="5">5 min</button><button type="button" data-min="10">10 min</button><button type="button" data-min="25">25 min</button></div>
+  <div class="chg"><input id="timerMin" type="number" inputmode="decimal" min="0.1" max="600" placeholder="Minutes"><button class="ghost" type="button" id="timerSetBtn">Set</button></div>
+  <div class="acts2"><button class="ghost" type="button" id="timerReset">Reset</button><button class="primary" type="button" id="timerGo">Start</button></div>
+ </div>
+ <div class="tpane" id="tp-calc" hidden>
+  <input id="calcIn" class="tcalc" placeholder="12*(3+4)" inputmode="decimal" autocomplete="off">
+  <div class="tbig" id="calcOut">0</div>
+  <div class="tkeys" id="calcKeys"></div>
+ </div>
+ <div class="acts2"><button class="primary" type="button" id="toolClose">Done</button></div>
+</dialog>
+
+<div class="lock" id="lockScreen" hidden>
+ <div class="lockbox">
+  <svg class="logo" style="width:56px;height:56px"><use href="#k"/></svg>
+  <h3 id="lockTitle">Enter your PIN</h3>
+  <div class="ldots" id="lockDots"></div>
+  <div class="lkeys" id="lockKeys"></div>
+  <button type="button" class="lforget" id="lockForget">Forgot PIN? Erase Kestrel</button>
+ </div>
+</div>
+
 <dialog id="skillsDlg" aria-label="Skills">
  <h3>Kestrel's skills</h3>
  <p class="sub">Skills make Kestrel smarter and more useful. They work offline, with every brain.</p>
@@ -555,6 +614,24 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
    <label class="f" for="sOrT">DeepSeek model when Think is on</label>
    <select id="sOrT"></select>
    <p id="orNote"></p>
+  </div>
+  <div class="sect">
+   <label class="f" for="sUiLang">Interface language</label>
+   <select id="sUiLang"><option value="auto">Automatic</option><option value="en">English</option><option value="ru">Русский</option></select>
+   <label class="f" for="sSkin">Theme</label>
+   <select id="sSkin"><option value="kestrel">Kestrel blue</option><option value="night">Night</option><option value="neon">Neon</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="candy">Candy</option></select>
+   <label class="f" for="sMode">Light or dark</label>
+   <select id="sMode"><option value="auto">Same as my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
+   <p>The home-screen icon takes the theme's color if you add Kestrel to your home screen after choosing.</p>
+  </div>
+  <div class="sect">
+   <label class="f">Backup</label>
+   <div class="acts2" style="justify-content:flex-start;margin-top:4px"><button class="ghost" type="button" id="backupBtn">Back up everything</button><button class="ghost" type="button" id="restoreBtn">Restore a backup</button></div>
+   <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+   <p id="backupNote">Saves chats, memories, skills, knowledge, games, models and settings in one file.</p>
+   <label class="f" for="sPin">PIN lock</label>
+   <div class="chg"><input id="sPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4 to 6 digits" autocomplete="off"><button class="ghost" type="button" id="pinSet">Set PIN</button></div>
+   <p id="pinNote"></p>
   </div>
   <div class="acts2">
    <button class="ghost danger" type="button" id="wipeBtn">Delete all chats</button>
@@ -664,7 +741,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="15";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="16";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1168,7 +1245,7 @@ function buildDoc(g,flags){
   ?'try{(new Function('+noEnd(JSON.stringify(g.code))+'))()}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}\nif(!K._begun)K.begin('+noEnd(JSON.stringify(g.title||"My Game"))+',"");'
   :'try{KestrelGame.start('+JSON.stringify(g.spec).replace(/</g,"\\u003c")+')}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+esc(g.title||"Game")+'</title></head><body>'+
-  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx,level:g.level||1,best:g.best||0,theme:g.spec&&g.spec.theme,music:store.get("music",true),players:g.mode==="quick"&&g.spec&&g.spec.genre==="collect"&&store.get("twoP",false)?2:1})+'<\/script>'+
+  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx,level:g.level||1,best:g.best||0,theme:g.spec&&g.spec.theme,music:store.get("music",true),lang:UI_RU?"ru":"en",players:g.mode==="quick"&&g.spec&&g.spec.genre==="collect"&&store.get("twoP",false)?2:1})+'<\/script>'+
   '<script>'+noEnd(gLib.three)+'<\/script>'+(g.spec&&g.spec.playerModel&&gLib.mm?'<script>'+noEnd(gLib.mm)+'<\/script>':'')+'<script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
 }
 async function runGame(g,flags){
@@ -1836,6 +1913,108 @@ $("gTilt").addEventListener("click",async()=>{
  addEventListener("deviceorientation",onTilt);tiltOn=true;$("gTilt").setAttribute("aria-pressed","true");step("📱 Tilt your phone to move. Touch A to jump or shoot.","done");
 });
 
+/* ================= Look: themes, light/dark, home-screen icon ================= */
+const SKIN_COLOR={kestrel:"#1d4ed8",night:"#1d4ed8",neon:"#d61fb8",forest:"#2f7a3a",sunset:"#e8572a",candy:"#e0459b"};
+function applyLook(){
+ const skin=store.get("skin","kestrel"),mode=store.get("mode","auto"),root=document.documentElement;
+ if(skin==="kestrel"||skin==="night")delete root.dataset.skin;else root.dataset.skin=skin;
+ const m=skin==="night"?"dark":mode;if(m==="auto")delete root.dataset.theme;else root.dataset.theme=m;
+ // home-screen icon in the theme colour
+ try{
+  const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+  x.fillStyle=SKIN_COLOR[skin]||"#1d4ed8";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.scale(1.8,1.8);
+  x.fill(new Path2D("M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z"));
+  const url=c.toDataURL("image/png");
+  document.querySelector('link[rel="apple-touch-icon"]').href=url;
+ }catch{}
+}
+applyLook();
+
+/* ================= Toolbox: notes, timer, calculator ================= */
+let notes=store.get("notes",[]),noteEdit=null;
+function renderNotes(){
+ $("notesList").innerHTML=notes.map(n=>'<div class="gitem"><button type="button" class="gt" data-nedit="'+n.id+'">'+esc(n.text.split("\n")[0].slice(0,50)||"Note")+'<small>'+esc(new Date(n.t).toLocaleDateString())+'</small></button><button type="button" class="del" data-ndel="'+n.id+'" aria-label="Delete note">'+ic("x")+'</button></div>').join("")||'<p class="hint">No notes yet.</p>';
+}
+function openToolbox(tab){closeNav();$("toolDlg").showModal();showTab(tab||"notes");renderNotes();renderTimer();buildCalc()}
+function showTab(t){for(const b of document.querySelectorAll(".tseg button"))b.setAttribute("aria-pressed",String(b.dataset.tab===t));for(const id of ["notes","timer","calc"])$("tp-"+id).hidden=id!==t}
+$("toolboxBtn").addEventListener("click",()=>openToolbox());
+$("toolClose").addEventListener("click",()=>$("toolDlg").close());
+document.querySelector(".tseg").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
+$("noteSave").addEventListener("click",()=>{const t=$("noteText").value.trim();if(!t)return;if(noteEdit){const n=notes.find(x=>x.id===noteEdit);if(n){n.text=t;n.t=Date.now()}}else notes.unshift({id:uid(),text:t,t:Date.now()});store.set("notes",notes);noteEdit=null;$("noteText").value="";renderNotes();toast("📝 Note saved")});
+$("noteToBrain").addEventListener("click",()=>{const t=$("noteText").value.trim()||notes.map(n=>n.text).join("\n\n");if(!t){toast("Write a note first");return}const n=addKnowledge("Notes "+new Date().toLocaleDateString(),t);toast(n?"📚 Kestrel can now answer from your notes":"Nothing to add")});
+$("notesList").addEventListener("click",e=>{const ed=e.target.closest("[data-nedit]"),dl=e.target.closest("[data-ndel]");
+ if(ed){const n=notes.find(x=>x.id===ed.dataset.nedit);if(n){noteEdit=n.id;$("noteText").value=n.text;$("noteText").focus()}}
+ if(dl){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.style.color="#e0434b";return}notes=notes.filter(x=>x.id!==dl.dataset.ndel);store.set("notes",notes);renderNotes()}});
+// timer (keeps time even if the screen sleeps, using the end time)
+let timer=store.get("timer",{len:300000,end:0,left:300000});
+const fmt=ms=>{const s0=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s0/3600),m=Math.floor(s0%3600/60),sec=s0%60;return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(sec).padStart(2,"0")};
+function renderTimer(){const left=timer.end?timer.end-Date.now():timer.left;$("timerShow").textContent=fmt(left);$("timerGo").textContent=timer.end?"Pause":"Start"}
+function ring(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.35,0.7].forEach(d=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.15,A.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,A.currentTime+d+0.3);o.connect(g);g.connect(A.destination);o.start(A.currentTime+d);o.stop(A.currentTime+d+0.32)})}catch{}}
+setInterval(()=>{if(!timer.end)return;if(Date.now()>=timer.end){timer.end=0;timer.left=timer.len;store.set("timer",timer);ring();toast("⏱ Time's up!");speak(isRu(navigator.language)||store.get("lang","auto")==="ru"?"Время вышло!":"Time's up!")}if($("toolDlg").open)renderTimer()},250);
+$("tp-timer").addEventListener("click",e=>{const b=e.target.closest("[data-min]");if(b){timer={len:+b.dataset.min*60000,end:0,left:+b.dataset.min*60000};store.set("timer",timer);renderTimer()}});
+$("timerSetBtn").addEventListener("click",()=>{const m=parseFloat($("timerMin").value);if(m>0){timer={len:m*60000,end:0,left:m*60000};store.set("timer",timer);renderTimer()}});
+$("timerGo").addEventListener("click",()=>{if(timer.end){timer.left=timer.end-Date.now();timer.end=0}else{timer.end=Date.now()+timer.left}store.set("timer",timer);renderTimer()});
+$("timerReset").addEventListener("click",()=>{timer={len:timer.len,end:0,left:timer.len};store.set("timer",timer);renderTimer()});
+// calculator
+function buildCalc(){
+ if($("calcKeys").children.length)return;
+ const K0=["7","8","9","÷","4","5","6","×","1","2","3","-","0",".","^","+","(",")","C","="];
+ $("calcKeys").innerHTML=K0.map(k=>'<button type="button" class="'+("÷×-+^()".includes(k)?"op":k==="="?"eq":"")+'" data-k="'+k+'">'+k+'</button>').join("");
+}
+function calcShow(){const v=$("calcIn").value.trim();if(!v){$("calcOut").textContent="0";return}try{$("calcOut").textContent=String(calc(v))}catch{$("calcOut").textContent="…"}}
+$("calcIn").addEventListener("input",calcShow);
+$("calcKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k,i=$("calcIn");
+ if(k==="C")i.value="";else if(k==="="){try{i.value=String(calc(i.value))}catch{}}else i.value+=k;calcShow()});
+
+/* ================= Backup and restore ================= */
+$("backupBtn").addEventListener("click",()=>{
+ const data={app:"Kestrel",version:APP_VERSION,saved:new Date().toISOString(),items:{}};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kestrel:")&&k!=="kestrel:pin")data.items[k]=localStorage.getItem(k)}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+ const d=new Date();a.download="kestrel-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
+ document.body.appendChild(a);a.click();a.remove();$("backupNote").textContent="✓ Backup saved. Keep the file somewhere safe (Files, iCloud).";
+});
+$("restoreBtn").addEventListener("click",()=>$("restoreInput").click());
+$("restoreInput").addEventListener("change",async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+ try{const d=JSON.parse(await f.text());if(d.app!=="Kestrel"||!d.items)throw new Error("not a Kestrel backup");
+  const b=$("restoreBtn");if(b.dataset.sure!=="1"){b.dataset.sure="1";b._file=d;b.textContent="Tap again to replace everything";$("backupNote").textContent="Restoring replaces what is on this phone now with the backup from "+new Date(d.saved).toLocaleString()+".";return}
+ }catch(err){$("backupNote").textContent="That file can't be restored: "+err.message}
+});
+$("restoreBtn").addEventListener("click",()=>{const b=$("restoreBtn");if(b.dataset.sure==="1"&&b._file){const d=b._file;for(const [k,v] of Object.entries(d.items))if(k.startsWith("kestrel:"))localStorage.setItem(k,v);location.reload()}},true);
+
+/* ================= PIN lock ================= */
+async function hashPin(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kestrel:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function pinNote(){$("pinNote").textContent=store.get("pin",null)?"🔒 PIN is on. Type a new PIN to change it, or leave it empty and tap Set PIN to remove it. Note: the PIN hides Kestrel from others, but it does not encrypt your data.":"Ask for a PIN every time Kestrel opens."}
+$("pinSet").addEventListener("click",async()=>{const v=$("sPin").value.trim();
+ if(!v){if(store.get("pin",null)){store.set("pin",null);toast("🔓 PIN removed")}pinNote();return}
+ if(!/^\d{4,6}$/.test(v)){$("pinNote").textContent="Use 4 to 6 digits.";return}
+ try{store.set("pin",await hashPin(v));$("sPin").value="";toast("🔒 PIN set");pinNote()}catch{$("pinNote").textContent="This browser can't set a PIN here."}});
+let lockIn="";
+function lockUI(){$("lockDots").innerHTML=Array.from({length:Math.max(4,lockIn.length)},(_,i)=>'<i class="'+(i<lockIn.length?"on":"")+'"></i>').join("")}
+async function lockTry(){
+ if(lockIn.length<4)return;
+ if(await hashPin(lockIn)===store.get("pin","")){$("lockScreen").hidden=true;lockIn="";return}
+ if(lockIn.length>=6){$("lockDots").classList.add("shake");setTimeout(()=>{$("lockDots").classList.remove("shake");lockIn="";lockUI()},450)}
+}
+function showLock(){
+ if(!store.get("pin",null))return;
+ $("lockKeys").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?'<button type="button" data-lk="'+k+'">'+k+'</button>':"<span></span>").join("");
+ $("lockScreen").hidden=false;lockIn="";lockUI();
+}
+$("lockKeys").addEventListener("click",async e=>{const b=e.target.closest("[data-lk]");if(!b)return;if(b.dataset.lk==="⌫")lockIn=lockIn.slice(0,-1);else if(lockIn.length<6)lockIn+=b.dataset.lk;lockUI();await lockTry()});
+$("lockForget").addEventListener("click",()=>{const b=$("lockForget");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again: this erases ALL of Kestrel's data on this phone";return}
+ for(const k of Object.keys(localStorage))if(k.startsWith("kestrel:"))localStorage.removeItem(k);location.reload()});
+showLock();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&store.get("pin",null)&&Date.now()-(window.__hid||0)>60000)showLock();if(document.visibilityState==="hidden")window.__hid=Date.now()});
+
+/* settings: look + language */
+const setOpen0=openSettings;
+openSettings=function(f){setOpen0(f);$("sUiLang").value=store.get("uiLang","auto");$("sSkin").value=store.get("skin","kestrel");$("sMode").value=store.get("mode","auto");pinNote();$("restoreBtn").dataset.sure="";$("restoreBtn").textContent="Restore a backup"};
+$("sSkin").addEventListener("change",e=>{store.set("skin",e.target.value);applyLook()});
+$("sMode").addEventListener("change",e=>{store.set("mode",e.target.value);applyLook()});
+$("sUiLang").addEventListener("change",e=>{store.set("uiLang",e.target.value);location.reload()});
+
 /* ================= Model Studio ================= */
 const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet, snowman, ghost, slime, helicopter, train, tank, crystal, cake, fish, pizza, guitar, chair, falcon. species: for animal use cat, dog, bear, bunny, fox, dragon, bird, dino, unicorn or penguin; for fish use shark for a shark.\naccessories (0 to 3, only if they fit the idea): crown, top_hat, cap, helmet, sunglasses, glasses, headphones, horns, halo, mustache, bow_tie, scarf, backpack, jetpack, shield, held_sword.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
 const M_EX_IDEA="a cute green dragon with gold wings";
@@ -2094,6 +2273,77 @@ async function autoFirstDownload(){
 try{const old=JSON.parse(localStorage.getItem("myai:history")||"null");
  if(Array.isArray(old)&&old.length&&!chats.length){chats=[{id:uid(),title:String(old[0].content||"Earlier chat").slice(0,40),msgs:old,updated:Date.now()}];save()}}catch{}
 if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
+/* ================= Russian interface ================= */
+const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
+const RU={
+"New chat":"Новый чат","Game Studio":"Игровая студия","Model Studio":"3D-студия","Hand Control":"Управление рукой","Brain & skills":"Мозг и навыки","Settings":"Настройки","Chats":"Чаты",
+"No model loaded":"Мозг не загружен","Choose model":"Выбрать мозг","Think":"Думать","Games":"Игры","Example chat":"Пример чата","Example":"Пример",
+"How can I help you today?":"Чем могу помочь?","Kestrel runs privately on your device and can make mistakes.":"Kestrel работает приватно на твоём устройстве и может ошибаться.",
+"Good morning":"Доброе утро","Good afternoon":"Добрый день","Good evening":"Добрый вечер",
+"Explain black holes simply":"Объясни чёрные дыры просто","Write a short story about a falcon":"Напиши рассказ о соколе","Help me plan my week":"Помоги спланировать неделю","Teach me Python basics":"Научи основам Python",
+"Copy":"Копировать","Copied":"Скопировано","Retry":"Ещё раз","Thinking…":"Думаю…","Example chat only":"Только пример","Start a real chat":"Начать настоящий чат",
+"Photo of a task":"Фото задачи","Take a photo, Kestrel reads and solves it":"Сфотографируй — Kestrel прочитает и решит","Make 3D games":"Создавай 3D-игры","Make 3D models":"Создавай 3D-модели",
+"Camera, gestures and mood":"Камера, жесты и настроение","Brain":"Мозг","Memories, skills, knowledge":"Память, навыки, знания","Toolbox":"Инструменты","Notes, timer, calculator":"Заметки, таймер, калькулятор",
+"Choose Kestrel's brain":"Выбери мозг Kestrel","Download and start":"Скачать и запустить","Restart download":"Начать загрузку заново","Cancel":"Отмена","Save":"Сохранить","Done":"Готово","Close":"Закрыть",
+"Smartest":"Самый умный","Downloaded":"Скачан","Online":"Онлайн",
+"AI name":"Имя ИИ","Personality and rules":"Характер и правила","Delete all chats":"Удалить все чаты","Tap again to confirm":"Нажми ещё раз",
+"DeepSeek online: your free OpenRouter key":"DeepSeek онлайн: твой бесплатный ключ OpenRouter","DeepSeek model":"Модель DeepSeek","DeepSeek model when Think is on":"Модель DeepSeek для режима «Думать»",
+"Interface language":"Язык интерфейса","Automatic":"Автоматически","Theme":"Тема","Kestrel blue":"Синий Kestrel","Night":"Ночь","Neon":"Неон","Forest":"Лес","Sunset":"Закат","Candy":"Конфетная",
+"Light or dark":"Светлая или тёмная","Same as my phone":"Как на телефоне","Light":"Светлая","Dark":"Тёмная","Backup":"Резервная копия","Back up everything":"Сохранить всё","Restore a backup":"Восстановить копию",
+"PIN lock":"PIN-код","Set PIN":"Поставить PIN","Enter your PIN":"Введи PIN-код","Forgot PIN? Erase Kestrel":"Забыл PIN? Стереть Kestrel",
+"Describe your game":"Опиши свою игру","Quick":"Быстро","Code":"Код","Make game":"Сделать игру","Working…":"Работаю…","Stop":"Стоп","My games":"Мои игры","No game yet":"Игры пока нет",
+"Restart":"Заново","Big screen":"Большой экран","Save file":"Сохранить файл","Hand":"Рука","Hand on":"Рука вкл.","Starting…":"Запуск…","📱 Tilt":"📱 Наклон","🎵 Music":"🎵 Музыка","👥 2 players":"👥 2 игрока","Change":"Изменить",
+"Space shooter":"Космический шутер","Coin hunt":"Охота за монетами","Endless runner":"Бесконечный бег","Maze escape":"Побег из лабиринта","Racing":"Гонки","Platformer":"Платформер","Snake":"Змейка","Surprise me":"Удиви меня",
+"Show the code Kestrel wrote":"Показать код, который написал Kestrel","Ready! Tap Play":"Готово! Нажми «Играть»","Test-playing the game":"Kestrel тестирует игру","Checking the design":"Проверяю дизайн","Building the game":"Собираю игру",
+"Describe a 3D model":"Опиши 3D-модель","Smart pick":"Умный выбор","Free build":"Свободная сборка","Make model":"Сделать модель","My models":"Мои модели","No model yet":"Модели пока нет",
+"Auto-spin":"Вращение","Save picture":"Сохранить картинку","3 versions":"3 варианта","Use in a game":"В игру","🪄 AR in my room":"🪄 AR в комнате","3D file":"3D-файл","💃 Dance":"💃 Танец","🦘 Jump":"🦘 Прыжок",
+"Robot":"Робот","Dragon":"Дракон","Sports car":"Спорткар","Castle":"Замок","Spaceship":"Корабль","Building the 3D model":"Собираю 3D-модель","Ready! Drag to spin it":"Готово! Покрути пальцем",
+"Kestrel's brain":"Мозг Kestrel","Memories":"Воспоминания","Knowledge":"Знания","Skills":"Навыки","Learned skills (made by Kestrel)":"Навыки, которые Kestrel создал сам",
+"memories":"воспоминаний","skills":"навыков","notes":"заметок","chats":"чатов","games":"игр","3D models":"3D-моделей","Answer language":"Язык ответов","Same as my message":"Как в моём сообщении",
+"+ Add a memory":"+ Добавить воспоминание","Save memory":"Сохранить","+ Teach a new skill":"+ Научить новому навыку","Teach this skill":"Научить","+ Paste text":"+ Вставить текст","+ Add a file":"+ Добавить файл","Save to knowledge":"Сохранить в знания",
+"Forget":"Забыть","Delete":"Удалить","Turn off":"Выключить","Turn on":"Включить","Tap again":"Нажми ещё раз",
+"Exact math":"Точная математика","Memory":"Память","Date and time":"Дата и время","Homework helper":"Помощник с домашкой","Make from chat":"Создание из чата","Hand control from chat":"Рука из чата",
+"Self-improvement":"Самоулучшение","Double-check":"Двойная проверка","Auto brain":"Автомозг","Use my files":"Мои файлы","3D Kestrel":"3D-Kestrel","Voice conversation":"Голосовой разговор","Gesture commands":"Жесты-команды","Mood reading":"Чтение настроения",
+"Kestrel calculates numbers exactly instead of guessing.":"Kestrel считает точно, а не угадывает.","Kestrel knows today's date and the time.":"Kestrel знает дату и время.",
+"Explains step by step, shows the working and checks the answer.":"Объясняет по шагам, показывает решение и проверяет ответ.",
+"Every few answers Kestrel reviews itself and writes new skills.":"Каждые несколько ответов Kestrel проверяет себя и пишет новые навыки.",
+"Kestrel checks every answer for mistakes and fixes them. Slower but smarter.":"Kestrel проверяет каждый ответ на ошибки и исправляет. Медленнее, но умнее.",
+"With internet, hard questions go to DeepSeek. Offline, Mini answers. Needs your OpenRouter key.":"С интернетом сложные вопросы идут к DeepSeek, без интернета отвечает Mini. Нужен ключ OpenRouter.",
+"Kestrel answers using the files and notes you gave it.":"Kestrel отвечает по твоим файлам и заметкам.","A living 3D falcon on the start screen. Tap it and it talks.":"Живой 3D-сокол на главном экране. Нажми — он заговорит.",
+"Kestrel reads every answer out loud, then listens for your next question.":"Kestrel читает ответы вслух и слушает следующий вопрос.",
+"Notes":"Заметки","Timer":"Таймер","Calculator":"Калькулятор","📝 Notes":"📝 Заметки","⏱ Timer":"⏱ Таймер","🧮 Calculator":"🧮 Калькулятор","Write a note…":"Напиши заметку…","Save note":"Сохранить заметку",
+"Give to Kestrel's knowledge":"Отдать в знания Kestrel","No notes yet.":"Заметок пока нет.","Start":"Старт","Pause":"Пауза","Reset":"Сброс","Set":"Задать","Minutes":"Минуты","1 min":"1 мин","5 min":"5 мин","10 min":"10 мин","25 min":"25 мин",
+"Turn on camera":"Включить камеру","Turn off camera":"Выключить камеру","Control games with my hand":"Управлять играми рукой","Camera off":"Камера выключена","Show your hand":"Покажи руку",
+"Show your hand to the camera. Green lines mean Kestrel sees it.":"Покажи руку в камеру. Зелёные линии — Kestrel её видит.",
+"Pinch and move your hand to turn it · swipe an open hand to spin it":"Сожми пальцы и двигай рукой, чтобы вращать · махни ладонью — закрутится",
+"🔒 PIN set":"🔒 PIN установлен","🔓 PIN removed":"🔓 PIN убран","📝 Note saved":"📝 Заметка сохранена","⏱ Time's up!":"⏱ Время вышло!","📷 Kestrel is reading the photo…":"📷 Kestrel читает фото…",
+"📷 Done! Check the text, then press send":"📷 Готово! Проверь текст и отправь","👍 Thanks! Kestrel is learning what worked":"👍 Спасибо! Kestrel запоминает, что сработало","👎 Got it. Kestrel is making itself a skill to do better":"👎 Понял. Kestrel делает себе навык, чтобы стать лучше",
+"💗 Kestrel will remember that":"💗 Kestrel это запомнит","Write a note first":"Сначала напиши заметку","📚 Kestrel can now answer from your notes":"📚 Теперь Kestrel отвечает по твоим заметкам","✊ Stopped":"✊ Остановлено","☝ Listening…":"☝ Слушаю…","✌ Opening Game Studio":"✌ Открываю игровую студию","👍 Liked the last answer":"👍 Последний ответ понравился",
+"What was wrong? (optional)":"Что было не так? (необязательно)","Teach":"Научить","Read out loud":"Прочитать вслух","Good answer":"Хороший ответ","Bad answer":"Плохой ответ","Speak instead of typing":"Сказать голосом","More tools":"Ещё инструменты",
+"Settings":"Настройки","Brain: off":"Мозг: выкл.","Choose brain":"Выбрать мозг","Change brain":"Сменить мозг","Brain: resting":"Мозг: отдыхает","Make game":"Сделать игру","Trophies":"Трофеи"
+};
+const RU_PAT=[[/^Thought for (\d+|a few) seconds?$/,"Думал $1 сек."],[/^Brain: (.+)$/,"Мозг: $1"],[/^(.+) is ready$/,"$1 готов"],[/^(.+) is resting while you play$/,"$1 отдыхает, пока ты играешь"],[/^Starting (\d+)%$/,"Запуск $1%"],
+ [/^(\d+) on$/,"$1 вкл."],[/^(\d+) files$/,"$1 файлов"],[/^used (\d+)×(.*)$/,"использован $1 раз$2"],[/^I'm (.+)\. What's on your mind\?$/,"Я $1. О чём подумаем?"],[/^Reply to (.+)…$/,"Ответить $1…"],[/^Message (.+)$/,"Сообщение для $1"],
+ [/^Answered by (.+)$/,"Ответил $1"],[/^Kestrel version (\d+)$/,"Kestrel, версия $1"],[/^Designing your game… (\d+) letters$/,"Придумываю игру… $1 символов"],[/^Designing your model… (\d+) letters$/,"Придумываю модель… $1 символов"],
+ [/^Kestrel is re-checking its model \(round (\d)\)…(.*)$/,"Kestrel перепроверяет модель (раунд $1)…$2"],[/^Kestrel checked it: it matches what you asked for$/,"Kestrel проверил: всё как ты просил"],[/^Quality check fixed: (.+)$/,"Проверка качества исправила: $1"],[/^Kestrel improved it: (.+)$/,"Kestrel улучшил: $1"],
+ [/^Your model (.+) is the player$/,"Твоя модель $1 — игрок"],[/^🧠 Kestrel learned: (.+)$/,"🧠 Kestrel выучил: $1"],[/^🏆 Trophy: (.+)$/,"🏆 Трофей: $1"],[/^📚 Kestrel learned (\d+) notes from your files$/,"📚 Kestrel выучил $1 заметок из файлов"],[/^📷 Reading… (\d+)%$/,"📷 Читаю… $1%"],[/^Level (\d+)$/,"Уровень $1"]];
+function trStr(t){const k=t.trim();if(!k)return null;if(RU[k])return t.replace(k,RU[k]);for(const [re,to] of RU_PAT)if(re.test(k))return t.replace(k,k.replace(re,to));return null}
+const SKIP=".ans p,.ans li,.ans h3,.ans h4,.ans pre,.ans code,.ub,.thx,.bcard p,#notesList .gt,#gList .gt,#mList .gt,#list .open,textarea,#chatTitle";
+function trNode(root){
+ if(!UI_RU||!root)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest(SKIP)||p.closest("script,style"))continue;const r=trStr(n.nodeValue);if(r!=null&&r!==n.nodeValue)n.nodeValue=r}
+ const els=root.querySelectorAll?root.querySelectorAll("[placeholder],[aria-label],[title]"):[];
+ for(const el of els)for(const a of ["placeholder","aria-label","title"]){const v=el.getAttribute(a);if(v){const r=trStr(v);if(r!=null&&r!==v)el.setAttribute(a,r)}}
+}
+if(UI_RU){
+ document.documentElement.lang="ru";
+ trNode(document.body);
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData"){const p=m.target.parentElement;if(p&&!p.closest(SKIP)){const r=trStr(m.target.nodeValue);if(r!=null&&r!==m.target.nodeValue)m.target.nodeValue=r}}else for(const nd of m.addedNodes){if(nd.nodeType===1)trNode(nd);else if(nd.nodeType===3){const p=nd.parentElement;if(p&&!p.closest(SKIP)){const r=trStr(nd.nodeValue);if(r!=null&&r!==nd.nodeValue)nd.nodeValue=r}}}
+  if(m.type==="attributes"){const el=m.target,v=el.getAttribute(m.attributeName);if(v){const r=trStr(v);if(r!=null&&r!==v)el.setAttribute(m.attributeName,r)}}}})
+  .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
+}
+
 renderAll();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}

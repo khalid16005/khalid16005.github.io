@@ -35,19 +35,24 @@
   camera.position.set(0, 10, 15); camera.lookAt(0, 0, 0);
   addEventListener("resize", () => { R.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
+  const RU = CFG.lang === "ru" ? { "You win!": "Победа!", "Game over": "Игра окончена", "Play": "Играть", "Play again": "Ещё раз", "Next level ▶": "Следующий уровень ▶", "Ready?": "Готов?",
+    "Move with the joystick. Press A for action.": "Двигайся джойстиком. Кнопка A — действие.", "Move with arrows or WASD. Space for action.": "Стрелки или WASD — движение. Пробел — действие.",
+    "Score": "Очки", "Lives": "Жизни", "Goal": "Цель", "Survive": "Продержись", "Time": "Время", "Find the exit": "Найди выход", "Best": "Рекорд", "Level": "Уровень", "Length": "Длина", "Climb to the flag": "Доберись до флага", "Height": "Высота",
+    "Coins": "Монеты", "Gems": "Кристаллы", "Stars": "Звёзды", "Left": "Осталось", "Player 1": "Игрок 1", "Player 2": "Игрок 2" } : null;
+  const tr = t => { if (!RU || t == null) return t; t = String(t); if (RU[t]) return RU[t]; return t.replace(/^(Score|Lives|Goal|Survive|Time|Best|Level|Length|Height|Coins|Gems|Stars|Left)\b/, m => RU[m] || m).replace(/(Player [12])/, m => RU[m] || m); };
   const K = window.K = { THREE, scene, camera, renderer: R, frames: 0, state: "ready", score: 0, touch };
 
   /* ---------- HUD and cards ---------- */
   const hud = document.createElement("div"); hud.className = "k-hud"; document.body.appendChild(hud);
-  K.hud = (...parts) => { hud.innerHTML = ""; for (const p of parts.flat()) { if (p === "" || p == null) continue; const s = document.createElement("span"); s.textContent = String(p); hud.appendChild(s); } };
+  K.hud = (...parts) => { hud.innerHTML = ""; for (const p of parts.flat()) { if (p === "" || p == null) continue; const s = document.createElement("span"); s.textContent = tr(String(p)); hud.appendChild(s); } };
   function card(title, text, btn, onClick, small, onClick2) {
-    if (typeof small === "string" && typeof onClick2 === "function") { const c = card(title, text, btn, onClick); const b2 = document.createElement("button"); b2.textContent = small; b2.style.cssText = "background:transparent;border:1px solid rgba(160,190,255,.5);margin-left:8px"; b2.addEventListener("click", e => { e.preventDefault(); c.remove(); onClick2(); }); c.querySelector("button").after(b2); return c; }
+    if (typeof small === "string" && typeof onClick2 === "function") { const c = card(title, text, btn, onClick); const b2 = document.createElement("button"); b2.textContent = tr(small); b2.style.cssText = "background:transparent;border:1px solid rgba(160,190,255,.5);margin-left:8px"; b2.addEventListener("click", e => { e.preventDefault(); c.remove(); onClick2(); }); c.querySelector("button").after(b2); return c; }
     const c = document.createElement("div"); c.className = "k-card";
     const box = document.createElement("div");
-    const h = document.createElement("h1"); h.textContent = title; box.appendChild(h);
+    const h = document.createElement("h1"); h.textContent = tr(title); box.appendChild(h);
     if (text) { const p = document.createElement("p"); p.textContent = text; box.appendChild(p); }
-    const b = document.createElement("button"); b.textContent = btn; box.appendChild(b);
-    if (small) { const s = document.createElement("small"); s.textContent = small; box.appendChild(s); }
+    const b = document.createElement("button"); b.textContent = tr(btn); box.appendChild(b);
+    if (small) { const s = document.createElement("small"); s.textContent = tr(small); box.appendChild(s); }
     c.appendChild(box); document.body.appendChild(c);
     const go = e => { if (e) e.preventDefault(); if (!c.isConnected) return; c.remove(); removeEventListener("keydown", key); cardGo = null; onClick(); };
     cardGo = () => go();
