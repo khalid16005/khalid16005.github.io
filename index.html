@@ -622,7 +622,7 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
    <select id="sSkin"><option value="kestrel">Kestrel blue</option><option value="night">Night</option><option value="neon">Neon</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="candy">Candy</option></select>
    <label class="f" for="sMode">Light or dark</label>
    <select id="sMode"><option value="auto">Same as my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
-   <p>The home-screen icon takes the theme's color if you add Kestrel to your home screen after choosing.</p>
+
   </div>
   <div class="sect">
    <label class="f">Backup</label>
@@ -741,7 +741,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="16";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="17";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1802,7 +1802,7 @@ $("bWrap").addEventListener("click",e=>{
 
 /* ================= Voice, photo tasks, gestures, mood, tilt ================= */
 for(const x of [
- {id:"avatar",name:"3D Kestrel",info:"A living 3D falcon on the start screen. Tap it and it talks.",def:true},
+ {id:"avatar",name:"3D Kestrel",info:"A living 3D falcon on the start screen instead of the logo. Tap it and it talks.",def:false},
  {id:"talkmode",name:"Voice conversation",info:"Kestrel reads every answer out loud, then listens for your next question.",def:false},
  {id:"gestures",name:"Gesture commands",info:"With Hand Control on: hold 👍 to like an answer, ✌ to open Game Studio, ☝ to talk, ✊ to stop.",def:true},
  {id:"mood",name:"Mood reading",info:"With Hand Control on, Kestrel sees if you smile or look sad and answers kindly.",def:true}])if(!SKILLS.find(s=>s.id===x.id))SKILLS.push(x);
@@ -1919,14 +1919,6 @@ function applyLook(){
  const skin=store.get("skin","kestrel"),mode=store.get("mode","auto"),root=document.documentElement;
  if(skin==="kestrel"||skin==="night")delete root.dataset.skin;else root.dataset.skin=skin;
  const m=skin==="night"?"dark":mode;if(m==="auto")delete root.dataset.theme;else root.dataset.theme=m;
- // home-screen icon in the theme colour
- try{
-  const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
-  x.fillStyle=SKIN_COLOR[skin]||"#1d4ed8";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.scale(1.8,1.8);
-  x.fill(new Path2D("M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z"));
-  const url=c.toDataURL("image/png");
-  document.querySelector('link[rel="apple-touch-icon"]').href=url;
- }catch{}
 }
 applyLook();
 
