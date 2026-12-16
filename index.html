@@ -350,6 +350,14 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 .imgf figcaption span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .imgf figcaption button,.imgf figcaption a{color:var(--acc2);font-weight:600;font-size:12px;text-decoration:none}
 #imgFind{display:flex;align-items:center;gap:6px}
+.attrow{display:flex;gap:8px;padding:2px 0 8px;overflow-x:auto}
+.att{position:relative;flex:none}.att img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.att button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.att button svg.i{width:12px;height:12px}
+.uimgs{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px}.uimgs img{width:min(220px,60vw);max-height:260px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+.uimgs.many img{width:110px;height:110px}
+.u{flex-direction:column;align-items:flex-end}
+details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}details.seen summary{cursor:pointer}details.seen div{white-space:pre-wrap;margin-top:6px;border-left:2px solid var(--line);padding-left:10px}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -434,11 +442,14 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
   <main id="main"><div class="col" id="col"></div></main>
   <div class="dock"><div class="col">
    <form class="box" id="form">
+    <div class="attrow" id="attachRow" hidden></div>
     <textarea id="input" rows="1" placeholder="How can I help you today?" aria-label="Message"></textarea>
     <div class="row">
      <button class="pill" id="modelChip" type="button"><svg class="i"><use href="#i-chip"/></svg><span id="chipText">Choose model</span></button>
      <button class="pill" id="thinkBtn" type="button" aria-pressed="false" aria-label="Think"><svg class="i"><use href="#i-bulb"/></svg><span class="pl">Think</span></button>
      <button class="pill" id="micBtn" type="button" aria-label="Speak instead of typing" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg></button>
+     <button class="pill" id="attachBtn" type="button" aria-label="Add a picture"><svg class="i"><use href="#i-image"/></svg></button>
+     <input type="file" id="attachInput" accept="image/*" multiple hidden>
      <button class="pill" id="toolsBtn" type="button" aria-label="More tools" aria-expanded="false"><svg class="i"><use href="#i-plus"/></svg></button>
      <div class="tools" id="toolsMenu" hidden>
       <button type="button" id="photoBtn"><svg class="i"><use href="#i-camera"/></svg><span><b>Photo of a task</b><small>Take a photo, Kestrel reads and solves it</small></span></button>
@@ -785,7 +796,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="18";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="19";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -840,7 +851,7 @@ function splitThink(t){
 
 /* rendering */
 function msgHTML(m,i,n,chat){
- if(m.role==="user")return '<div class="m u"><div class="ub">'+esc(m.content)+'</div></div>';
+ if(m.role==="user")return '<div class="m u">'+(m.images&&m.images.length?'<div class="uimgs'+(m.images.length>1?" many":"")+'">'+m.images.map(im=>'<img src="'+esc(im.src)+'" alt="Your picture">').join("")+'</div>':"")+'<div class="ub">'+esc(m.content)+'</div></div>';
  const {think,answer,open}=splitThink(m.content);
  let h="";
  if(think||open){
@@ -851,6 +862,8 @@ function msgHTML(m,i,n,chat){
  h+=imagesHTML(m);
  if(m.streaming&&!open)h+='<span class="caret"></span>';
  if(m.checking)h+='<div class="via"><span class="shim">Double-checking the answer…</span></div>';
+ if(m.looking)h+='<div class="via"><span class="shim">'+esc(m.looking)+'</span></div>';
+ if(m.seen&&!m.streaming)h+='<details class="seen"><summary>'+esc(L("What Kestrel saw in the picture","Что Kestrel увидел на картинке"))+'</summary><div>'+esc(m.seen)+'</div></details>';
  if(!m.streaming&&answer){
   if(m.checked==="fixed")h+='<div class="via">'+ic("check")+'Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">'+ic("check")+'Double-checked</div>';
   if(m.via)h+='<div class="via">Answered by '+esc(m.via)+'</div>';
@@ -928,7 +941,7 @@ function updateSend(){
  const b=$("sendBtn");
  if(busy){b.disabled=false;b.setAttribute("aria-label","Stop");$("sendIcon").innerHTML='<use href="#i-stop"/>';return}
  $("sendIcon").innerHTML='<use href="#i-up"/>';b.setAttribute("aria-label","Send");
- b.disabled=$("input").disabled||!$("input").value.trim();
+ b.disabled=$("input").disabled||(!$("input").value.trim()&&!(typeof pendingImages!=="undefined"&&pendingImages.length));
 }
 function renderAll(){renderSide();renderMain();renderStatus()}
 
@@ -1047,7 +1060,9 @@ async function autoStart(){
 
 /* chatting */
 function send(text){
- text=String(text||"").trim();if(busy||!text)return;
+ text=String(text||"").trim();
+ if(!busy&&pendingImages.length){sendWithPhotos(text);return}
+ if(busy||!text)return;
  if(skillCommand(text))return;
  if(learnCommand(text))return;
  if(imageCommand(text))return;
@@ -1868,6 +1883,7 @@ $("bWrap").addEventListener("click",e=>{
 
 /* ================= Voice, photo tasks, gestures, mood, tilt ================= */
 for(const x of [
+ {id:"visiononline",name:"Online eyes",info:"With internet and your OpenRouter key, photos go to a free online model that really sees pictures. Without it, Kestrel looks with its own on-phone helpers.",def:true},
  {id:"avatar",name:"3D Kestrel",info:"A living 3D falcon on the start screen instead of the logo. Tap it and it talks.",def:false},
  {id:"talkmode",name:"Voice conversation",info:"Kestrel reads every answer out loud, then listens for your next question.",def:false},
  {id:"gestures",name:"Gesture commands",info:"With Hand Control on: hold a thumbs up to like an answer, a peace sign to open Game Studio, one finger up to talk, a fist to stop.",def:true},
@@ -2135,6 +2151,109 @@ document.addEventListener("click",async e=>{
  try{const r=await fetch(b.dataset.imgsave);const bl=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="kestrel-picture-"+Date.now()+(bl.type.includes("png")?".png":".jpg");document.body.appendChild(a);a.click();a.remove();toast("Picture saved")}
  catch{window.open(b.dataset.imgsave,"_blank")}
 });
+
+/* ================= Photos in chat: attach, look, answer ================= */
+let pendingImages=[],seer=null;
+async function imgToData(file,max,q){
+ const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+ return c.toDataURL("image/jpeg",q||0.82);
+}
+function renderAttach(){
+ const row=$("attachRow");row.hidden=!pendingImages.length;
+ row.innerHTML=pendingImages.map((im,i)=>'<span class="att"><img src="'+im.thumb+'" alt="Attached picture"><button type="button" data-attdel="'+i+'" aria-label="Remove picture">'+ic("x")+'</button></span>').join("");
+ updateSend();
+}
+$("attachBtn").addEventListener("click",()=>$("attachInput").click());
+$("attachInput").addEventListener("change",async e=>{
+ for(const f of [...e.target.files].slice(0,3-pendingImages.length)){try{pendingImages.push({thumb:await imgToData(f,720,0.72),full:await imgToData(f,1024,0.85)})}catch{toast(L("That picture couldn't be opened","Эту картинку не удалось открыть"))}}
+ e.target.value="";renderAttach();
+});
+$("attachRow").addEventListener("click",e=>{const b=e.target.closest("[data-attdel]");if(b){pendingImages.splice(+b.dataset.attdel,1);renderAttach()}});
+// colours
+function mainColors(img){
+ const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(img,0,0,24,24);const d=x.getImageData(0,0,24,24).data;
+ const names={red:[220,40,40],orange:[240,140,30],yellow:[240,220,50],green:[60,170,70],blue:[50,100,220],purple:[140,70,200],pink:[240,130,190],brown:[130,85,45],white:[240,240,240],gray:[130,130,130],black:[25,25,25]};
+ const cnt={};for(let i=0;i<d.length;i+=4){let best="",bd=1e9;for(const [n,[r,g,b]] of Object.entries(names)){const dd=(d[i]-r)**2+(d[i+1]-g)**2+(d[i+2]-b)**2;if(dd<bd){bd=dd;best=n}}cnt[best]=(cnt[best]||0)+1}
+ return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(([,v])=>v>40).map(([n])=>n);
+}
+async function readText(dataUrl){
+ await loadOCR();
+ const worker=await Tesseract.createWorker(["rus","eng"],1,{workerPath:new URL("ocr/worker.min.js",location.href).href,corePath:new URL("ocr/core/",location.href).href,langPath:new URL("ocr/lang",location.href).href,workerBlobURL:false});
+ try{const {data}=await withTimeout(worker.recognize(dataUrl),25000,"slow");return String(data.text||"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim()}finally{worker.terminate()}
+}
+async function describeImage(dataUrl,question,say){
+ const img=new Image();img.src=dataUrl;await img.decode();
+ const out={objects:[],labels:[],text:"",colors:mainColors(img)};
+ try{say(L("Finding objects…","Ищу предметы…"));
+  if(!seer){const m=await import(new URL("hand/see.js",location.href).href);seer=await m.createSeer({gpu:!isPhone})}
+  const r=seer.see(img);out.objects=r.objects;out.labels=r.labels;
+ }catch(e){out.err="vision helpers unavailable"}
+ const wantsText=/text|read|solve|task|write|word|letter|прочит|реши|задач|текст|напис|слов|переведи|translate/i.test(question)||out.labels.some(l=>/book|menu|web site|envelope|comic|crossword|notebook|binder|packet|carton|slide rule|monitor|screen/i.test(l.name))||!out.objects.length;
+ if(wantsText){try{say(L("Reading text in the picture…","Читаю текст на картинке…"));out.text=await readText(dataUrl)}catch{}}
+ return out;
+}
+function seenText(s){
+ const parts=[];
+ const objs={};for(const o of s.objects){const k=o.name;objs[k]=objs[k]||[];objs[k].push(o)}
+ if(Object.keys(objs).length)parts.push("Objects found: "+Object.entries(objs).map(([n,a])=>(a.length>1?a.length+" × ":"")+n+" ("+a.map(o=>o.where).join(", ")+")").join("; ")+".");
+ if(s.labels.length)parts.push("The whole picture looks like: "+s.labels.filter(l=>l.score>0.08).slice(0,4).map(l=>l.name+" ("+Math.round(l.score*100)+"%)").join(", ")+".");
+ if(s.colors.length)parts.push("Main colors: "+s.colors.join(", ")+".");
+ if(s.text&&s.text.length>2)parts.push("Text in the picture:\n"+s.text.slice(0,1500));
+ return parts.join("\n")||"Kestrel's vision helpers could not recognize anything clear in this picture.";
+}
+let visionModel=null;
+async function pickVisionModel(){
+ if(visionModel)return visionModel;
+ const r=await withTimeout(fetch("https://openrouter.ai/api/v1/models"),10000,"slow");const j=await r.json();
+ const ok=(j.data||[]).filter(m=>{const mods=(m.architecture&&m.architecture.input_modalities)||[];const free=String(m.id).endsWith(":free")||(m.pricing&&+m.pricing.prompt===0&&+m.pricing.completion===0);return free&&mods.includes("image")});
+ ok.sort((a,b)=>{const rank=x=>/gemini|gemma/i.test(x.id)?0:/qwen.*vl|qwen2\.5-vl|qwen3-vl/i.test(x.id)?1:/llama.*(vision|4)/i.test(x.id)?2:/mistral|pixtral/i.test(x.id)?3:4;return rank(a)-rank(b)});
+ visionModel=ok[0]?ok[0].id:null;return visionModel;
+}
+async function answerWithPhotos(chat,question,fulls){
+ const ai={role:"assistant",content:"",streaming:true,looking:L("Looking at your picture…","Смотрю на картинку…")};chat.msgs.push(ai);
+ busy=true;renderSide();renderMain();
+ const say=t=>{ai.looking=t;updateLast()};
+ try{
+  // 1) online model that really sees pictures
+  if(orKey&&navigator.onLine!==false&&sk("visiononline")){
+   try{
+    const model=await pickVisionModel();
+    if(model){
+     say(L("Sending the picture to an online vision model…","Отправляю картинку онлайн-модели, которая видит…"));
+     const content=[{type:"text",text:question}].concat(fulls.map(u=>({type:"image_url",image_url:{url:u}})));
+     const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+orKey,"Content-Type":"application/json","X-Title":"Kestrel"},
+      body:JSON.stringify({model,stream:true,messages:[{role:"system",content:buildSystem(question)},{role:"user",content}]})});
+     if(!res.ok)throw new Error("online vision "+res.status);
+     ai.looking="";let last=0;
+     for await(const ch of orRead(res)){ai.content+=ch.choices[0]?.delta?.content||"";const now=performance.now();if(now-last>60){last=now;updateLast()}}
+     ai.via=model.replace(/:free$/,"")+L(" (online, sees pictures)"," (онлайн, видит картинки)");
+     if(splitThink(ai.content).answer.trim())return;
+    }
+   }catch(e){ai.content="";say(L("The online model didn't answer, using Kestrel's own eyes…","Онлайн-модель не ответила, смотрю сам…"))}
+  }
+  // 2) Kestrel's own eyes on the phone + the local brain
+  const seen=[];for(const u of fulls)seen.push(seenText(await describeImage(u,question,say)));
+  ai.seen=seen.join("\n\n");
+  if(!engine&&!brainResting){ai.looking="";ai.content=L("Here's what I can see in your picture:\n\n","Вот что я вижу на картинке:\n\n")+ai.seen+L("\n\nChoose a brain to get a real answer about it.","\n\nВыбери мозг, чтобы получить настоящий ответ.");return}
+  if(!engine)await wakeBrain();
+  say(L("Thinking about what I saw…","Думаю о том, что увидел…"));
+  const stream=await engine.chat.completions.create({messages:[{role:"system",content:buildSystem(question)+"\n\nThe user attached a picture. You can't see it directly, but Kestrel's vision helpers looked at it and found:\n"+ai.seen+"\nAnswer the user's question using this. Talk about the picture naturally, as if you looked at it, but don't invent details that are not listed. If something isn't clear, say what you can tell."},
+   ...chat.msgs.slice(0,-1).slice(-8).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}))],stream:true,temperature:0.5,extra_body:{enable_thinking:false}});
+  ai.looking="";let last=0;
+  for await(const ch of stream){ai.content+=ch.choices[0]?.delta?.content||"";const now=performance.now();if(now-last>60){last=now;updateLast()}}
+ }catch(e){ai.looking="";ai.content+=(ai.content?"\n\n":"")+L("*Something went wrong while looking at the picture: ","*Не получилось посмотреть на картинку: ")+(e&&e.message||e)+"*"}
+ finally{const p=splitThink(ai.content);if(!p.think&&/<think>/.test(ai.content))ai.content=p.answer;delete ai.streaming;delete ai.looking;busy=false;chat.updated=Date.now();save();renderSide();renderMain()}
+}
+function sendWithPhotos(text){
+ const q=text||L("What's in this picture?","Что на этой картинке?");
+ let chat=curChat();
+ if(!chat||chat.demo){chat={id:uid(),title:q.length>42?q.slice(0,40)+"…":q,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
+ const fulls=pendingImages.map(x=>x.full);
+ chat.msgs.push({role:"user",content:q,images:pendingImages.map(x=>({src:x.thumb}))});
+ pendingImages=[];renderAttach();$("input").value="";grow();
+ answerWithPhotos(chat,q,fulls);
+}
 
 /* ================= Model Studio ================= */
 const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet, snowman, ghost, slime, helicopter, train, tank, crystal, cake, fish, pizza, guitar, chair, falcon. species: for animal use cat, dog, bear, bunny, fox, dragon, bird, dino, unicorn or penguin; for fish use shark for a shark.\naccessories (0 to 3, only if they fit the idea): crown, top_hat, cap, helmet, sunglasses, glasses, headphones, horns, halo, mustache, bow_tie, scarf, backpack, jetpack, shield, held_sword.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
@@ -2446,6 +2565,8 @@ const RU={
 "Creating your picture…":"Рисую картинку…","Looking for real photos…":"Ищу настоящие фото…","Painting… this can take up to 30 seconds":"Рисую… это может занять до 30 секунд","Loading…":"Загрузка…","Source":"Источник","Picture saved":"Картинка сохранена",
 "The picture didn't load. Tap Retry or try again later.":"Картинка не загрузилась. Попробуй ещё раз позже.","Made with Pollinations":"Нарисовано Pollinations","Tilt":"Наклон","Music":"Музыка","2 players":"2 игрока","AR in my room":"AR в комнате","Dance":"Танец","Jump":"Прыжок","Double-checked":"Проверено дважды",
 "Kestrel double-checked this answer and fixed a mistake":"Kestrel перепроверил ответ и исправил ошибку","Double-checking the answer…":"Перепроверяю ответ…",
+"Add a picture":"Добавить картинку","Remove picture":"Убрать картинку","Your picture":"Твоя картинка","Online eyes":"Онлайн-глаза",
+"With internet and your OpenRouter key, photos go to a free online model that really sees pictures. Without it, Kestrel looks with its own on-phone helpers.":"С интернетом и ключом OpenRouter фото уходят бесплатной онлайн-модели, которая по-настоящему видит картинки. Без этого Kestrel смотрит своими помощниками на телефоне.",
 "Settings":"Настройки","Brain: off":"Мозг: выкл.","Choose brain":"Выбрать мозг","Change brain":"Сменить мозг","Brain: resting":"Мозг: отдыхает","Make game":"Сделать игру","Trophies":"Трофеи"
 };
 const RU_PAT=[[/^Thought for (\d+|a few) seconds?$/,"Думал $1 сек."],[/^Brain: (.+)$/,"Мозг: $1"],[/^(.+) is ready$/,"$1 готов"],[/^(.+) is resting while you play$/,"$1 отдыхает, пока ты играешь"],[/^Starting (\d+)%$/,"Запуск $1%"],
