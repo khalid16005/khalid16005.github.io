@@ -25,8 +25,9 @@
   .k-btn.on{background:rgba(29,78,216,1);transform:scale(.94)}`;
   document.head.appendChild(css);
 
-  const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Phones: fewer pixels and no smoothing, so the game uses far less graphics memory.
+  const R = new THREE.WebGLRenderer({ antialias: !touch, powerPreference: touch ? "default" : "high-performance" });
+  R.setPixelRatio(CFG.lowGfx ? 0.75 : touch ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   R.setSize(innerWidth, innerHeight);
   document.body.appendChild(R.domElement);
   const scene = new THREE.Scene();

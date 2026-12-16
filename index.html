@@ -455,8 +455,11 @@ function makeOnline(){
 let bad=store.get("bad",[]);
 const crashed=store.get("starting",null);
 if(crashed){if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
-let notice=crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="7";
+const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
+addEventListener("pagehide",()=>store.set("gameOn",false));
+if(gameCrash)store.set("lowGfx",true);
+let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="8";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -542,8 +545,9 @@ function renderStatus(){
  const m=MODELS.find(x=>x.id===cfg.model);
  $("dot").classList.toggle("on",!!engine);
  if(!loading){
-  $("statusText").textContent=engine&&m?m.name+" is ready":"No model loaded";
-  $("chipText").textContent=engine&&m?m.name:"Choose model";
+  const rest=!engine&&typeof brainResting!=="undefined"&&brainResting&&m;
+  $("statusText").textContent=engine&&m?m.name+" is ready":rest?m.name+" is resting while you play":"No model loaded";
+  $("chipText").textContent=engine&&m?m.name:rest?m.name+" (resting)":"Choose model";
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
@@ -673,7 +677,9 @@ async function autoStart(){
 /* chatting */
 function send(text){
  text=String(text||"").trim();if(busy||!text)return;
- if(!engine){pending=text;$("input").value="";grow();if(!loading)openModels();return}
+ if(!engine){pending=text;$("input").value="";grow();
+  if(brainResting){wakeBrain().catch(e=>{$("statusText").textContent=String(e.message||e)});return}
+  if(!loading)openModels();return}
  let chat=curChat();
  if(!chat||chat.demo){chat={id:uid(),title:text.length>42?text.slice(0,40)+"…":text,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
  chat.msgs.push({role:"user",content:text});
@@ -853,7 +859,27 @@ function extractCode(txt){
  const m=s.match(/```(?:js|javascript)?\s*\n([\s\S]*?)```/i)||s.match(/```(?:js|javascript)?\s*\n([\s\S]*)$/i);
  return (m?m[1]:s).trim();
 }
+/* On phones, the AI brain and a 3D game don't both fit in Safari's memory.
+   So the brain rests while a game runs, and wakes up (from the phone, offline) when needed. */
+let brainResting=false;
+const lowGfx=()=>store.get("lowGfx",false);
+async function restBrain(){
+ if(!isPhone||!engine||engine.online)return;
+ try{await engine.unload()}catch{}
+ engine=null;brainResting=true;renderStatus();
+ $("statusText").textContent=brainName0()+" is resting while you play";
+}
+function brainName0(){const m=MODELS.find(x=>x.id===cfg.model);return m?m.name:"Kestrel"}
+async function wakeBrain(){
+ if(engine||!brainResting||!cfg.model)return !!engine;
+ brainResting=false;
+ const ok=await startModel(cfg.model,true);
+ if(!ok)throw new Error("Couldn't wake "+brainName0()+". Tap Choose brain and start it again.");
+ return true;
+}
 async function askBrain(messages,opts,onTok){
+ if(!engine)await wakeBrain();
+ if(!engine)throw new Error("No brain is on. Tap Choose brain first.");
  const req={messages,stream:true,temperature:opts.temperature==null?0.6:opts.temperature,max_tokens:opts.max||900,extra_body:{enable_thinking:false}};
  if(opts.schema&&!engine.online)req.response_format={type:"json_object",schema:JSON.stringify(opts.schema)};
  if(!engine.online&&isPhone)req.max_tokens=Math.min(req.max_tokens,1300);
@@ -884,14 +910,20 @@ function buildDoc(g,flags){
   ?'try{(new Function('+noEnd(JSON.stringify(g.code))+'))()}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}\nif(!K._begun)K.begin('+noEnd(JSON.stringify(g.title||"My Game"))+',"");'
   :'try{KestrelGame.start('+JSON.stringify(g.spec).replace(/</g,"\\u003c")+')}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+esc(g.title||"Game")+'</title></head><body>'+
-  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart})+'<\/script>'+
+  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx})+'<\/script>'+
   '<script>'+noEnd(gLib.three)+'<\/script><script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
 }
-function runGame(g,flags){
+async function runGame(g,flags){
  gRun++;const run=gRun;
+ await restBrain();
  if(!flags.autotest){$("stBody").classList.add("hasgame");$("stBody").scrollTop=0}
- $("gEmpty").hidden=true;$("gFrame").hidden=false;
- $("gFrame").srcdoc=buildDoc(g,Object.assign({},flags,{run}));
+ $("gEmpty").hidden=true;
+ // a fresh game window each time, so the old game's graphics memory is freed
+ const old=$("gFrame"),fr=document.createElement("iframe");
+ fr.id="gFrame";fr.title="Game";fr.setAttribute("sandbox","allow-scripts");fr.setAttribute("allow","autoplay");
+ old.replaceWith(fr);
+ if(isPhone)store.set("gameOn",true);
+ fr.srcdoc=buildDoc(g,Object.assign({},flags,{run,lowGfx:lowGfx()}));
  if(!flags.autotest)return Promise.resolve({type:"ok"});
  return new Promise(res=>{
   const t=setTimeout(()=>{if(gWait&&gWait.run===run){gWait=null;res({type:"timeout"})}},9000);
@@ -976,8 +1008,8 @@ async function quickLoop(idea,change){
   }
   spec=stripSpec(spec);
   let g={id:change?G.id:uid(),mode:"quick",idea:change?G.idea+". "+change:idea,title:String(spec.title||guess.title).slice(0,40),spec};
-  step("Test-playing the game","now");
-  let r=await testGame(g);
+  step(isPhone?"Building the game":"Test-playing the game","now");
+  let r=isPhone?{type:"ok"}:await testGame(g);
   if(r.type!=="ok"){
    step("Found a problem: "+(r.msg||"the game didn't start")+". Fixing it","fix");
    g.spec=stripSpec(Object.assign({},guess,{title:g.title}));r=await testGame(g);
