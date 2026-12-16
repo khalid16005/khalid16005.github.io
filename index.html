@@ -121,6 +121,16 @@ details.th[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 .pill:hover{color:var(--ink);background:var(--hover)}
 .pill[aria-pressed=true]{color:var(--acc2);border-color:var(--acc2);background:light-dark(#e8efff,#16234d)}
 .pill svg.i{width:16px;height:16px}
+.row{min-width:0}
+.pill{flex:none;max-width:100%}
+#modelChip{flex:0 1 auto;min-width:0;overflow:hidden}
+#chipText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(max-width:480px){
+ .row{gap:4px}
+ .pill{padding:0 9px;height:34px}
+ #modelChip{max-width:38%}
+ #modelBtn .pl,#gameBtn .pl{display:none}
+}
 .send{margin-left:auto;width:38px;height:38px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;transition:opacity .2s,transform .1s}
 .send:active{transform:scale(.94)}
 .send:disabled{opacity:.35;cursor:default}
@@ -237,6 +247,49 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
 .hcursor{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #22ff66;box-shadow:0 0 12px #22ff66;pointer-events:none;z-index:2;transition:transform .08s}
 .hcursor.grab{background:rgba(34,255,102,.45);transform:scale(.8)}
 .hhint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(5,10,30,.7);color:#7dffa6;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:2}
+/* brain panel */
+dialog.braindlg{background:radial-gradient(1200px 700px at 50% 20%,#1b2a66 0%,#0a1024 55%,#060914 100%);color:#e7ecff}
+dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
+.bwrap{position:relative;height:calc(100dvh - 56px - env(safe-area-inset-top));overflow-y:auto;padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
+.blines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.blines path{fill:none;stroke-width:2;stroke-dasharray:6 7;animation:flow 1.6s linear infinite;opacity:.8}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.bgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px) minmax(0,1fr);gap:44px;max-width:1200px;margin:0 auto;align-items:start}
+.bcore{position:sticky;top:10px;display:grid;justify-items:center;gap:10px;text-align:center;padding-top:20px}
+.bcore svg.bigbrain{width:min(260px,70vw);height:auto;filter:drop-shadow(0 0 26px rgba(90,140,255,.55))}
+.bigbrain .lobe{fill:url(#bgrad);stroke:#9fc0ff;stroke-width:2}
+.bigbrain .fold{fill:none;stroke:#cfe0ff;stroke-width:2;stroke-linecap:round;opacity:.55}
+.bigbrain .node{fill:#fff;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25;r:2}}
+.bcore h4{margin:0;font:600 22px "Source Serif 4",serif}
+.bcore .bsub{color:#9fb0dc;font-size:13px;margin:0}
+.bstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.bstats div{background:rgba(255,255,255,.06);border:1px solid rgba(160,190,255,.18);border-radius:12px;padding:8px 4px}
+.bstats b{display:block;font:600 20px Inter,sans-serif;color:#fff}.bstats span{font-size:11px;color:#9fb0dc}
+.bsec{margin-bottom:22px}
+.bsec h5{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 15px Inter,sans-serif;color:#fff}
+.bsec h5 i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);display:inline-block}
+.bsec h5 small{margin-left:auto;color:#9fb0dc;font-weight:500}
+.bcard{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 6px 20px rgba(0,0,0,.25);font-size:14px}
+.bcard .bt{display:flex;gap:8px;align-items:flex-start}.bcard .bt>span:first-child{flex:1;min-width:0}
+.bcard b{display:block;color:#fff;font-size:14px}.bcard p{margin:2px 0 0;color:#b9c6ee;font-size:13px;overflow-wrap:anywhere}
+.bcard .tag{font-size:10px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:#dfe8ff;border-radius:999px;padding:1px 7px;margin-left:auto;white-space:nowrap}
+.bcard .row2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bcard .row2 button,.badd{border:1px solid rgba(160,190,255,.3);color:#dfe8ff;border-radius:8px;padding:4px 10px;font-size:12px;min-height:30px}
+.bcard .row2 button:hover,.badd:hover{background:rgba(255,255,255,.08)}
+.badd{width:100%;border-style:dashed;min-height:40px;font-size:13px}
+.bsw{position:relative;width:40px;height:24px;flex:none;border-radius:999px;background:#3a4570;transition:background .2s}
+.bsw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.bsw[aria-pressed=true]{background:var(--c)}.bsw[aria-pressed=true]::after{left:19px}
+.bform{display:grid;gap:8px;margin-bottom:8px}
+.bform textarea,.bform input,.bform select{width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(160,190,255,.3);border-radius:10px;color:#fff;padding:8px 10px;font-size:16px}
+.bform textarea{min-height:80px}
+.bform .primary{min-height:38px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111a3a;color:#fff;border:1px solid #3a4f94;border-radius:999px;padding:9px 16px;font-size:14px;z-index:90;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:92vw;animation:in .25s ease-out}
+.fb button.on{color:var(--acc2)}
+.via{font:12px Inter,sans-serif;color:var(--muted);margin-top:4px}
+.brainbtn{color:var(--acc2)}
+@media(max-width:860px){.bwrap{padding-left:26px}.bgrid{grid-template-columns:minmax(0,1fr);gap:8px}.bcore{position:static;order:-1;padding-top:0}.bcore svg.bigbrain{width:200px}}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -261,6 +314,9 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></symbol>
  <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15.4A2.8 2.8 0 0 0 6.9 17.5L9 15h6l2.1 2.5a2.8 2.8 0 0 0 4.9-2.1l-.7-6.8A4 4 0 0 0 17.3 5Z"/></symbol>
+ <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 3A2.5 2.5 0 0 0 7 5.5v.2A3 3 0 0 0 4.5 9a3 3 0 0 0 .6 1.8A3.2 3.2 0 0 0 4 13.3a3.2 3.2 0 0 0 2 3A3 3 0 0 0 9 20a2.5 2.5 0 0 0 3-.5V4.5A2.5 2.5 0 0 0 9.5 3Z"/><path d="M14.5 3A2.5 2.5 0 0 1 17 5.5v.2A3 3 0 0 1 19.5 9a3 3 0 0 1-.6 1.8 3.2 3.2 0 0 1 1.1 2.5 3.2 3.2 0 0 1-2 3A3 3 0 0 1 15 20a2.5 2.5 0 0 1-3-.5"/><path d="M8 9.5h2M14 9.5h2M8.5 14H11M13 14h2.5"/></symbol>
+ <symbol id="i-up2" viewBox="0 0 24 24"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H7V10l4.4-7.2a1.6 1.6 0 0 1 2.9 1.2Z"/></symbol>
+ <symbol id="i-down2" viewBox="0 0 24 24"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H17v11l-4.4 7.2a1.6 1.6 0 0 1-2.9-1.2Z"/></symbol>
  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
@@ -280,7 +336,7 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
   <button class="btn" id="studioBtn" type="button"><svg class="i"><use href="#i-game"/></svg>Game Studio</button>
   <button class="btn" id="mStudioBtn" type="button"><svg class="i"><use href="#i-cube"/></svg>Model Studio</button>
   <button class="btn" id="handSideBtn" type="button"><svg class="i"><use href="#i-hand"/></svg>Hand Control</button>
-  <button class="btn" id="skillsBtn" type="button"><svg class="i"><use href="#i-spark"/></svg>Skills</button>
+  <button class="btn" id="skillsBtn" type="button"><svg class="i"><use href="#i-brain"/></svg>Brain &amp; skills</button>
   <div class="label">Chats</div>
   <nav class="list" id="list"></nav>
   <div class="foot">
@@ -294,6 +350,7 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
+   <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
   </header>
   <main id="main"><div class="col" id="col"></div></main>
@@ -425,6 +482,22 @@ dialog.studio{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin
 <video id="hSrc" playsinline muted autoplay style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"></video>
 <div class="handmini" id="handMini" hidden><canvas id="hMiniCanvas"></canvas><span id="hMiniLabel">hand</span></div>
 
+<dialog id="brainDlg" class="studio braindlg" aria-label="Kestrel's brain">
+ <header class="st-head">
+  <h3><svg class="i"><use href="#i-brain"/></svg><span id="bTitle">Kestrel's brain</span></h3>
+  <button class="ib" id="bClose" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+ </header>
+ <div class="bwrap" id="bWrap">
+  <svg class="blines" id="bLines" aria-hidden="true"></svg>
+  <div class="bgrid" id="bGrid">
+   <section class="bcol" id="bColL"></section>
+   <div class="bcore" id="bCore"></div>
+   <section class="bcol" id="bColR"></section>
+  </div>
+ </div>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
 <dialog id="skillsDlg" aria-label="Skills">
  <h3>Kestrel's skills</h3>
  <p class="sub">Skills make Kestrel smarter and more useful. They work offline, with every brain.</p>
@@ -472,7 +545,8 @@ const MODELS=[
  {id:"DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",name:"DeepSeek R1",info:"DeepSeek's reasoning model, 7B. Computer with a good graphics card.",size:"5 GB"}
 ];
 const OR_FALLBACK=[{id:"deepseek/deepseek-chat-v3-0324:free",name:"DeepSeek V3",free:true},{id:"deepseek/deepseek-r1:free",name:"DeepSeek R1",free:true},{id:"deepseek/deepseek-chat",name:"DeepSeek V3 (paid)",free:false},{id:"deepseek/deepseek-r1",name:"DeepSeek R1 (paid)",free:false}];
-const DEFAULT_PROMPT="You are Kestrel, a friendly, honest and helpful assistant. Answer clearly. Use short paragraphs, and lists when they help. If you are not sure, say so.";
+const OLD_PROMPT="You are Kestrel, a friendly, honest and helpful assistant. Answer clearly. Use short paragraphs, and lists when they help. If you are not sure, say so.";
+const DEFAULT_PROMPT="You are Kestrel, a friendly, smart and honest assistant. Think carefully before answering. Give the answer first, then a short explanation. Use short paragraphs and lists when they help. For math and homework, solve step by step and check the result. If you are not sure, say so instead of guessing. Never make up facts.";
 const DEMO_CHAT={id:"demo",demo:true,title:"Example chat",msgs:[
  {role:"user",content:"Hi! Who are you?"},
  {role:"assistant",content:"Hi, I'm **Kestrel**, your personal AI. I run right here on your device, so our chat stays private and costs nothing.\n\nI can help you:\n- Answer questions\n- Write messages and stories\n- Plan your day\n- Explain hard topics simply\n\nWhat would you like to do?"},
@@ -492,6 +566,7 @@ const ic=n=>'<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 const isPhone=/iPhone|iPad|Android/i.test(navigator.userAgent);
 
 let cfg=store.get("cfg",{name:"Kestrel",prompt:DEFAULT_PROMPT,model:null});
+if(cfg.prompt===OLD_PROMPT){cfg.prompt=DEFAULT_PROMPT;store.set("cfg",cfg)}
 let chats=store.get("chats",[]);
 let cur=store.get("cur",null);
 let engine=null,webllm=null,busy=false,pending=null,stickBottom=true,loading=false;
@@ -558,7 +633,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="11";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="12";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -603,9 +678,13 @@ function msgHTML(m,i,n,chat){
  }
  h+=md(answer);
  if(m.streaming&&!open)h+='<span class="caret"></span>';
+ if(m.checking)h+='<div class="via"><span class="shim">🔍 Double-checking the answer…</span></div>';
  if(!m.streaming&&answer){
-  h+='<div class="acts"><button type="button" data-copy="'+i+'">'+ic("copy")+'<span>Copy</span></button>'+
-   (i===n-1&&!chat.demo?'<button type="button" data-retry>'+ic("retry")+'<span>Retry</span></button>':"")+'</div>';
+  if(m.checked==="fixed")h+='<div class="via">✓ Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">✓ Double-checked</div>';
+  if(m.via)h+='<div class="via">Answered by '+esc(m.via)+'</div>';
+  h+='<div class="acts fb"><button type="button" data-copy="'+i+'">'+ic("copy")+'<span>Copy</span></button>'+
+   (i===n-1&&!chat.demo?'<button type="button" data-retry>'+ic("retry")+'<span>Retry</span></button>':"")+
+   (!chat.demo?'<button type="button" data-like="'+i+'" class="'+(m.fb==="up"?"on":"")+'" aria-label="Good answer">'+ic("up2")+'</button><button type="button" data-dislike="'+i+'" class="'+(m.fb==="down"?"on":"")+'" aria-label="Bad answer">'+ic("down2")+'</button>':"")+'</div>';
  }
  return '<div class="m a" id="m'+i+'">'+LOGO+'<div class="ans">'+h+'</div></div>';
 }
@@ -745,7 +824,7 @@ async function startModel(id,quiet){
   const e=await w.CreateMLCEngine(rid,{appConfig,initProgressCallback:r=>{lastTick=Date.now();say(r.text||"Downloading…",Math.round((r.progress||0)*100))}},isPhone?{context_window_size:2048}:undefined);
   clearInterval(watch);
   if(!live()){try{await e.unload()}catch{}return false}
-  engine=e;store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);
+  engine=e;cfg.lastLocal=id;store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);
   cfg.model=id;store.set("cfg",cfg);loading=false;notice="";renderStatus();
   if(!quiet)$("modelDlg").close();
   if(pending){const p=pending;pending=null;send(p)}
@@ -778,6 +857,8 @@ async function autoStart(){
 function send(text){
  text=String(text||"").trim();if(busy||!text)return;
  if(skillCommand(text))return;
+ if(learnCommand(text))return;
+ detectCorrection(text);
  if(!engine){pending=text;$("input").value="";grow();
   if(brainResting){wakeBrain().catch(e=>{$("statusText").textContent=String(e.message||e)});return}
   if(!loading)openModels();return}
@@ -791,9 +872,13 @@ async function generate(chat){
  const ai={role:"assistant",content:"",streaming:true};chat.msgs.push(ai);
  busy=true;renderSide();renderMain();
  const t0=Date.now();
+ const question=chat.msgs[chat.msgs.length-2]?.content||"";
+ let eng=engine;
  try{
+  if(sk("autobrain")&&orKey&&navigator.onLine!==false&&engine&&!engine.online&&(hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")){eng=onlineEng||(onlineEng=makeOnline());ai.via="DeepSeek"}
+  if(engine&&engine.online&&navigator.onLine===false&&cfg.lastLocal){ai.content="";const ok=await startModel(cfg.lastLocal,true);if(ok){eng=engine;ai.via=(MODELS.find(x=>x.id===cfg.lastLocal)||{}).name+" (offline)"}}
   const hist=chat.msgs.slice(0,-1).slice(-12).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}));
-  const stream=await engine.chat.completions.create({messages:[{role:"system",content:buildSystem(hist.length?hist[hist.length-1].content:"")},...hist],stream:true,temperature:0.7,
+  const stream=await eng.chat.completions.create({messages:[{role:"system",content:buildSystem(hist.length?hist[hist.length-1].content:"")},...hist],stream:true,temperature:0.7,
    extra_body:{enable_thinking:$("thinkBtn").getAttribute("aria-pressed")==="true"}});
   let last=0;
   for await(const ch of stream){
@@ -805,8 +890,11 @@ async function generate(chat){
  const p=splitThink(ai.content);
  if(p.open)ai.content+="</think>";
  else if(!p.think&&/<think>/.test(ai.content))ai.content=p.answer;
- delete ai.streaming;busy=false;chat.updated=Date.now();save();
+ delete ai.streaming;
+ if(sk("doublecheck")&&eng&&splitThink(ai.content).answer.length>20&&!/Something went wrong/.test(ai.content))await doubleCheck(eng,ai,question);
+ busy=false;chat.updated=Date.now();save();
  renderSide();renderMain();
+ answersSince++;if(answersSince>=4){answersSince=0;setTimeout(()=>selfReview(chat),4000)}
 }
 
 /* events */
@@ -827,12 +915,23 @@ $("col").addEventListener("click",async e=>{
  if(cp){const m=curChat().msgs[+cp.dataset.copy],s=cp.querySelector("span");
   try{await navigator.clipboard.writeText(splitThink(m.content).answer);s.textContent="Copied"}catch{s.textContent="Can't copy"}
   setTimeout(()=>s.textContent="Copy",1800);return}
+ const lk=t.closest("[data-like]"),dk=t.closest("[data-dislike]");
+ if(lk||dk){const chat=curChat(),i=+(lk||dk).dataset[lk?"like":"dislike"],m=chat.msgs[i];if(m.fb)return;m.fb=lk?"up":"down";save();renderMain();
+  if(lk){toast("👍 Thanks! Kestrel is learning what worked");learnFromFeedback(chat,i,"up")}
+  else openFeedback(chat,i);return}
  if(t.closest("[data-retry]")&&!busy){
   if(!engine){openModels();return}
   const chat=curChat();if(chat.msgs.at(-1)?.role==="assistant")chat.msgs.pop();generate(chat);
  }
 });
 function closeNav(){document.body.classList.remove("nav")}
+function openFeedback(chat,i){
+ const el=$("m"+i);if(!el)return;
+ const box=document.createElement("form");box.className="chg";box.style.marginTop="8px";
+ box.innerHTML='<input placeholder="What was wrong? (optional)" aria-label="What was wrong"><button class="primary" type="submit">Teach</button>';
+ el.querySelector(".ans").appendChild(box);box.querySelector("input").focus();
+ box.addEventListener("submit",ev=>{ev.preventDefault();const note=box.querySelector("input").value.trim();box.remove();toast("👎 Got it. Kestrel is making itself a skill to do better");learnFromFeedback(chat,i,"down",note)});
+}
 function newChat(){if(busy)return;cur=null;save();renderAll();closeNav();if(!isPhone)$("input").focus()}
 $("newBtn").addEventListener("click",newChat);$("newBtn2").addEventListener("click",newChat);
 $("menuBtn").addEventListener("click",()=>document.body.classList.add("nav"));
@@ -1260,6 +1359,9 @@ function buildSystem(userText){
  if(sk("memory")&&memory.length)parts.push("Things the user asked you to remember:\n- "+memory.join("\n- "));
  if(sk("homework"))parts.push("You are a homework helper: explain step by step, show the working, check the final answer, and keep it encouraging.");
  if(sk("math")&&userText){const f=mathFacts(userText);if(f.length)parts.push("Exact calculator results (these are correct, use them): "+f.join("; "))}
+ const ls=pickLearned(userText||"");
+ if(ls.length)parts.push("Skills you made for yourself (follow them):\n- "+ls.map(x=>x.rule).join("\n- "));
+ if(sk("knowledge")&&userText){const kn=searchKnowledge(userText);if(kn.length)parts.push("Notes from the user's own files (use them if they help, and say they came from the notes):\n"+kn.map((x,i)=>"["+(i+1)+"] ("+x.name+") "+x.c).join("\n"))}
  parts.push("You live inside the Kestrel app. It has a Game Studio (3D games) and a Model Studio (3D models), and hand control with the camera. If the user wants one, tell them to say \"make a game about …\" or \"make a 3D model of …\".");
  return parts.join("\n\n");
 }
@@ -1364,6 +1466,196 @@ $("hStart").addEventListener("click",()=>handOn?stopHand():startHand());
 $("hClose").addEventListener("click",()=>{$("handDlg").close();updMini()});
 $("handDlg").addEventListener("close",updMini);
 setInterval(updMini,700);
+
+/* ================= Kestrel's brain: self-made skills, knowledge, double-check, auto brain ================= */
+let learned=store.get("learned",[]),knowledge=store.get("knowledge",[]),answersSince=0,onlineEng=null;
+const saveLearned=()=>store.set("learned",learned.slice(0,60));
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,3500)}
+const words=t=>(String(t).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[]).map(w=>w.slice(0,6));
+const STOP=new Set(["the","and","you","for","that","this","with","what","как","что","это","для","или","the","are","was","его","она","они","мне"]);
+function addLearned(sk0,quiet){
+ const rule=String(sk0.rule||"").trim().slice(0,220);if(rule.length<4)return null;
+ if(learned.some(x=>x.rule.toLowerCase()===rule.toLowerCase()))return null;
+ const item={id:uid(),title:String(sk0.title||rule.split(/\s+/).slice(0,4).join(" ")).slice(0,50),rule,when:sk0.when==="always"?"always":"related",
+  keywords:(Array.isArray(sk0.keywords)?sk0.keywords:words(sk0.title+" "+rule)).map(k=>String(k).toLowerCase().slice(0,6)).filter(k=>k.length>2&&!STOP.has(k)).slice(0,8),
+  source:sk0.source||"taught",uses:0,on:true,created:Date.now()};
+ learned.unshift(item);saveLearned();
+ if(!quiet)toast("🧠 Kestrel learned: "+item.title);
+ if($("brainDlg").open)renderBrain();
+ return item;
+}
+function pickLearned(text){
+ const q=new Set(words(text)),out=[];
+ for(const x of learned){if(!x.on)continue;
+  if(x.when==="always"||x.keywords.some(k=>q.has(k))){out.push(x);x.uses++}}
+ if(out.length)saveLearned();
+ return out.slice(0,6);
+}
+/* knowledge: your files and notes */
+function addKnowledge(name,text){
+ const clean=String(text).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+ if(!clean)return 0;
+ const chunks=[];for(let i=0;i<clean.length&&chunks.length<200;i+=650)chunks.push(clean.slice(i,i+700));
+ knowledge.unshift({id:uid(),name:String(name).slice(0,60),chunks,added:Date.now()});
+ let total=JSON.stringify(knowledge).length;while(total>1500000&&knowledge.length>1){knowledge.pop();total=JSON.stringify(knowledge).length}
+ store.set("knowledge",knowledge);return chunks.length;
+}
+function searchKnowledge(text){
+ if(!knowledge.length)return [];
+ const q=[...new Set(words(text))].filter(w=>!STOP.has(w));if(!q.length)return [];
+ const all=[];for(const k of knowledge)for(const c of k.chunks)all.push({name:k.name,c,w:words(c)});
+ const df={};for(const d of all)for(const w of new Set(d.w))df[w]=(df[w]||0)+1;
+ const N=all.length;
+ const scored=all.map(d=>{let sc=0;for(const w of q){const tf=d.w.filter(x=>x===w).length;if(tf)sc+=(1+Math.log(tf))*Math.log(1+N/(df[w]||1))}return {d,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc);
+ return scored.slice(0,3).map(x=>x.d);
+}
+const hardQ=t=>String(t).length>180||/(why|explain|prove|code|program|essay|solve|calculate|compare|analy|почему|объясни|докажи|код|программ|сочинен|реши|вычисли|сравни|анализ)/i.test(t);
+const BETTER_PROMPT="You are Kestrel, a friendly, smart and honest assistant. Think carefully before answering. Give the answer first, then a short explanation. Use short paragraphs and lists when they help. For math and homework, solve step by step and check the result. If you are not sure, say so instead of guessing. Never make up facts.";
+
+/* teach / correction commands that create skills */
+function learnCommand(t){
+ const m=t.match(/^(?:please\s+)?(?:learn(?: to| how to|:)?|teach yourself|научись|выучи|запомни навык)\s+(.{3,240})$/i);
+ if(m){const rule=m[1].replace(/[.!]+$/,"");addLearned({title:rule.split(/\s+/).slice(0,5).join(" "),rule:"When it fits: "+rule,when:"related",source:"taught"});localReply(t,"🧠 I made myself a new skill: **"+rule+"**. You can see it in my Brain.");return true}
+ return false;
+}
+function detectCorrection(t){
+ const low=t.toLowerCase();
+ if(/^(always|never|from now on|please always|please don't|don't ever|в следующий раз|всегда|никогда|отныне|больше не|не надо|не нужно)\b/i.test(low)||/^(answer|reply|write|отвечай|пиши)\s+(shorter|longer|simpler|in |короче|длиннее|проще|на )/i.test(low)){
+  addLearned({title:t.split(/\s+/).slice(0,5).join(" "),rule:t.replace(/[.!]+$/,""),when:"always",source:"correction"});
+ }
+}
+async function learnFromFeedback(chat,i,kind,note){
+ const a=chat.msgs[i],q=chat.msgs[i-1];if(!a||!q)return;
+ if(!engine&&!brainResting){if(kind==="down"&&note)addLearned({title:note.split(/\s+/).slice(0,5).join(" "),rule:note,when:"related",keywords:words(q.content),source:"feedback"});return}
+ if(busy){setTimeout(()=>learnFromFeedback(chat,i,kind,note),3000);return}
+ busy=true;updateSend();
+ try{
+  const prompt=kind==="up"?"The user liked this answer.\nQuestion: "+q.content.slice(0,500)+"\nAnswer: "+splitThink(a.content).answer.slice(0,900)+"\nIn ONE short rule (max 25 words), say what made this answer good, so you can do the same for similar questions."
+   :"The user did NOT like this answer.\nQuestion: "+q.content.slice(0,500)+"\nAnswer: "+splitThink(a.content).answer.slice(0,900)+(note?"\nWhat the user said was wrong: "+note:"")+"\nIn ONE short rule (max 25 words), say what to do differently next time.";
+  const txt=await askBrain([{role:"system",content:"You improve yourself by writing short skills (rules) for your future answers. Reply with JSON only: {\"title\": 3-5 words, \"rule\": the rule, \"when\": \"always\" or \"related\", \"keywords\": [3 to 6 topic words]}."},{role:"user",content:prompt}],
+   {schema:{type:"object",properties:{title:{type:"string"},rule:{type:"string"},when:{type:"string",enum:["always","related"]},keywords:{type:"array",items:{type:"string"}}},required:["title","rule","when","keywords"]},max:200,temperature:0.3});
+  const j=parseJSON(txt);j.source=kind==="up"?"liked":"feedback";if(!j.keywords||!j.keywords.length)j.keywords=words(q.content);addLearned(j);
+ }catch(e){if(kind==="down"&&note)addLearned({title:note.split(/\s+/).slice(0,5).join(" "),rule:note,keywords:words(q.content),source:"feedback"})}
+ finally{busy=false;updateSend()}
+}
+async function selfReview(chat){
+ if(!sk("selfimprove")||busy||(!engine&&!brainResting))return;
+ const n=chat.msgs.length;const a=chat.msgs[n-1],q=chat.msgs[n-2];if(!a||!q||a.role!=="assistant")return;
+ busy=true;updateSend();
+ try{
+  const txt=await askBrain([{role:"system",content:"You review your own last answer to get better. Reply with JSON only."},{role:"user",content:"Question: "+q.content.slice(0,500)+"\nYour answer: "+splitThink(a.content).answer.slice(0,900)+"\nWas anything wrong, unclear or too long? If yes, write ONE short rule (max 25 words) for next time. JSON: {\"improve\": true or false, \"title\": 3-5 words, \"rule\": \"...\", \"keywords\": [3 to 6 topic words]}"}],
+   {schema:{type:"object",properties:{improve:{type:"boolean"},title:{type:"string"},rule:{type:"string"},keywords:{type:"array",items:{type:"string"}}},required:["improve","title","rule","keywords"]},max:180,temperature:0.2});
+  const j=parseJSON(txt);if(j.improve&&j.rule){j.source="self-review";j.when="related";addLearned(j)}
+ }catch{}finally{busy=false;updateSend()}
+}
+async function doubleCheck(eng,ai,question){
+ ai.checking=true;updateLast();
+ try{
+  const ans=splitThink(ai.content).answer;
+  const stream=await eng.chat.completions.create({messages:[{role:"system",content:"You check answers for mistakes in facts, math and logic. If the answer is fully correct, reply with exactly: OK. Otherwise reply with the corrected full answer only."},{role:"user",content:"Question: "+question.slice(0,800)+"\n\nAnswer to check:\n"+ans.slice(0,2500)}],stream:true,temperature:0.2,max_tokens:1200,extra_body:{enable_thinking:false}});
+  let out="";for await(const ch of stream)out+=ch.choices[0]?.delta?.content||"";
+  out=splitThink(out).answer.trim();
+  if(/^ok[.!]?$/i.test(out)||out.length<4)ai.checked="ok";else{ai.content=out;ai.checked="fixed"}
+ }catch{ai.checked=null}
+ ai.checking=false;
+}
+
+/* ---------- the brain panel ---------- */
+const BRAIN_SKILLS=[
+ {id:"selfimprove",name:"Self-improvement",info:"Every few answers Kestrel reviews itself and writes new skills.",def:true},
+ {id:"doublecheck",name:"Double-check",info:"Kestrel checks every answer for mistakes and fixes them. Slower but smarter.",def:false},
+ {id:"autobrain",name:"Auto brain",info:"With internet, hard questions go to DeepSeek. Offline, Mini answers. Needs your OpenRouter key.",def:true},
+ {id:"knowledge",name:"Use my files",info:"Kestrel answers using the files and notes you gave it.",def:true}];
+for(const x of BRAIN_SKILLS)if(!SKILLS.find(s=>s.id===x.id))SKILLS.push(x);
+function brainSVG(){
+ const nodes=[[70,60],[110,40],[150,55],[60,105],[100,95],[145,100],[175,85],[85,140],[130,135],[165,130],[205,70],[220,110],[200,145],[245,90],[250,135]];
+ return '<svg class="bigbrain" viewBox="0 0 300 220"><defs><linearGradient id="bgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>'+
+  '<path class="lobe" d="M148 30c-18-16-52-12-62 6-22-4-42 14-38 34-20 10-22 40-4 52-6 22 12 44 34 40 8 18 34 24 50 12 6 2 12 2 20-2Z"/>'+
+  '<path class="lobe" d="M152 30c18-16 52-12 62 6 22-4 42 14 38 34 20 10 22 40 4 52 6 22-12 44-34 40-8 18-34 24-50 12-6 2-12 2-20-2Z"/>'+
+  '<path class="fold" d="M90 60c14 6 18 22 6 32M70 110c16-4 30 6 28 22M118 150c-2-14 10-24 24-20M110 70c10 14 30 12 34 0M210 60c-14 6-18 22-6 32M230 110c-16-4-30 6-28 22M182 150c2-14-10-24-24-20M190 70c-10 14-30 12-34 0M150 34v150"/>'+
+  nodes.map((n,i)=>'<circle class="node" cx="'+n[0]+'" cy="'+n[1]+'" r="3.2" style="animation-delay:'+(i*0.17).toFixed(2)+'s"/>').join("")+'</svg>';
+}
+function bSection(id,title,color,count,cards,addBtn){
+ return '<div class="bsec" data-sec="'+id+'" style="--c:'+color+'"><h5><i></i>'+title+'<small>'+count+'</small></h5>'+cards+(addBtn||"")+'</div>';
+}
+function renderBrain(){
+ const m=MODELS.find(x=>x.id===cfg.model);
+ const brainName=engine?(engine.online?"DeepSeek (online)":m?m.name:"Kestrel"):brainResting?(m?m.name+" (resting)":"resting"):"No brain loaded";
+ $("bCore").innerHTML=brainSVG()+'<h4>'+esc(cfg.name)+'</h4><p class="bsub">Brain: '+esc(brainName)+'</p>'+
+  '<div class="bstats"><div><b>'+memory.length+'</b><span>memories</span></div><div><b>'+(learned.length+SKILLS.filter(x=>sk(x.id)).length)+'</b><span>skills</span></div><div><b>'+knowledge.reduce((a,k)=>a+k.chunks.length,0)+'</b><span>notes</span></div>'+
+  '<div><b>'+chats.length+'</b><span>chats</span></div><div><b>'+games.length+'</b><span>games</span></div><div><b>'+mModels.length+'</b><span>3D models</span></div></div>'+
+  '<p class="bsub">Answer language</p><select id="bLang" style="background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(160,190,255,.3);border-radius:10px;padding:8px;font-size:15px"><option value="auto">Same as my message</option><option value="en">English</option><option value="ru">Русский</option></select>';
+ $("bLang").value=store.get("lang","auto");
+ const mem=memory.map((x,i)=>'<div class="bcard"><div class="bt"><p style="color:#fff;margin:0">'+esc(x)+'</p></div><div class="row2"><button type="button" data-bmemdel="'+i+'">Forget</button></div></div>').join("")||'<div class="bcard"><p>Nothing yet. Say "remember that …" in chat, or add one here.</p></div>';
+ const memForm='<div class="bform" id="bMemForm" hidden><input id="bMemIn" placeholder="My birthday is 5 May"><button class="primary" type="button" id="bMemSave">Save memory</button></div><button class="badd" type="button" id="bMemAdd">+ Add a memory</button>';
+ const skills=SKILLS.map(x=>'<div class="bcard"><div class="bt"><span><b>'+esc(x.name)+'</b><p>'+esc(x.info)+'</p></span><button type="button" class="bsw" data-bsk="'+x.id+'" aria-pressed="'+sk(x.id)+'" aria-label="'+esc(x.name)+'"></button></div></div>').join("");
+ const SRC={correction:"from your correction",liked:"from 👍",feedback:"from 👎",taught:"you taught it","self-review":"self-review"};
+ const learnedC=learned.map(x=>'<div class="bcard"><div class="bt"><span><b>'+esc(x.title)+'</b><p>'+esc(x.rule)+'</p></span><span class="tag">'+esc(SRC[x.source]||x.source)+'</span></div><div class="row2"><button type="button" data-blon="'+x.id+'">'+(x.on?"Turn off":"Turn on")+'</button><button type="button" data-bldel="'+x.id+'">Delete</button><span style="margin-left:auto;font-size:11px;color:#9fb0dc">used '+x.uses+'×'+(x.when==="always"?" · always on":"")+'</span></div></div>').join("")||'<div class="bcard"><p>Kestrel hasn\'t made any skills yet. Tap 👍 or 👎 on answers, correct it ("always answer shorter"), or say "learn to …".</p></div>';
+ const teachForm='<div class="bform" id="bTeachForm" hidden><input id="bTeachIn" placeholder="Explain math step by step with an example"><button class="primary" type="button" id="bTeachSave">Teach this skill</button></div><button class="badd" type="button" id="bTeachAdd">+ Teach a new skill</button>';
+ const know=knowledge.map(k=>'<div class="bcard"><div class="bt"><span><b>'+esc(k.name)+'</b><p>'+k.chunks.length+' notes · '+esc(k.chunks[0].slice(0,90))+'…</p></span></div><div class="row2"><button type="button" data-bkdel="'+k.id+'">Delete</button></div></div>').join("")||'<div class="bcard"><p>Give Kestrel your notes, textbook text or files, and it answers from them, even offline.</p></div>';
+ const knowForm='<div class="bform" id="bKnowForm" hidden><input id="bKnowName" placeholder="Name, e.g. History notes"><textarea id="bKnowText" placeholder="Paste text here"></textarea><button class="primary" type="button" id="bKnowSave">Save to knowledge</button></div><div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="badd" type="button" id="bKnowPaste">+ Paste text</button><button class="badd" type="button" id="bKnowFile">+ Add a file</button></div><input type="file" id="bKnowInput" accept=".txt,.md,.csv,.json,.html,.htm,text/*" multiple hidden>';
+ $("bColL").innerHTML=bSection("mem","Memories","#f472b6",memory.length,mem,memForm)+bSection("know","Knowledge","#34d399",knowledge.length+" files",know,knowForm);
+ $("bColR").innerHTML=bSection("skills","Skills","#22d3ee",SKILLS.filter(x=>sk(x.id)).length+" on",skills,"")+bSection("learned","Learned skills (made by Kestrel)","#fbbf24",learned.length,learnedC,teachForm);
+ requestAnimationFrame(drawBrainLines);
+}
+function drawBrainLines(){
+ const wrap=$("bWrap"),svg=$("bLines");if(!$("brainDlg").open)return;
+ const wr=wrap.getBoundingClientRect(),core=$("bCore").querySelector("svg.bigbrain");if(!core)return;
+ const P=r=>({l:r.left-wr.left,r:r.right-wr.left,t:r.top-wr.top+wrap.scrollTop,b:r.bottom-wr.top+wrap.scrollTop,h:r.height});
+ const cr=P(core.getBoundingClientRect()),cx=(cr.l+cr.r)/2,cy=(cr.t+cr.b)/2;
+ svg.setAttribute("width",wrap.scrollWidth);svg.setAttribute("height",wrap.scrollHeight);svg.style.width=wrap.scrollWidth+"px";svg.style.height=wrap.scrollHeight+"px";
+ const stacked=matchMedia("(max-width:860px)").matches;
+ let paths="";
+ const line=(c,d)=>{paths+='<path stroke="'+c+'" d="'+d+'"/>'};
+ wrap.querySelectorAll(".bsec").forEach((sec,idx)=>{
+  const color=getComputedStyle(sec).getPropertyValue("--c").trim();
+  const h=P(sec.querySelector("h5").getBoundingClientRect());
+  const leftSide=!stacked&&(h.l+h.r)/2<cx;
+  // one branch per row (buttons side by side get a single branch)
+  const rows={};for(const e of sec.querySelectorAll(".bcard,.badd")){const c=P(e.getBoundingClientRect()),k=Math.round(c.t);if(!rows[k]||(leftSide?c.r>rows[k].r:c.l<rows[k].l))rows[k]=c}
+  const cards=Object.values(rows).sort((a,b)=>a.t-b.t);
+  if(!cards.length)return;
+  const last=cards[cards.length-1];
+  if(stacked){
+   const sx=5+idx*5,hy=h.t+h.h/2,y0=cy+(idx-1.5)*10;
+   line(color,"M"+(cr.l+18)+" "+y0+" L "+(sx+10)+" "+y0+" Q "+sx+" "+y0+" "+sx+" "+(y0+10)+" L "+sx+" "+hy+" L "+(h.l+4)+" "+hy);
+   line(color,"M"+sx+" "+hy+" L "+sx+" "+(last.t+Math.min(22,last.h/2)));
+   for(const c of cards){const y=c.t+Math.min(22,c.h/2);line(color,"M"+sx+" "+y+" L "+c.l+" "+y)}
+  }else{
+   const left=leftSide,ex=left?Math.max(...cards.map(c=>c.r))+12:Math.min(...cards.map(c=>c.l))-12,hy=h.t+h.h/2,startX=left?cr.l+10:cr.r-10;
+   line(color,"M"+startX+" "+cy+" C "+(startX+(left?-60:60))+" "+cy+", "+(ex+(left?40:-40))+" "+hy+", "+ex+" "+hy);
+   line(color,"M"+ex+" "+hy+" L "+ex+" "+(last.t+Math.min(22,last.h/2)));
+   for(const c of cards){const y=c.t+Math.min(22,c.h/2);line(color,"M"+ex+" "+y+" L "+(left?c.r:c.l)+" "+y)}
+  }
+ });
+ svg.innerHTML=paths;
+}
+function openBrain(){closeNav();$("brainDlg").showModal();renderBrain()}
+$("brainTop").addEventListener("click",openBrain);
+$("skillsBtn").replaceWith($("skillsBtn").cloneNode(true));$("skillsBtn").addEventListener("click",openBrain);
+$("bClose").addEventListener("click",()=>$("brainDlg").close());
+$("bWrap").addEventListener("scroll",()=>requestAnimationFrame(drawBrainLines));
+addEventListener("resize",()=>{if($("brainDlg").open)requestAnimationFrame(drawBrainLines)});
+$("bWrap").addEventListener("change",async e=>{
+ if(e.target.id==="bLang")store.set("lang",e.target.value);
+ if(e.target.id==="bKnowInput"){let n=0;for(const f of e.target.files){const txt=await f.text();n+=addKnowledge(f.name,txt)}toast(n?"📚 Kestrel learned "+n+" notes from your files":"Those files had no text");renderBrain()}
+});
+$("bWrap").addEventListener("click",e=>{
+ const t=e.target,id=x=>t.closest(x);
+ let b;
+ if(b=id("[data-bsk]")){skillOn[b.dataset.bsk]=!sk(b.dataset.bsk);store.set("skills",skillOn);renderBrain();return}
+ if(b=id("[data-bmemdel]")){memory.splice(+b.dataset.bmemdel,1);store.set("memory",memory);renderBrain();return}
+ if(b=id("[data-blon]")){const x=learned.find(y=>y.id===b.dataset.blon);if(x){x.on=!x.on;saveLearned();renderBrain()}return}
+ if(b=id("[data-bldel]")){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again";return}learned=learned.filter(y=>y.id!==b.dataset.bldel);saveLearned();renderBrain();return}
+ if(b=id("[data-bkdel]")){knowledge=knowledge.filter(k=>k.id!==b.dataset.bkdel);store.set("knowledge",knowledge);renderBrain();return}
+ if(id("#bMemAdd")){$("bMemForm").hidden=false;$("bMemIn").focus();requestAnimationFrame(drawBrainLines);return}
+ if(id("#bMemSave")){const v=$("bMemIn").value.trim();if(v){memory.push(v);store.set("memory",memory);toast("💗 Kestrel will remember that")}renderBrain();return}
+ if(id("#bTeachAdd")){$("bTeachForm").hidden=false;$("bTeachIn").focus();requestAnimationFrame(drawBrainLines);return}
+ if(id("#bTeachSave")){const v=$("bTeachIn").value.trim();if(v)addLearned({title:v.split(/\s+/).slice(0,5).join(" "),rule:v,when:"related",source:"taught"});renderBrain();return}
+ if(id("#bKnowPaste")){$("bKnowForm").hidden=false;$("bKnowName").focus();requestAnimationFrame(drawBrainLines);return}
+ if(id("#bKnowSave")){const n=addKnowledge($("bKnowName").value.trim()||"My notes",$("bKnowText").value);toast(n?"📚 Saved "+n+" notes":"Paste some text first");renderBrain();return}
+ if(id("#bKnowFile")){$("bKnowInput").click();return}
+});
 
 /* ================= Model Studio ================= */
 const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet, snowman, ghost, slime, helicopter, train, tank, crystal, cake. species (only matters for animal): cat, dog, bear, bunny, fox, dragon, bird, dino, unicorn, penguin.\naccessories (0 to 3, only if they fit the idea): crown, top_hat, cap, helmet, sunglasses, glasses, headphones, horns, halo, mustache, bow_tie, scarf, backpack, jetpack, shield, held_sword.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
