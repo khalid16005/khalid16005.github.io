@@ -1,7 +1,7 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v10";
-const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js", "./model-maker.js"];
+const VERSION = "kestrel-site-v11";
+const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js"];
 // Saved too when possible, so hand control works offline (about 23 MB).
 const EXTRA = ["./hand/hand.js", "./hand/vision_bundle.mjs", "./hand/vision_wasm_internal.js", "./hand/vision_wasm_internal.wasm", "./hand/hand_landmarker.task", "./hand/face_landmarker.task", "./hand/see.js", "./hand/efficientnet_lite0.tflite", "./hand/efficientdet_lite0.tflite",
   "./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/lang/rus.traineddata.gz", "./ocr/lang/eng.traineddata.gz", "./export/USDZExporter.js", "./export/GLTFExporter.js", "./export/fflate.module.js"];

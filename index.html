@@ -404,6 +404,9 @@ button:not(:disabled):active{transform:scale(.95)}
 .kbk{transition:transform .08s ease,background-color .12s ease}.kbk.down{transform:scale(.9)}
 .kb:not([hidden]){animation:dlgIn .25s cubic-bezier(.2,.9,.3,1.1)}
 .aircur::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#22ff66 calc(var(--dwell,0)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);opacity:.9}
+.solved{border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:14px;padding:10px 14px;margin:0 0 12px;animation:rise .35s ease both}
+.solh{display:flex;align-items:center;gap:6px;font:600 13px/1.3 var(--ui,system-ui);color:var(--acc2)}.solh svg.i{width:16px;height:16px}
+.sole{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:14px;opacity:.75}.sols{display:flex;flex-direction:column;gap:2px;font-size:17px}
 .skillsused{color:var(--acc2)}.skillsused svg.i{color:var(--acc2)}
 #modelChip.loading{background:linear-gradient(90deg,var(--card) 30%,var(--hover) 50%,var(--card) 70%);background-size:200% 100%;animation:sh 1.4s linear infinite}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -418,6 +421,7 @@ button:not(:disabled):active{transform:scale(.95)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="solver.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -867,7 +871,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="21";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="22";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -897,7 +901,7 @@ function md(t){
   const math=[];
   const keep=(tex,display)=>{math.push([tex,display]);return "\u0001"+(math.length-1)+"\u0002"};
   p=p.replace(/\$\$([\s\S]+?)\$\$/g,(m,a)=>keep(a,true)).replace(/\\\[([\s\S]+?)\\\]/g,(m,a)=>keep(a,true)).replace(/\\\(([\s\S]+?)\\\)/g,(m,a)=>keep(a,false))
-   .replace(/\$([^$]+?)\$/g,(m,a)=>looksMath(a)?keep(a,/\\begin|\n/.test(a)):m)
+   .replace(/\$([^$]+?)\$/g,(m,a)=>looksMath(a)?keep(a,/\\begin|\n/.test(a)):/^\s.*\s$/.test(a)?a.trim():m)
    .replace(/\\begin\{(cases|aligned|align\*?|matrix|pmatrix|array)\}[\s\S]+?\\end\{\1\}/g,m=>keep(m,true));
   let html=esc(p).split(/\n{2,}/).map(par=>{
    if(!par.trim())return "";
@@ -929,16 +933,19 @@ function msgHTML(m,i,n,chat){
   const secs=m.thinkMs?Math.max(1,Math.round(m.thinkMs/1000)):0;
   h+='<details class="th"><summary>'+(open?'<span class="shim">Thinking…</span>':'Thought for '+(secs||"a few")+(secs===1?" second":" seconds"))+'</summary><div class="thx">'+esc(think)+'</div></details>';
  }
+ if(m.solved&&m.solved.solutions.length)h+='<div class="solved"><div class="solh">'+ic("check")+esc(L("Exact answer, checked by Kestrel's calculator","Точный ответ, проверен калькулятором Kestrel"))+'</div><div class="sole">'+m.solved.equations.map(e=>'<span>'+esc(e)+'</span>').join("")+'</div><div class="sols">'+m.solved.solutions.map(x=>'<b>'+esc(x)+'</b>').join("")+'</div></div>';
+ else if(m.solved&&m.solved.none)h+='<div class="solved"><div class="solh">'+esc(L("Kestrel's calculator found no real solutions","Калькулятор Kestrel не нашёл решений"))+'</div></div>';
  h+=md(answer);
  h+=imagesHTML(m);
  if(m.streaming&&!open)h+='<span class="caret"></span>';
+ if(m.looped&&!m.streaming)h+='<div class="via">'+esc(L("Kestrel stopped this answer because it started repeating itself. Try asking again in other words, or use a bigger brain.","Kestrel остановил ответ, потому что он начал повторяться. Спроси по-другому или выбери мозг побольше."))+'</div>';
  if(m.checking)h+='<div class="via"><span class="shim">Double-checking the answer…</span></div>';
  if(m.looking)h+='<div class="via"><span class="shim">'+esc(m.looking)+'</span></div>';
  if(m.seen&&!m.streaming)h+='<details class="seen"><summary>'+esc(L("What Kestrel saw in the picture","Что Kestrel увидел на картинке"))+'</summary><div>'+esc(m.seen)+'</div></details>';
  if(!m.streaming&&answer){
   if(m.checked==="fixed")h+='<div class="via">'+ic("check")+'Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">'+ic("check")+'Double-checked</div>';
   if(m.via)h+='<div class="via">Answered by '+esc(m.via)+'</div>';
-  if(m.used&&m.used.length)h+='<div class="via skillsused">'+ic("spark")+esc(L("Smart skills: ","Умные навыки: ")+m.used.map(x=>L(x,{"Step-by-step math":"Математика по шагам","Checking the answer":"Проверка ответа","Careful code":"Аккуратный код","Exact translation":"Точный перевод","Creative writing":"Творчество","Simple explanation":"Простое объяснение"}[x]||x)).join(", "))+'</div>';
+  if(m.used&&m.used.length)h+='<div class="via skillsused">'+ic("spark")+esc(L("Smart skills: ","Умные навыки: ")+m.used.map(x=>L(x,{"Step-by-step math":"Математика по шагам","Checking the answer":"Проверка ответа","Careful code":"Аккуратный код","Exact translation":"Точный перевод","Creative writing":"Творчество","Simple explanation":"Простое объяснение","Exact equation solver":"Точный решатель уравнений"}[x]||x)).join(", "))+'</div>';
   h+='<div class="acts fb"><button type="button" data-copy="'+i+'">'+ic("copy")+'<span>Copy</span></button><button type="button" data-speak="'+i+'" aria-label="Read out loud">'+ic("speak")+'</button>'+
    (i===n-1&&!chat.demo?'<button type="button" data-retry>'+ic("retry")+'<span>Retry</span></button>':"")+
    (!chat.demo?'<button type="button" data-like="'+i+'" class="'+(m.fb==="up"?"on":"")+'" aria-label="Good answer">'+ic("up2")+'</button><button type="button" data-dislike="'+i+'" class="'+(m.fb==="down"?"on":"")+'" aria-label="Bad answer">'+ic("down2")+'</button>':"")+'</div>';
@@ -984,7 +991,7 @@ function renderMain(){
 }
 function updateLast(){
  const chat=curChat();if(!chat)return;
- const i=chat.msgs.length-1,el=$("m"+i);if(!el){renderMain();return}
+ let i=chat.msgs.findIndex(m=>m.streaming);if(i<0)i=chat.msgs.length-1;const el=$("m"+i);if(!el){renderMain();return}
  const wasOpen=el.querySelector("details")?.open;
  el.outerHTML=msgHTML(chat.msgs[i],i,chat.msgs.length,chat);
  const nel=$("m"+i);nel.style.animation="none";
@@ -1135,7 +1142,8 @@ async function autoStart(){
 function send(text){
  text=String(text||"").trim();
  if(!busy&&pendingImages.length){sendWithPhotos(text);return}
- if(busy||!text)return;
+ if(!text)return;
+ if(busy){if(/^(?:please\s+)?(?:draw|paint|нарисуй|покажи|show|find)/i.test(text)){stopBusy().then(()=>send(text))}return}
  if(skillCommand(text))return;
  if(learnCommand(text))return;
  if(imageCommand(text))return;
@@ -1161,11 +1169,16 @@ async function generate(chat){
   const hist=chat.msgs.slice(0,-1).slice(-12).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}));
   const R=sk("smartskills")?routeSkills(question):{names:[],temp:0.7,think:false,double:false,extra:""};
   ai.used=R.names;ai.wantDouble=R.double;
+  const S=solveQ(question);
+  if(S){ai.solved=S;ai.used=[...new Set(["Exact equation solver",...ai.used])];
+   R.extra+=S.none?"\n\nKestrel's exact calculator checked these equations and found NO real solutions. Say so and explain why briefly.":"\n\nKestrel's exact calculator already solved this and checked every answer:\nEquations: "+S.equations.join("; ")+"\nAll solutions: "+S.solutions.join(" OR ")+"\nShow short clear steps (for example substitution) that lead to exactly these solutions. Never change these numbers. End with the final answer in bold.";}
   const stream=await eng.chat.completions.create({messages:[{role:"system",content:buildSystem(hist.length?hist[hist.length-1].content:"")+(R.extra?"\n\n"+R.extra:"")},...hist],stream:true,temperature:R.temp,
+   frequency_penalty:0.3,presence_penalty:0.1,...(eng.online?{}:{repetition_penalty:1.1}),
    extra_body:{enable_thinking:$("thinkBtn").getAttribute("aria-pressed")==="true"||R.think}});
   let last=0;
   for await(const ch of stream){
    ai.content+=ch.choices[0]?.delta?.content||"";
+   if(ai.content.length>200&&ai.content.length%7<3){const cut=loopCut(ai.content);if(cut!==null){ai.content=cut;ai.looped=true;try{eng.interruptGenerate()}catch{}break}}
    if(!ai.thinkMs&&ai.content.includes("</think>"))ai.thinkMs=Date.now()-t0;
    const now=performance.now();if(now-last>50){last=now;updateLast()}
   }
@@ -1174,7 +1187,7 @@ async function generate(chat){
  if(p.open)ai.content+="</think>";
  else if(!p.think&&/<think>/.test(ai.content))ai.content=p.answer;
  delete ai.streaming;
- if((sk("doublecheck")||ai.wantDouble)&&eng&&splitThink(ai.content).answer.length>20&&!/Something went wrong/.test(ai.content))await doubleCheck(eng,ai,question);
+ if((sk("doublecheck")||ai.wantDouble)&&!ai.looped&&eng&&splitThink(ai.content).answer.length>20&&!/Something went wrong/.test(ai.content))await doubleCheck(eng,ai,question);
  delete ai.wantDouble;
  busy=false;chat.updated=Date.now();save();
  renderSide();renderMain();
@@ -1182,6 +1195,20 @@ async function generate(chat){
  if(sk("talkmode")){const ans=splitThink(ai.content).answer;if(ans)speak(ans,()=>{if(sk("talkmode"))setTimeout(()=>listen(true),300)})}
 }
 
+/* stop answers that go round in circles */
+function loopCut(s){
+ const n=s.length;
+ for(let p=12;p<=220&&p*3<=n;p++){
+  const a=s.slice(n-p);if(s.slice(n-2*p,n-p)===a&&s.slice(n-3*p,n-2*p)===a){let k=n-p;while(k-p>=0&&s.slice(k-p,k)===a)k-=p;return s.slice(0,k+p).replace(/[,\s]+$/,"")+"…"}
+ }
+ const lines=s.split("\n").map(x=>x.trim()).filter(x=>x.length>25);const seen={};
+ for(const l of lines){seen[l]=(seen[l]||0)+1;if(seen[l]>=3){const k=s.lastIndexOf(l);return s.slice(0,k).trim()}}
+ return null;
+}
+function solveQ(q){
+ if(!sk("smartskills")||!window.KestrelSolver)return null;
+ try{const S=KestrelSolver.solve(q);return S&&(S.solutions.length||S.none)?S:null}catch{return null}
+}
 /* events */
 const grow=()=>{const t=$("input");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,220)+"px";updateSend()};
 $("input").addEventListener("input",grow);
@@ -1375,7 +1402,7 @@ async function askBrain(messages,opts,onTok){
  if(opts.schema&&!engine.online)req.response_format={type:"json_object",schema:JSON.stringify(opts.schema)};
  if(!engine.online&&isPhone)req.max_tokens=Math.min(req.max_tokens,1300);
  const stream=await engine.chat.completions.create(req);let out="";
- for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(onTok)onTok(out.length);if(gStopFlag){try{engine.interruptGenerate()}catch{}}}
+ for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(onTok)onTok(out.length);if(out.length>200&&out.length%5<2){const cut=loopCut(out);if(cut!==null){out=cut;try{engine.interruptGenerate()}catch{}break}}if(gStopFlag){try{engine.interruptGenerate()}catch{}}}
  return out;
 }
 
@@ -1854,9 +1881,11 @@ async function doubleCheck(eng,ai,question){
  try{
   const ans=splitThink(ai.content).answer;
   const stream=await eng.chat.completions.create({messages:[{role:"system",content:"You check answers for mistakes in facts, math and logic. If the answer is fully correct, reply with exactly: OK. Otherwise reply with the corrected full answer only."},{role:"user",content:"Question: "+question.slice(0,800)+"\n\nAnswer to check:\n"+ans.slice(0,2500)}],stream:true,temperature:0.2,max_tokens:1200,extra_body:{enable_thinking:false}});
-  let out="";for await(const ch of stream)out+=ch.choices[0]?.delta?.content||"";
+  let out="",looped=false;
+  for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(out.length>200&&out.length%5<2&&loopCut(out)!==null){looped=true;try{eng.interruptGenerate()}catch{}break}if(out.length>ans.length*3+400){looped=true;try{eng.interruptGenerate()}catch{}break}}
   out=splitThink(out).answer.trim();
-  if(/^ok[.!]?$/i.test(out)||out.length<4)ai.checked="ok";else{ai.content=out;ai.checked="fixed"}
+  const keepsSolver=!ai.solved||!ai.solved.solutions.length||ai.solved.solutions.every(x=>x.split(", ").every(part=>{const v=part.split(" = ")[1].replace("−","-");return out.includes(v)||out.includes(v.replace("-","−"))}));
+  if(/^ok[.!]?$/i.test(out)||out.length<4||looped||!keepsSolver)ai.checked="ok";else{ai.content=out;ai.checked="fixed"}
  }catch{ai.checked=null}
  ai.checking=false;
 }
@@ -2178,7 +2207,7 @@ const IMG_GEN="https://image.pollinations.ai/prompt/";
 const L=(en,ru)=>(typeof UI_RU!=="undefined"&&UI_RU)||store.get("lang","auto")==="ru"?ru:en;
 async function englishPrompt(text){
  if(!isRu(text)||(!engine&&!brainResting))return text;
- try{const out=await askBrain([{role:"system",content:"Translate the user's picture idea into a short, vivid English image prompt (max 30 words). Reply with the prompt only."},{role:"user",content:text}],{max:80,temperature:0.3});
+ try{const out=await withTimeout(askBrain([{role:"system",content:"Translate the user's picture idea into a short, vivid English image prompt (max 30 words). Reply with the prompt only."},{role:"user",content:text}],{max:80,temperature:0.3}),12000,"slow");
   const t=splitThink(out).answer.replace(/^["'\s]+|["'\s]+$/g,"");return t.length>3?t:text}catch{return text}
 }
 function imgMsg(userText,reply){
@@ -2187,7 +2216,14 @@ function imgMsg(userText,reply){
  chat.msgs.push({role:"user",content:userText});const ai={role:"assistant",content:reply,images:[]};chat.msgs.push(ai);
  $("input").value="";grow();save();renderSide();renderMain();return {chat,ai};
 }
+async function stopBusy(){
+ if(!busy)return;
+ try{engine&&engine.interruptGenerate()}catch{}
+ for(let k=0;k<60&&busy;k++)await new Promise(r=>setTimeout(r,100));
+ busy=false;
+}
 async function createImage(userText,idea){
+ await stopBusy();
  if(navigator.onLine===false){localReply(userText,L("Making pictures needs internet. Connect and try again.","Чтобы рисовать, нужен интернет. Подключись и попробуй снова."));return}
  const {chat,ai}=imgMsg(userText,L("Creating your picture…","Рисую картинку…"));
  busy=true;updateSend();
@@ -2200,6 +2236,7 @@ async function createImage(userText,idea){
  }finally{busy=false;chat.updated=Date.now();save();renderMain();updateSend()}
 }
 async function findPhotos(userText,q){
+ await stopBusy();
  if(navigator.onLine===false){localReply(userText,L("Finding photos needs internet. Connect and try again.","Чтобы искать фото, нужен интернет. Подключись и попробуй снова."));return}
  const {chat,ai}=imgMsg(userText,L("Looking for real photos…","Ищу настоящие фото…"));
  busy=true;updateSend();
@@ -2215,7 +2252,7 @@ async function findPhotos(userText,q){
  finally{busy=false;chat.updated=Date.now();save();renderMain();updateSend()}
 }
 function imageCommand(t){
- const g=t.match(/^(?:please\s+)?(?:draw|paint|generate|create|make)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|drawing|art|photo)?\s*(?:of\s+)?(.{2,300})$/i)||t.match(/^(?:нарисуй|сгенерируй|создай)\s+(?:мне\s+)?(?:картинку|изображение|рисунок|арт)?\s*(.{2,300})$/i);
+ const g=t.match(/^(?:please\s+)?(?:draw|paint|generate|create|make)\s*[:,]?\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|drawing|art|photo)?\s*(?:of\s+)?(.{2,300})$/i)||t.match(/^(?:нарисуй|сгенерируй|создай)\s*[:,]?\s+(?:мне\s+)?(?:картинку|изображение|рисунок|арт)?\s*(.{2,300})$/i);
  const f=t.match(/^(?:please\s+)?(?:show|find|search)\s+(?:me\s+)?(?:an?\s+|some\s+)?(?:real\s+)?(?:photos?|pictures?|images?)\s+(?:of\s+)?(.{2,200})$/i)||t.match(/^(?:покажи|найди)\s+(?:мне\s+)?(?:фото|фотографи[юи]|картинк[уи]|изображени[ея])\s+(.{2,200})$/i);
  if(f){findPhotos(t,f[1].replace(/[.!?]+$/,""));return true}
  if(g&&/^(draw|paint|нарисуй)|image|picture|drawing|картинк|изображени|рисунок|арт/i.test(t)&&!/\b(game|игру|3d|model|модель)\b/i.test(t)){createImage(t,g[1].replace(/[.!?]+$/,""));return true}
@@ -2315,12 +2352,19 @@ async function answerWithPhotos(chat,question,fulls){
   const seen=[];for(const u of fulls)seen.push(seenText(await describeImage(u,question,say)));
   ai.seen=seen.join("\n\n");
   if(!engine&&!brainResting){ai.looking="";ai.content=L("Here's what I can see in your picture:\n\n","Вот что я вижу на картинке:\n\n")+ai.seen+L("\n\nChoose a brain to get a real answer about it.","\n\nВыбери мозг, чтобы получить настоящий ответ.");return}
+  const isMath=routeSkills(question).names.includes("Step-by-step math");
+  let mathNote="";
+  if(isMath){
+   const S=solveQ(ai.seen);
+   if(S&&S.solutions.length){ai.solved=S;ai.used=["Exact equation solver"];mathNote="\n\nKestrel's exact calculator solved the equations it read in the photo: "+S.equations.join("; ")+" -> "+S.solutions.join(" OR ")+". Show short steps that lead to exactly these answers. Never change them."}
+   else{ai.looking="";ai.content=L("I read the photo, but I couldn't read the equations clearly enough to solve them correctly. Printed formulas with braces and powers are hard for Kestrel's offline eyes, and I don't want to give you a wrong answer.\n\nType the equations of the task, one per line or separated by commas, and I'll solve them exactly. For example:\n\n`(x-2)(y+3)=160, y-x=1`\n\nWith internet and your OpenRouter key, \"Online eyes\" can read the photo itself.","Я прочитал фото, но не смог разобрать уравнения достаточно чётко, чтобы решить их правильно. Печатные формулы со скобками и степенями трудно читать офлайн, а неправильный ответ я давать не хочу.\n\nНапиши уравнения задачи через запятую или каждое с новой строки, и я решу их точно. Например:\n\n`(x-2)(y+3)=160, y-x=1`\n\nС интернетом и ключом OpenRouter «Онлайн-глаза» смогут прочитать само фото.");return}
+  }
   if(!engine)await wakeBrain();
   say(L("Thinking about what I saw…","Думаю о том, что увидел…"));
-  const stream=await engine.chat.completions.create({messages:[{role:"system",content:buildSystem(question)+"\n\nThe user attached a picture. You can't see it directly, but Kestrel's vision helpers looked at it and found:\n"+ai.seen+"\nAnswer the user's question using this. Talk about the picture naturally, as if you looked at it, but don't invent details that are not listed. If something isn't clear, say what you can tell."},
-   ...chat.msgs.slice(0,-1).slice(-8).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}))],stream:true,temperature:0.5,extra_body:{enable_thinking:false}});
+  const stream=await engine.chat.completions.create({messages:[{role:"system",content:buildSystem(question)+"\n\nThe user attached a picture. You can't see it directly, but Kestrel's vision helpers looked at it and found:\n"+ai.seen+"\nAnswer the user's question using this. Talk about the picture naturally, as if you looked at it, but don't invent details that are not listed. If something isn't clear, say what you can tell."+mathNote},
+   ...chat.msgs.slice(0,-1).slice(-8).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}))],stream:true,temperature:isMath?0.2:0.5,frequency_penalty:0.3,repetition_penalty:1.1,extra_body:{enable_thinking:false}});
   ai.looking="";let last=0;
-  for await(const ch of stream){ai.content+=ch.choices[0]?.delta?.content||"";const now=performance.now();if(now-last>60){last=now;updateLast()}}
+  for await(const ch of stream){ai.content+=ch.choices[0]?.delta?.content||"";if(ai.content.length>200){const cut=loopCut(ai.content);if(cut!==null){ai.content=cut;try{engine.interruptGenerate()}catch{}break}}const now=performance.now();if(now-last>60){last=now;updateLast()}}
  }catch(e){ai.looking="";ai.content+=(ai.content?"\n\n":"")+L("*Something went wrong while looking at the picture: ","*Не получилось посмотреть на картинку: ")+(e&&e.message||e)+"*"}
  finally{const p=splitThink(ai.content);if(!p.think&&/<think>/.test(ai.content))ai.content=p.answer;delete ai.streaming;delete ai.looking;busy=false;chat.updated=Date.now();save();renderSide();renderMain()}
 }
