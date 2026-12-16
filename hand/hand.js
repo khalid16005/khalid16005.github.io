@@ -1,6 +1,6 @@
 // Kestrel hand tracker: camera + hand landmarks + green lines + simple gestures.
 // Everything runs on this device. Works offline once its files are saved.
-import { FilesetResolver, HandLandmarker } from "./vision_bundle.mjs";
+import { FilesetResolver, HandLandmarker, FaceLandmarker } from "./vision_bundle.mjs";
 
 const here = new URL(".", import.meta.url).href;
 const CONNECTIONS = HandLandmarker.HAND_CONNECTIONS;
@@ -16,7 +16,29 @@ export async function createHandTracker({ gpu = false, video: givenVideo = null 
   const video = givenVideo || document.createElement("video");
   video.playsInline = true; video.muted = true; video.autoplay = true; video.setAttribute("playsinline", ""); video.setAttribute("muted", ""); video.setAttribute("autoplay", "");
   if (!video.isConnected) { video.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"; document.body.appendChild(video); }
-  const state = { x: 0, y: 0, px: 0.5, py: 0.5, action: false, gesture: "none", seen: false, fingers: 0, landmarks: null };
+  const state = { x: 0, y: 0, px: 0.5, py: 0.5, action: false, gesture: "none", seen: false, fingers: 0, landmarks: null, mood: "", face: false };
+  let faceLm = null, frameNo = 0; const moods = [];
+  async function enableFace() {
+    if (faceLm) return;
+    faceLm = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: here + "face_landmarker.task", delegate: gpu ? "GPU" : "CPU" }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true });
+  }
+  function readFace() {
+    let r = null; try { r = faceLm.detectForVideo(video, performance.now() + 0.5); } catch (e) { return; }
+    const cats = r && r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories;
+    if (!cats) { state.face = false; return; }
+    state.face = true;
+    const b = {}; for (const c of cats) b[c.categoryName] = c.score;
+    const smile = ((b.mouthSmileLeft || 0) + (b.mouthSmileRight || 0)) / 2, frown = ((b.mouthFrownLeft || 0) + (b.mouthFrownRight || 0)) / 2;
+    const browDown = ((b.browDownLeft || 0) + (b.browDownRight || 0)) / 2, wide = ((b.eyeWideLeft || 0) + (b.eyeWideRight || 0)) / 2;
+    let m = "calm";
+    if (smile > 0.45) m = "happy";
+    else if ((b.jawOpen || 0) > 0.35 && (wide > 0.2 || (b.browInnerUp || 0) > 0.4)) m = "surprised";
+    else if (browDown > 0.45) m = "angry";
+    else if (frown > 0.2 || ((b.browInnerUp || 0) > 0.35 && smile < 0.1)) m = "sad";
+    moods.push(m); if (moods.length > 12) moods.shift();
+    const count = {}; for (const x of moods) count[x] = (count[x] || 0) + 1;
+    state.mood = Object.entries(count).sort((a, b2) => b2[1] - a[1])[0][0];
+  }
   const listeners = new Set();
   let stream = null, running = false, lastVideoTime = -1, lastSeen = 0, canvases = new Set();
 
@@ -94,6 +116,7 @@ export async function createHandTracker({ gpu = false, video: givenVideo = null 
     let res = null;
     try { res = landmarker.detectForVideo(video, performance.now()); } catch (e) { return; }
     const lm = res && res.landmarks && res.landmarks[0];
+    if (faceLm && (++frameNo % 3 === 0)) readFace();
     if (lm) { lastSeen = performance.now(); state.seen = true; state.landmarks = lm; read(lm); }
     else if (performance.now() - lastSeen > 300) { Object.assign(state, { x: 0, y: 0, action: false, gesture: "none", seen: false, landmarks: null }); }
     draw(lm || null);
@@ -102,7 +125,7 @@ export async function createHandTracker({ gpu = false, video: givenVideo = null 
   function emit() { for (const f of listeners) { try { f(state); } catch (e) {} } }
 
   return {
-    video, state, start, stop,
+    video, state, start, stop, enableFace,
     get running() { return running; },
     addCanvas(c) { canvases.add(c); }, removeCanvas(c) { canvases.delete(c); },
     onUpdate(f) { listeners.add(f); return () => listeners.delete(f); },
