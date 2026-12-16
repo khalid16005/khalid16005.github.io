@@ -40,7 +40,8 @@
   /* ---------- HUD and cards ---------- */
   const hud = document.createElement("div"); hud.className = "k-hud"; document.body.appendChild(hud);
   K.hud = (...parts) => { hud.innerHTML = ""; for (const p of parts.flat()) { if (p === "" || p == null) continue; const s = document.createElement("span"); s.textContent = String(p); hud.appendChild(s); } };
-  function card(title, text, btn, onClick, small) {
+  function card(title, text, btn, onClick, small, onClick2) {
+    if (typeof small === "string" && typeof onClick2 === "function") { const c = card(title, text, btn, onClick); const b2 = document.createElement("button"); b2.textContent = small; b2.style.cssText = "background:transparent;border:1px solid rgba(160,190,255,.5);margin-left:8px"; b2.addEventListener("click", e => { e.preventDefault(); c.remove(); onClick2(); }); c.querySelector("button").after(b2); return c; }
     const c = document.createElement("div"); c.className = "k-card";
     const box = document.createElement("div");
     const h = document.createElement("h1"); h.textContent = title; box.appendChild(h);
@@ -58,6 +59,9 @@
   /* ---------- input: keys, joystick, action button ---------- */
   const keys = new Set();
   const inp = K.input = { x: 0, y: 0, action: false, actionPressed: false };
+  const TWO = CFG.players === 2;
+  const inp2 = K.input2 = { x: 0, y: 0 };
+  let joy2 = { x: 0, y: 0 };
   let joy = { x: 0, y: 0 }, btnDown = false, prevAction = false;
   addEventListener("keydown", e => { keys.add(e.key.toLowerCase()); if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(e.key.toLowerCase())) e.preventDefault(); });
   addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
@@ -67,6 +71,17 @@
     const knob = document.createElement("div"); knob.className = "k-knob"; base.appendChild(knob);
     const btn = document.createElement("button"); btn.className = "k-btn"; btn.textContent = "A";
     document.body.append(base, btn);
+    if (TWO) {
+      btn.style.display = "none";
+      const b2 = document.createElement("div"); b2.className = "k-joy"; b2.style.left = "auto"; b2.style.right = "24px"; b2.style.borderColor = "rgba(255,120,120,.7)";
+      const k2 = document.createElement("div"); k2.className = "k-knob"; b2.appendChild(k2); document.body.appendChild(b2);
+      let id2 = null;
+      const set2 = e => { const r = b2.getBoundingClientRect(); let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; const d = Math.hypot(dx, dy), m = 48; if (d > m) { dx = dx / d * m; dy = dy / d * m; } k2.style.transform = `translate(${dx}px,${dy}px)`; joy2 = { x: dx / m, y: -dy / m }; };
+      b2.addEventListener("pointerdown", e => { id2 = e.pointerId; b2.setPointerCapture(id2); set2(e); e.preventDefault(); });
+      b2.addEventListener("pointermove", e => { if (e.pointerId === id2) set2(e); });
+      const end2 = e => { if (e.pointerId === id2) { id2 = null; joy2 = { x: 0, y: 0 }; k2.style.transform = ""; } };
+      b2.addEventListener("pointerup", end2); b2.addEventListener("pointercancel", end2);
+    }
     let jid = null;
     const setJoy = (e) => {
       const r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -93,10 +108,16 @@
   function readInput() {
     let x = joy.x, y = joy.y;
     if (hand && hand.seen && performance.now() - hand.t < 400) { x = hand.x; y = hand.y; }
-    if (keys.has("arrowleft") || keys.has("a")) x = -1;
-    if (keys.has("arrowright") || keys.has("d")) x = 1;
-    if (keys.has("arrowup") || keys.has("w")) y = 1;
-    if (keys.has("arrowdown") || keys.has("s")) y = -1;
+    if ((!TWO && keys.has("arrowleft")) || keys.has("a")) x = -1;
+    if ((!TWO && keys.has("arrowright")) || keys.has("d")) x = 1;
+    if ((!TWO && keys.has("arrowup")) || keys.has("w")) y = 1;
+    if ((!TWO && keys.has("arrowdown")) || keys.has("s")) y = -1;
+    if (TWO) {
+      let x2 = joy2.x, y2 = joy2.y;
+      if (keys.has("arrowleft")) x2 = -1; if (keys.has("arrowright")) x2 = 1; if (keys.has("arrowup")) y2 = 1; if (keys.has("arrowdown")) y2 = -1;
+      if (CFG.autotest) { x2 = Math.cos(K.time * 2); y2 = Math.sin(K.time * 2); }
+      inp2.x = Math.max(-1, Math.min(1, x2)); inp2.y = Math.max(-1, Math.min(1, y2));
+    }
     let action = btnDown || keys.has(" ") || keys.has("j") || keys.has("enter") || !!(hand && hand.seen && hand.action && performance.now() - hand.t < 400);
     if (CFG.autotest) { const t = Math.floor(K.time * 3); x = Math.sin(t * 1.7); y = Math.cos(t * 1.3); action = t % 2 === 0; }
     inp.x = Math.max(-1, Math.min(1, x)); inp.y = Math.max(-1, Math.min(1, y));
@@ -123,6 +144,22 @@
       else if (name === "lose") [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.98, 0.22, "triangle", 0.09, i * 0.16));
     } catch (e) {}
   };
+  let musicT = null, beat = 0;
+  const SCALES = { happy: [261.6, 293.7, 329.6, 392, 440], dark: [220, 261.6, 293.7, 329.6, 392] };
+  function startMusic() {
+    if (CFG.music === false || !AC || musicT || CFG.autotest) return;
+    const sc = SCALES[["night", "space", "lava", "neon"].includes(CFG.theme) ? "dark" : "happy"];
+    let t0 = AC.currentTime + 0.1; const bpm = 112, q = 60 / bpm / 2;
+    musicT = setInterval(() => {
+      while (t0 < AC.currentTime + 0.4) {
+        const step = beat % 16, root = sc[[0, 0, 3, 4][Math.floor(beat / 16) % 4]] / 2;
+        if (step % 4 === 0) tone(root / 2, root / 2, q * 1.8, "triangle", 0.035, t0 - AC.currentTime);
+        if (step % 2 === 0) tone(sc[(beat * 3 + Math.floor(beat / 8)) % sc.length] * 2, sc[(beat * 3) % sc.length] * 2, q * 0.8, "square", 0.012, t0 - AC.currentTime);
+        t0 += q; beat++;
+      }
+    }, 120);
+  }
+  function stopMusic() { clearInterval(musicT); musicT = null; }
   const unlockAudio = () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} };
 
   /* ---------- helpers ---------- */
@@ -154,13 +191,18 @@
   let ended = false;
   function end(win, msg) {
     if (ended || K.state !== "play") return; ended = true; K.state = "over";
-    K.sound(win ? "win" : "lose");
-    setTimeout(() => card(win ? "You win!" : "Game over", (msg || "") + (K.score ? "  Score: " + K.score : ""), "Play again", () => post({ type: "restart" })), 500);
+    K.sound(win ? "win" : "lose"); stopMusic();
+    post({ type: "result", win, score: K.score, level: CFG.level || 1 });
+    const best = Math.max(CFG.best || 0, K.score), rec = K.score > (CFG.best || 0) && K.score > 0;
+    setTimeout(() => {
+      if (win) card("You win!", (msg || "") + (K.score ? "  Score: " + K.score : "") + (rec ? "  🏆 New record!" : ""), "Next level ▶", () => post({ type: "next" }), "Play again", () => post({ type: "restart" }));
+      else card("Game over", (msg || "") + (K.score ? "  Score: " + K.score : "") + (rec ? "  🏆 New record!" : best ? "  Best: " + best : ""), "Play again", () => post({ type: "restart" }));
+    }, 500);
   }
   K.win = msg => end(true, msg || "Great job!");
   K.lose = msg => end(false, msg || "Try again!");
   function start() {
-    unlockAudio(); K.state = "play";
+    unlockAudio(); K.state = "play"; startMusic();
     if (CFG.autotest) setTimeout(() => post({ type: "ok", frames: K.frames, objects: scene.children.length }), 2500);
   }
   K.begin = (title, intro) => {
@@ -271,7 +313,7 @@
   function normalize(s) {
     s = s || {};
     const one = (v, list, d) => list.includes(v) ? v : d;
-    const genre = one(s.genre, ["collect", "shooter", "runner", "maze"], "collect");
+    const genre = one(s.genre, ["collect", "shooter", "runner", "maze", "racing", "platformer", "snake"], "collect");
     const p = s.player || {}, e = s.enemies || {}, it = s.items || {}, g = s.goal || {}, w = s.world || {};
     const out = {
       title: String(s.title || "My Game").slice(0, 40),
@@ -280,11 +322,20 @@
       player: { shape: one(p.shape, ["ball", "cube", "ship", "car", "robot"], genre === "shooter" ? "ship" : "ball"), speed: clampN(p.speed, 1, 10, 5), jump: !!p.jump, lives: clampN(p.lives, 1, 5, 3) },
       enemies: { shape: one(e.shape, ["cube", "ball", "spike", "ghost", "rock"], genre === "shooter" ? "rock" : "spike"), count: clampN(e.count, 0, 30, 6), speed: clampN(e.speed, 1, 10, 4), chase: !!e.chase },
       items: { shape: one(it.shape, ["coin", "gem", "star"], "coin"), count: clampN(it.count, 0, 50, 15) },
-      goal: { type: one(g.type, ["collect_all", "score", "survive", "reach_exit"], genre === "maze" ? "reach_exit" : genre === "collect" ? "collect_all" : "score"), target: clampN(g.target, 0, 100000, 0), seconds: clampN(g.seconds, 0, 600, 0) },
+      goal: { type: one(g.type, ["collect_all", "score", "survive", "reach_exit"], genre === "maze" || genre === "platformer" ? "reach_exit" : genre === "collect" ? "collect_all" : "score"), target: clampN(g.target, 0, 100000, 0), seconds: clampN(g.seconds, 0, 600, 0) },
       world: { size: one(w.size, ["small", "medium", "large"], "medium"), obstacles: clampN(w.obstacles, 0, 40, 8) },
       difficulty: clampN(s.difficulty, 1, 10, 4),
       playerModel: s.playerModel && typeof s.playerModel === "object" ? s.playerModel : null
     };
+    const L = Math.max(1, Math.min(30, Number(CFG.level) || 1));
+    if (L > 1) {
+      out.difficulty = Math.min(10, out.difficulty + L - 1);
+      out.enemies.count = Math.min(30, out.enemies.count + (L - 1) * 2); out.enemies.speed = Math.min(10, out.enemies.speed + Math.ceil((L - 1) / 2));
+      out.items.count = Math.min(50, out.items.count + (L - 1) * 2);
+      if (out.goal.target) out.goal.target = Math.round(out.goal.target * (1 + (L - 1) * 0.3));
+      if (out.goal.seconds && out.goal.type === "survive") out.goal.seconds += (L - 1) * 10;
+      if (L >= 3 && out.world.size === "small") out.world.size = "medium"; if (L >= 6) out.world.size = "large";
+    }
     if (out.goal.type === "collect_all" && out.items.count === 0) out.items.count = 12;
     if (out.goal.type === "survive" && out.enemies.count === 0) out.enemies.count = 6;
     if (out.goal.type === "survive" && !out.goal.seconds) out.goal.seconds = 45;
@@ -340,7 +391,7 @@
       if (st.inv > 0 || K.state !== "play") return;
       st.lives--; st.inv = 1.6; K.sound("hit"); K.burst(pl.position, COL.enemy, 10);
       if (from) { const d = pl.position.clone().sub(from).setY(0).normalize().multiplyScalar(1.8); pl.position.add(d); }
-      if (st.lives <= 0) K.lose("You ran out of lives.");
+      if (st.lives <= 0 && !TWO) K.lose("You ran out of lives.");
     };
     st.cam = (dt, h, back) => {
       const tall = camera.aspect < 1 ? 1.35 : 1;
@@ -352,6 +403,8 @@
 
   function goalHud(sp, ctx) {
     const g = sp.goal, parts = ["Score " + K.score, "Lives " + ctx.lives()];
+    if ((CFG.level || 1) > 1) parts.unshift("Level " + CFG.level);
+    if (CFG.best) parts.push("Best " + CFG.best);
     if (g.type === "collect_all") parts.unshift(sp.items.shape[0].toUpperCase() + sp.items.shape.slice(1) + "s " + ctx.got + "/" + ctx.total);
     if (g.type === "score") parts.unshift("Goal " + ctx.target);
     if (g.type === "survive") parts.unshift("Survive " + fmtT(g.seconds - K.time));
@@ -402,6 +455,12 @@
       }
     }
     const P = walker(sp, th, {});
+    let P2 = null, score1 = 0, score2 = 0;
+    if (TWO) {
+      P.pl.position.x = -3;
+      P2 = walker(Object.assign({}, sp, { playerModel: null, player: Object.assign({}, sp.player, { shape: sp.player.shape === "ball" ? "cube" : "ball" }) }), th, { x: 3 });
+      P2.pl.traverse(o => { if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0xff5a5a); } });
+    }
     const items = [];
     const nItems = sp.goal.type === "collect_all" ? Math.max(1, sp.items.count) : sp.items.count;
     for (let i = 0; i < nItems; i++) { const s = freeSpot(half, { x: 0, z: 0 }, solids, 3); const m = shape(sp.items.shape, COL.item, true); m.position.set(s.x, 0.9, s.z); m.userData.ph = Math.random() * 6; scene.add(m); items.push(m); }
@@ -415,10 +474,16 @@
     }
     const ctx = { got: 0, total: nItems, target: sp.goal.target || Math.max(50, nItems * 10), lives: () => P.lives };
     K.onFrame(dt => {
-      P.move(dt, () => solids, half - 0.6); P.cam(dt, 12, 11);
+      P.move(dt, () => solids, half - 0.6);
+      if (P2) {
+        const keep = { x: inp.x, y: inp.y }; inp.x = inp2.x; inp.y = inp2.y; P2.move(dt, () => solids, half - 0.6); inp.x = keep.x; inp.y = keep.y;
+        const mid = P.pl.position.clone().add(P2.pl.position).multiplyScalar(0.5), spread = P.pl.position.distanceTo(P2.pl.position);
+        const want = new THREE.Vector3(mid.x, 14 + spread * 0.6, mid.z + 12 + spread * 0.4); camera.position.lerp(want, Math.min(1, dt * 4)); camera.lookAt(mid);
+      } else P.cam(dt, 12, 11);
       for (let i = items.length - 1; i >= 0; i--) {
         const m = items[i]; m.rotation.y += dt * 2.5; m.position.y = 0.9 + Math.sin(K.time * 3 + m.userData.ph) * 0.2;
-        if (m.position.distanceTo(P.pl.position) < 1.3) { scene.remove(m); items.splice(i, 1); ctx.got++; K.score += 10; K.sound("coin"); K.burst(m.position, COL.item); }
+        const by1 = m.position.distanceTo(P.pl.position) < 1.3, by2 = P2 && m.position.distanceTo(P2.pl.position) < 1.3;
+        if (by1 || by2) { scene.remove(m); items.splice(i, 1); ctx.got++; K.score += 10; if (by1) score1++; else score2++; K.sound("coin"); K.burst(m.position, COL.item); }
       }
       for (const m of enemies) {
         const u = m.userData;
@@ -429,8 +494,14 @@
         if (Math.abs(m.position.z) > half - 1) { m.position.z = Math.sign(m.position.z) * (half - 1); u.dir = Math.PI - u.dir; }
         m.rotation.y = u.dir; if (sp.enemies.shape === "ghost") m.position.y = 0.7 + Math.sin(K.time * 4 + u.dir) * 0.2;
         if (m.position.distanceTo(P.pl.position) < 1.15) P.hurt(m.position);
+        if (P2 && m.position.distanceTo(P2.pl.position) < 1.15) P2.hurt(m.position);
       }
       if (exit) { exit.rotation.y += dt * 2; if (exit.position.distanceTo(P.pl.position) < 1.8) K.win("You found the exit!"); }
+      if (P2) {
+        K.hud("🔵 Player 1: " + score1, "🔴 Player 2: " + score2, "Left " + items.length);
+        if (P.lives <= 0 || P2.lives <= 0 || !items.length) K.win(score1 === score2 ? "It's a draw!" : (score1 > score2 ? "🔵 Player 1" : "🔴 Player 2") + " wins " + Math.max(score1, score2) + " to " + Math.min(score1, score2) + "!");
+        return;
+      }
       goalHud(sp, ctx); checkGoal(sp, ctx);
     });
   }
@@ -586,15 +657,151 @@
     });
   }
 
+  /* ---- genre: racing (free steering through traffic) ---- */
+  function gameRacing(sp, th) {
+    setupWorld(Object.assign({}, th, { fog: null }), 140);
+    scene.fog = new THREE.Fog(th.fog != null ? th.fog : th.sky, 70, 150);
+    const roadW = 12, tiles = [], deco = [];
+    for (let i = 0; i < 8; i++) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(roadW, 1, 20), mat(0x3a3f4e)); t.position.set(0, -0.5, -i * 20 + 10); scene.add(t); tiles.push(t);
+      for (const lx of [-2, 2]) { const ln = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 4), new THREE.MeshBasicMaterial({ color: 0xffffff })); ln.position.set(lx, 0.01, -i * 20 + 5); scene.add(ln); tiles.push(ln); }
+      for (const side of [-1, 1]) {
+        const g = new THREE.Mesh(new THREE.BoxGeometry(30, 1, 20), mat(th.ground)); g.position.set(side * (roadW / 2 + 15), -0.55, -i * 20 + 10); scene.add(g); tiles.push(g);
+        const d = th.trees ? new THREE.Mesh(new THREE.ConeGeometry(1.2, 3.5, 8), mat(0x2e9d4a)) : new THREE.Mesh(new THREE.BoxGeometry(1.2, K.rand(2, 6), 1.2), mat(th.wall, th.glow));
+        d.position.set(side * K.rand(8, 14), th.trees ? 1.75 : d.geometry.parameters.height / 2, -i * 20 + K.rand(0, 20)); scene.add(d); deco.push(d);
+      }
+    }
+    const pl = playerMesh(sp, th, sp.player.shape === "ball" ? "car" : sp.player.shape); pl.position.set(0, 0.6, 0); if (!pl.userData.custom) pl.rotation.y = 0; scene.add(pl);
+    camera.position.set(0, 4.5, 9); camera.lookAt(0, 1, -14);
+    let lives = sp.player.lives, inv = 0, spawn = 1, dist = 0, speed = 14 + sp.player.speed;
+    const cars = [], coins = [], maxSp = 22 + sp.player.speed * 2.5 + sp.difficulty;
+    const ctx = { got: 0, total: sp.items.count || 25, target: sp.goal.target || 800, lives: () => lives };
+    K.onFrame(dt => {
+      speed = Math.max(10, Math.min(maxSp, speed + inp.y * dt * 12));
+      dist += speed * dt;
+      pl.position.x = Math.max(-roadW / 2 + 1, Math.min(roadW / 2 - 1, pl.position.x + inp.x * dt * 11));
+      pl.rotation.y = -inp.x * 0.25 + (pl.userData.custom ? 0 : 0);
+      for (const t of tiles) { t.position.z += speed * dt; if (t.position.z > 20) t.position.z -= 160; }
+      for (const d of deco) { d.position.z += speed * dt; if (d.position.z > 15) d.position.z -= 160; }
+      spawn -= dt;
+      if (spawn <= 0 && sp.enemies.count > 0) {
+        spawn = Math.max(0.35, 1.3 - sp.difficulty * 0.08);
+        const c = shape(sp.enemies.shape === "spike" ? "car" : sp.enemies.shape, COL.enemy, th.glow); c.position.set(K.rand(-roadW / 2 + 1.2, roadW / 2 - 1.2), 0.6, -140); c.userData.v = K.rand(4, 9) + sp.enemies.speed; c.rotation.y = Math.PI; scene.add(c); cars.push(c);
+        if (sp.items.count > 0 && Math.random() < 0.7) { const it = shape(sp.items.shape, COL.item, true); it.position.set(K.rand(-roadW / 2 + 1, roadW / 2 - 1), 1, -150); scene.add(it); coins.push(it); }
+      }
+      for (let i = cars.length - 1; i >= 0; i--) {
+        const c = cars[i]; c.position.z += (speed - c.userData.v) * dt;
+        if (sp.enemies.chase) c.position.x += Math.sign(pl.position.x - c.position.x) * dt * 1.2;
+        if (inv <= 0 && Math.abs(c.position.z) < 1.6 && Math.abs(c.position.x - pl.position.x) < 1.2) { lives--; inv = 1.5; speed *= 0.6; K.sound("hit"); K.burst(pl.position, COL.enemy); if (lives <= 0) K.lose("You crashed!"); }
+        if (c.position.z > 14 || c.position.z < -200) { scene.remove(c); cars.splice(i, 1); }
+      }
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i]; c.position.z += speed * dt; c.rotation.y += dt * 4;
+        if (c.position.distanceTo(pl.position) < 1.5) { K.sound("coin"); K.burst(c.position, COL.item, 6); ctx.got++; scene.remove(c); coins.splice(i, 1); }
+        else if (c.position.z > 14) { scene.remove(c); coins.splice(i, 1); }
+      }
+      if (inv > 0) { inv -= dt; pl.visible = Math.floor(inv * 12) % 2 === 0; } else pl.visible = true;
+      K.score = Math.floor(dist / 4) + ctx.got * 15;
+      goalHud(sp, ctx); K.hud([...hud.querySelectorAll("span")].map(s => s.textContent).concat(Math.round(speed * 3.6) + " km/h"));
+      checkGoal(sp, ctx);
+      if (sp.goal.type === "reach_exit" && dist >= (sp.goal.target || 1500)) K.win("You crossed the finish line!");
+    });
+  }
+
+  /* ---- genre: platformer (jump up to the flag) ---- */
+  function gamePlatformer(sp, th) {
+    setupWorld(th, 60);
+    const n = { small: 10, medium: 16, large: 24 }[sp.world.size], plats = [], solids = [];
+    const ground = K.ground(th.ground, 14); ground.position.y = -0.5;
+    let x = 0, y = 0, z = 0;
+    for (let i = 0; i < n; i++) {
+      const a = i * 0.9, w = K.rand(2.2, 3.4) - sp.difficulty * 0.08;
+      x = Math.cos(a) * 6; z = Math.sin(a) * 6 - i * 0.6; y = (i + 1) * K.rand(1.3, 1.8);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, w), mat(i % 2 ? th.wall : th.obst, th.glow)); p.position.set(x, y, z); scene.add(p);
+      plats.push(p); solids.push({ x1: x - w / 2, x2: x + w / 2, z1: z - w / 2, z2: z + w / 2, top: y + 0.3 });
+      if (sp.items.count && i % 2 === 1) { const it = shape(sp.items.shape, COL.item, true); it.position.set(x, y + 1.1, z); it.userData.item = 1; scene.add(it); plats.push(it); }
+      if (sp.enemies.count && i > 2 && i % 4 === 0) { const e = shape(sp.enemies.shape, COL.enemy, th.glow); e.position.set(x, y + 0.95, z); e.userData.enemy = { cx: x, cz: z, r: w / 2 - 0.4, a: 0 }; scene.add(e); plats.push(e); }
+    }
+    solids.push({ x1: -7, x2: 7, z1: -7, z2: 7, top: 0 });
+    const top = solids[n - 1], flag = new THREE.Group(); flag.position.set((top.x1 + top.x2) / 2, top.top, (top.z1 + top.z2) / 2); scene.add(flag);
+    flag.add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8), mat(0xdddddd))); flag.children[0].position.y = 1.1;
+    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.05), mat(COL.exit, true)); cloth.position.set(0.45, 1.9, 0); flag.add(cloth);
+    const pl = playerMesh(sp, th, sp.player.shape); pl.position.set(0, 0.6, 3); scene.add(pl);
+    let vy = 0, onGround = true, lives = sp.player.lives, ctx = { got: 0, total: plats.filter(p => p.userData.item).length, target: sp.goal.target || 100, lives: () => lives };
+    const speed = 4 + sp.player.speed * 0.6, start = pl.position.clone();
+    K.onFrame(dt => {
+      const p = pl.position;
+      const fx = new THREE.Vector3(), cam = new THREE.Vector3(); camera.getWorldDirection(fx); fx.y = 0; fx.normalize(); cam.set(-fx.z, 0, fx.x);
+      p.addScaledVector(cam, inp.x * speed * dt).addScaledVector(fx, inp.y * speed * dt);
+      if (Math.abs(inp.x) + Math.abs(inp.y) > 0.1) pl.rotation.y = Math.atan2(-(cam.x * inp.x + fx.x * inp.y), -(cam.z * inp.x + fx.z * inp.y));
+      if (inp.actionPressed && onGround) { vy = 8.5; onGround = false; K.sound("jump"); }
+      vy -= 22 * dt; const prevY = p.y; p.y += vy * dt; onGround = false;
+      for (const s of solids) if (p.x > s.x1 - 0.3 && p.x < s.x2 + 0.3 && p.z > s.z1 - 0.3 && p.z < s.z2 + 0.3 && prevY - 0.6 >= s.top - 0.05 && p.y - 0.6 <= s.top) { p.y = s.top + 0.6; vy = 0; onGround = true; }
+      if (p.y < -8) { lives--; K.sound("hit"); p.copy(start); vy = 0; if (lives <= 0) K.lose("You fell too many times."); }
+      for (let i = plats.length - 1; i >= 0; i--) {
+        const o = plats[i];
+        if (o.userData.item) { o.rotation.y += dt * 3; if (o.position.distanceTo(p) < 1.2) { K.sound("coin"); K.burst(o.position, COL.item); ctx.got++; K.score += 10; scene.remove(o); plats.splice(i, 1); } }
+        else if (o.userData.enemy) { const e = o.userData.enemy; e.a += dt * (1 + sp.enemies.speed * 0.25); o.position.x = e.cx + Math.cos(e.a) * e.r; o.position.z = e.cz + Math.sin(e.a) * e.r; if (o.position.distanceTo(p) < 1.0) { lives--; K.sound("hit"); p.copy(start); vy = 0; if (lives <= 0) K.lose("The enemies got you."); } }
+      }
+      cloth.rotation.y = Math.sin(K.time * 4) * 0.3;
+      const want = new THREE.Vector3(p.x * 0.55, p.y + 6, p.z + 10); camera.position.lerp(want, Math.min(1, dt * 3)); camera.lookAt(p.x, p.y + 0.5, p.z);
+      if (flag.position.distanceTo(p) < 1.6) K.win("You reached the top!");
+      goalHud(sp, ctx); if (sp.goal.type !== "reach_exit") checkGoal(sp, ctx); else K.hud("Climb to the flag", "Score " + K.score, "Lives " + lives, "Height " + Math.max(0, Math.round(p.y)) + " / " + Math.round(top.top));
+    });
+  }
+
+  /* ---- genre: snake ---- */
+  function gameSnake(sp, th) {
+    const N = { small: 14, medium: 18, large: 24 }[sp.world.size], S = 1, half = N / 2;
+    setupWorld(th, N * 2);
+    K.ground(th.ground, N + 1);
+    if (th.grid) { const gh = new THREE.GridHelper(N, N, th.wall, th.wall); gh.position.y = 0.01; scene.add(gh); }
+    const wallM = mat(th.wall, th.glow);
+    for (const [x, z, w, d] of [[0, -half - 0.5, N + 2, 1], [0, half + 0.5, N + 2, 1], [-half - 0.5, 0, 1, N + 2], [half + 0.5, 0, 1, N + 2]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1, d), wallM); m.position.set(x, 0.5, z); scene.add(m); }
+    camera.position.set(0, N * 1.05, N * 0.55); camera.lookAt(0, 0, 0);
+    const cell = (x, z) => new THREE.Vector3(x - half + 0.5, 0.5, z - half + 0.5);
+    const headM = playerMesh(sp, th, sp.player.shape === "ball" ? "ball" : sp.player.shape); headM.scale.multiplyScalar(0.8); scene.add(headM);
+    const bodyM = mat(COL.player, th.glow), segGeo = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+    let snake = [[Math.floor(N / 2), Math.floor(N / 2)]], dir = [1, 0], next = [1, 0], grow = 2, tick = 0, lives = sp.player.lives;
+    const segs = [], blocks = new Set(), food = [];
+    const free = () => { for (let k = 0; k < 200; k++) { const x = Math.floor(Math.random() * N), z = Math.floor(Math.random() * N); const key = x + "," + z; if (!blocks.has(key) && !snake.some(s => s[0] === x && s[1] === z) && !food.some(f => f.k === key)) return [x, z]; } return [0, 0]; };
+    for (let i = 0; i < Math.min(12, sp.world.obstacles); i++) { const [x, z] = free(); if (Math.abs(x - N / 2) + Math.abs(z - N / 2) < 4) continue; blocks.add(x + "," + z); const b = shape(sp.enemies.shape, COL.enemy, th.glow); b.position.copy(cell(x, z)); scene.add(b); }
+    const addFood = () => { const [x, z] = free(); const m = shape(sp.items.shape, COL.item, true); m.position.copy(cell(x, z)); m.position.y = 0.7; scene.add(m); food.push({ x, z, k: x + "," + z, m }); };
+    for (let i = 0; i < 3; i++) addFood();
+    const ctx = { got: 0, total: Math.max(5, sp.items.count || 15), target: sp.goal.target || 150, lives: () => lives };
+    const stepT = Math.max(0.07, 0.2 - sp.player.speed * 0.008 - sp.difficulty * 0.006);
+    const reset = () => { snake = [[Math.floor(N / 2), Math.floor(N / 2)]]; dir = [1, 0]; next = [1, 0]; grow = 2; };
+    K.onFrame(dt => {
+      if (Math.abs(inp.x) > 0.5 && Math.abs(inp.x) >= Math.abs(inp.y) && dir[0] === 0) next = [Math.sign(inp.x), 0];
+      else if (Math.abs(inp.y) > 0.5 && Math.abs(inp.y) > Math.abs(inp.x) && dir[1] === 0) next = [0, -Math.sign(inp.y)];
+      tick += dt; if (tick < stepT) return; tick = 0; dir = next;
+      const h = snake[0], nh = [h[0] + dir[0], h[1] + dir[1]], key = nh[0] + "," + nh[1];
+      if (nh[0] < 0 || nh[1] < 0 || nh[0] >= N || nh[1] >= N || blocks.has(key) || snake.some(s => s[0] === nh[0] && s[1] === nh[1])) {
+        lives--; K.sound("hit"); K.burst(headM.position, COL.enemy); if (lives <= 0) { K.lose("The snake crashed."); return; } reset(); return;
+      }
+      snake.unshift(nh);
+      const fi = food.findIndex(f => f.k === key);
+      if (fi >= 0) { scene.remove(food[fi].m); K.burst(food[fi].m.position, COL.item); food.splice(fi, 1); grow += 2; ctx.got++; K.score += 10; K.sound("coin"); addFood(); }
+      if (grow > 0) grow--; else snake.pop();
+      while (segs.length < snake.length - 1) { const m = new THREE.Mesh(segGeo, bodyM); scene.add(m); segs.push(m); }
+      while (segs.length > snake.length - 1) scene.remove(segs.pop());
+      headM.position.copy(cell(nh[0], nh[1])); headM.rotation.y = Math.atan2(-dir[0], -dir[1]);
+      for (let i = 1; i < snake.length; i++) segs[i - 1].position.copy(cell(snake[i][0], snake[i][1]));
+      for (const f of food) f.m.rotation.y += 0.3;
+      goalHud(sp, ctx); K.hud([...hud.querySelectorAll("span")].map(s => s.textContent).concat("Length " + snake.length)); checkGoal(sp, ctx);
+    });
+  }
+
   window.KestrelGame = {
     normalize,
     start(spec) {
       const sp = normalize(spec), th = THEMES[sp.theme];
-      ({ collect: gameCollect, maze: gameMaze, shooter: gameShooter, runner: gameRunner })[sp.genre](sp, th);
+      ({ collect: gameCollect, maze: gameMaze, shooter: gameShooter, runner: gameRunner, racing: gameRacing, platformer: gamePlatformer, snake: gameSnake })[sp.genre](sp, th);
       K.hud(sp.title);
       K.begin(sp.title, sp.intro || {
         collect: "Collect everything and stay away from the enemies.", maze: "Find your way through the maze.",
-        shooter: "Fly, dodge and blast everything in your way.", runner: "Run, switch lanes and jump over obstacles."
+        shooter: "Fly, dodge and blast everything in your way.", runner: "Run, switch lanes and jump over obstacles.",
+        racing: "Steer through traffic. Push forward to speed up.", platformer: "Jump from platform to platform and reach the flag.", snake: "Eat to grow longer. Don't hit the walls or yourself."
       }[sp.genre]);
       return sp;
     }

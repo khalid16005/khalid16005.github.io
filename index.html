@@ -102,6 +102,9 @@ details.th[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
 /* empty state */
 .hello{text-align:center;padding:8px 0 26px}
 .hello .logo{width:52px;height:52px;border-radius:15px;box-shadow:var(--shadow)}
+.avatar{display:grid;place-items:center;min-height:110px;cursor:pointer}
+.avcanvas{width:130px;height:130px;filter:drop-shadow(0 10px 18px rgba(29,78,216,.25))}
+@media(max-width:600px){.avcanvas{width:110px;height:110px}}
 .hello h1{font:400 clamp(30px,5vw,42px)/1.1 "Source Serif 4",serif;margin:18px 0 6px;text-wrap:balance}
 .hello p{color:var(--muted);margin:0}
 .wrap.empty main{flex:0 0 auto;margin-top:auto}
@@ -425,6 +428,7 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
    <div class="mk"><button class="primary" type="button" id="gMake">Make game</button><button class="ghost" type="button" id="gStop" hidden>Stop</button></div>
    <ol class="steps" id="gSteps"></ol>
    <div class="glist" id="gList"></div>
+   <div class="glist" id="gTrophies"></div>
   </section>
   <section class="st-play">
    <div class="st-frame" id="gWrap">
@@ -440,6 +444,8 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
     <button type="button" id="gSave" disabled><svg class="i"><use href="#i-save"/></svg>Save file</button>
     <button type="button" id="gHand" class="handtg"><svg class="i"><use href="#i-hand"/></svg>Hand</button>
     <button type="button" id="gTilt" class="handtg" aria-pressed="false">📱 Tilt</button>
+    <button type="button" id="gMusic" class="handtg" aria-pressed="true">🎵 Music</button>
+    <button type="button" id="g2p" class="handtg" aria-pressed="false">👥 2 players</button>
    </div>
    <form class="chg" id="gChange"><input id="gChangeIn" placeholder="Change it: faster enemies, more coins, night time…" aria-label="Change the game" disabled><button class="primary" type="submit" id="gChangeBtn" disabled>Change</button></form>
    <details id="gCodeBox" hidden><summary>Show the code Kestrel wrote</summary><pre><code id="gCode"></code></pre></details>
@@ -481,6 +487,10 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
     <button type="button" id="mVers" disabled><svg class="i"><use href="#i-spark"/></svg>3 versions</button>
     <button type="button" id="mUse" disabled><svg class="i"><use href="#i-game"/></svg>Use in a game</button>
     <button type="button" id="mHand" class="handtg"><svg class="i"><use href="#i-hand"/></svg>Hand</button>
+    <button type="button" id="mAR" disabled>🪄 AR in my room</button>
+    <button type="button" id="mGLB" disabled><svg class="i"><use href="#i-save"/></svg>3D file</button>
+    <button type="button" id="mDance" class="handtg" aria-pressed="false" disabled>💃 Dance</button>
+    <button type="button" id="mJump" class="handtg" aria-pressed="false" disabled>🦘 Jump</button>
    </div>
    <div class="mvers" id="mVersions" hidden></div>
    <form class="chg" id="mChange"><input id="mChangeIn" placeholder="Change it: make it purple, add wings, more details…" aria-label="Change the model" disabled><button class="primary" type="submit" id="mChangeBtn" disabled>Change</button></form>
@@ -654,7 +664,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="13";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="15";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -709,17 +719,37 @@ function msgHTML(m,i,n,chat){
  }
  return '<div class="m a" id="m'+i+'">'+LOGO+'<div class="ans">'+h+'</div></div>';
 }
+let av=null;
+function stopAvatar(){if(!av)return;cancelAnimationFrame(av.raf);try{av.R.dispose();av.R.forceContextLoss()}catch{}av=null}
+async function startAvatar(){
+ if(av||!sk("avatar")||!$("avatarBox"))return;
+ try{await loadModelLibs()}catch{return}
+ const box=$("avatarBox");if(!box||av)return;
+ const c=document.createElement("canvas");c.width=c.height=isPhone?160:200;c.className="avcanvas";
+ let R;try{R=new THREE.WebGLRenderer({canvas:c,antialias:!isPhone,alpha:true})}catch{return}
+ R.setPixelRatio(isPhone?1.5:2);R.setSize(isPhone?110:130,isPhone?110:130,false);
+ const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8899cc,1.0));const d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(2,4,5);sc.add(d);
+ const m=KestrelModels.build({kind:"falcon",main:"blue",second:"white",accent:"yellow",style:"cute",details:4});sc.add(m);
+ const cam=new THREE.PerspectiveCamera(30,1,0.1,50);cam.position.set(0,1.6,7.2);cam.lookAt(0,1.35,0);
+ box.innerHTML="";box.appendChild(c);
+ av={R,sc,cam,m,raf:0};
+ const loop=now=>{if(!av)return;av.raf=requestAnimationFrame(loop);for(const f of m.userData.anims)f(now/1000,0.016);m.rotation.y=Math.sin(now/2000)*0.35;m.userData.talk&&m.userData.talk(speaking);R.render(sc,cam)};
+ av.raf=requestAnimationFrame(loop);
+ box.onclick=()=>{const ru=store.get("lang","auto")==="ru"||/^ru/i.test(navigator.language);const lines=ru?["Привет! Я Кестрел. Чем помочь?","Спроси меня что угодно!","Хочешь сделать игру или 3D-модель?"]:["Hi! I'm Kestrel. How can I help?","Ask me anything!","Want to make a game or a 3D model?"];speak(lines[Math.floor(Math.random()*lines.length)])};
+}
 function hour(){const h=new Date().getHours();return h<5?"Good evening":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
 function renderMain(){
  const chat=curChat(),msgs=chat?chat.msgs:[],empty=!msgs.length;
  $("wrap").classList.toggle("empty",empty);
  $("chatTitle").textContent=chat?chat.title:"";
  if(empty){
-  $("col").innerHTML=(notice?'<div class="banner" style="margin-top:12px"><span>'+esc(notice)+'</span><button type="button" id="noticeBtn">Choose model</button></div>':"")+'<div class="hello">'+LOGO+'<h1>'+hour()+'</h1><p>I\'m '+esc(cfg.name)+'. What\'s on your mind?</p></div>';
+  stopAvatar();
+  $("col").innerHTML=(notice?'<div class="banner" style="margin-top:12px"><span>'+esc(notice)+'</span><button type="button" id="noticeBtn">Choose model</button></div>':"")+'<div class="hello"><div class="avatar" id="avatarBox" title="Tap me">'+LOGO+'</div><h1>'+hour()+'</h1><p>I\'m '+esc(cfg.name)+'. What\'s on your mind?</p></div>';
  }else{
   $("col").innerHTML='<div class="thread">'+(chat.demo?'<div class="banner"><span>This is an example chat. The answers were written by hand to show the look, not by the AI.</span><button type="button" id="demoNew">Start a real chat</button></div>':"")+
    msgs.map((m,i)=>msgHTML(m,i,msgs.length,chat)).join("")+'</div>';
  }
+ if(empty)setTimeout(startAvatar,50);
  const d=!!(chat&&chat.demo);
  $("input").disabled=d;$("input").placeholder=d?"Example chat only":empty?"How can I help you today?":"Reply to "+cfg.name+"…";
  updateSend();
@@ -999,7 +1029,7 @@ $("wipeBtn").addEventListener("click",()=>{const b=$("wipeBtn");
 window.addEventListener("hashchange",()=>{if(location.hash==="#demo"&&!busy){cur="demo";renderAll()}});
 
 /* ================= Game Studio ================= */
-const GENRES=["collect","maze","shooter","runner"],THEMES=["sunny","night","space","ocean","lava","candy","forest","desert","snow","neon"];
+const GENRES=["collect","maze","shooter","runner","racing","platformer","snake"],THEMES=["sunny","night","space","ocean","lava","candy","forest","desert","snow","neon"];
 const GAME_SCHEMA={type:"object",properties:{
  title:{type:"string"},intro:{type:"string"},genre:{type:"string",enum:GENRES},theme:{type:"string",enum:THEMES},
  player:{type:"object",properties:{shape:{type:"string",enum:["ball","cube","ship","car","robot"]},speed:{type:"integer"},jump:{type:"boolean"},lives:{type:"integer"}},required:["shape","speed","jump","lives"]},
@@ -1011,7 +1041,7 @@ const GAME_SCHEMA={type:"object",properties:{
  required:["title","intro","genre","theme","player","enemies","items","goal","world","difficulty"]};
 const EX_IDEA="A robot collecting crystals on an icy island while ghosts chase him";
 const EX_SPEC={title:"Frost Bot",intro:"Grab every crystal before the ghosts catch you!",genre:"collect",theme:"snow",player:{shape:"robot",speed:6,jump:true,lives:3},enemies:{shape:"ghost",count:5,speed:4,chase:true},items:{shape:"gem",count:12},goal:{type:"collect_all",target:12,seconds:0},world:{size:"medium",obstacles:10},difficulty:4};
-const SPEC_SYS="You design fun 3D mini games for the Kestrel game engine. Reply with JSON only.\nGenres: collect = walk around an open world collecting items while avoiding enemies. maze = find the way out of a maze. shooter = fly a ship and blast the enemies flying at you. runner = run forward in 3 lanes, switch lanes and jump over obstacles.\nThemes: sunny, night, space, ocean, lava, candy, forest, desert, snow, neon.\nGoals: collect_all (collect every item), score (reach target points), survive (stay alive for seconds), reach_exit (find the exit).\nspeed, lives (1-5), counts, seconds and difficulty (1-10) are whole numbers. Pick values that match the player's idea. Write a short catchy title and a one-sentence intro that tells the player what to do.";
+const SPEC_SYS="You design fun 3D mini games for the Kestrel game engine. Reply with JSON only.\nGenres: collect = walk around an open world collecting items while avoiding enemies. maze = find the way out of a maze. shooter = fly a ship and blast the enemies flying at you. runner = run forward in 3 lanes, switch lanes and jump over obstacles. racing = drive fast and steer through traffic. platformer = jump from platform to platform up to a flag. snake = the classic snake that grows when it eats.\nThemes: sunny, night, space, ocean, lava, candy, forest, desert, snow, neon.\nGoals: collect_all (collect every item), score (reach target points), survive (stay alive for seconds), reach_exit (find the exit).\nspeed, lives (1-5), counts, seconds and difficulty (1-10) are whole numbers. Pick values that match the player's idea. Write a short catchy title and a one-sentence intro that tells the player what to do.";
 const CODE_SYS=`You are Kestrel's game coder. Write the JavaScript for a small, fun 3D browser game.
 The page already has:
 - THREE: three.js r149 as a global. Never import anything.
@@ -1045,6 +1075,9 @@ const PRESETS=[
  ["Coin hunt","Collect all the coins in a sunny park while spiky enemies chase me"],
  ["Endless runner","An endless runner in a forest: dodge blocks, jump and grab coins"],
  ["Maze escape","Escape a dark lava maze and avoid the ghosts"],
+ ["Racing","A neon car race through traffic at night"],
+ ["Platformer","A robot jumping up floating candy platforms to reach the flag"],
+ ["Snake","A classic snake game in a forest, eat the gems"],
  ["Surprise me",""]];
 const SURPRISE=["A candy world where a ball collects stars while cubes bounce around","A neon car racing down lanes dodging spikes for 60 seconds","An ocean maze where a robot looks for gems and the exit","A desert shooter where a ship fights rocks and collects stars","A snowy runner robot jumping over ghosts","Survive 45 seconds in a haunted night forest full of ghosts"];
 
@@ -1053,7 +1086,7 @@ let games=store.get("games",[]),G=null,gMode="quick",gRun=0,gWait=null,gLib=null
 const has=(t,re)=>re.test(t);
 function guessSpec(idea){
  const t=" "+String(idea||"").toLowerCase()+" ";
- const genre=has(t,/space|ship|shoot|blast|asteroid|alien|laser|galax|космос|корабл|стрел|ракет/)?"shooter":has(t,/runner|run |running|dash|lane|endless|бег|беж/)?"runner":has(t,/maze|labyrinth|лабиринт/)?"maze":"collect";
+ const genre=has(t,/\bracing|\brace\b|traffic|drive|гонк|трасс/)?"racing":has(t,/platform|jump up|climb|платформ|прыг.*вверх/)?"platformer":has(t,/snake|змей|змейк/)?"snake":has(t,/space|ship|shoot|blast|asteroid|alien|laser|galax|космос|корабл|стрел|ракет/)?"shooter":has(t,/runner|run |running|dash|lane|endless|бег|беж/)?"runner":has(t,/maze|labyrinth|лабиринт/)?"maze":"collect";
  const T=[[/space|galax|космос/,"space"],[/lava|fire|volcano|лава|огон|вулкан/,"lava"],[/neon|cyber|retro|неон/,"neon"],[/candy|sweet|pink|конфет|слад/,"candy"],[/ocean|sea|water|beach|море|океан|вод/,"ocean"],[/forest|tree|jungle|лес|джунгл/,"forest"],[/desert|sand|пустын|песок/,"desert"],[/snow|ice|icy|winter|frost|снег|лёд|лед|зим/,"snow"],[/night|dark|haunt|spooky|ночь|ночн|тёмн|темн/,"night"]];
  let theme=(T.find(([re])=>has(t,re))||[0,genre==="shooter"?"space":"sunny"])[1];
  const player=has(t,/robot|робот/)?"robot":has(t,/car|drive|race|racing|машин|гонк/)?"car":has(t,/ship|rocket|ракет|корабл/)?"ship":has(t,/cube|block|box|куб/)?"cube":genre==="shooter"?"ship":"ball";
@@ -1135,7 +1168,7 @@ function buildDoc(g,flags){
   ?'try{(new Function('+noEnd(JSON.stringify(g.code))+'))()}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}\nif(!K._begun)K.begin('+noEnd(JSON.stringify(g.title||"My Game"))+',"");'
   :'try{KestrelGame.start('+JSON.stringify(g.spec).replace(/</g,"\\u003c")+')}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+esc(g.title||"Game")+'</title></head><body>'+
-  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx})+'<\/script>'+
+  '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx,level:g.level||1,best:g.best||0,theme:g.spec&&g.spec.theme,music:store.get("music",true),players:g.mode==="quick"&&g.spec&&g.spec.genre==="collect"&&store.get("twoP",false)?2:1})+'<\/script>'+
   '<script>'+noEnd(gLib.three)+'<\/script>'+(g.spec&&g.spec.playerModel&&gLib.mm?'<script>'+noEnd(gLib.mm)+'<\/script>':'')+'<script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
 }
 async function runGame(g,flags){
@@ -1166,6 +1199,8 @@ addEventListener("message",e=>{
  const d=e.data;if(!d||d.kg!==1||e.source!==$("gFrame").contentWindow)return;
  if(gWait&&d.run===gWait.run&&(d.type==="ok"||d.type==="error")){const w=gWait;gWait=null;w.res(d);return}
  if(d.type==="restart"&&G)runGame(G,{autostart:true});
+ if(d.type==="next"&&G){G.level=(G.level||1)+1;saveGame(G);step("▶ Level "+G.level+": harder enemies, more to collect","done");runGame(G,{autostart:true});studioUI()}
+ if(d.type==="result"&&G){if(d.score>(G.best||0)){G.best=d.score;saveGame(G)}trophy("first_game");if(d.win)trophy("first_win");if((G.level||1)>=3&&d.win)trophy("level3");if((G.level||1)>=5&&d.win)trophy("level5");if(d.score>=500)trophy("score500");if(d.win&&handOn)trophy("hand_win");if(d.win&&tiltOn)trophy("tilt_win");if(games.length>=5)trophy("maker5");if(G.spec&&G.spec.playerModel&&d.win)trophy("own_hero")}
  if(d.type==="error"&&G&&G.mode==="code"&&d.run===gRun&&!busy){step("Kestrel spotted a bug while you played: "+d.msg,"fix");offerFix(d.msg)}
 });
 function offerFix(msg){
@@ -1193,7 +1228,12 @@ function studioUI(){
  $("gCodeBox").hidden=!(G&&G.mode==="code");if(G&&G.mode==="code")$("gCode").textContent=G.code;
  renderGames();
 }
+const TROPHIES={first_game:["🎮","First game played"],first_win:["🏆","First win"],level3:["🥉","Beat level 3"],level5:["🥇","Beat level 5"],score500:["💯","500 points"],hand_win:["✋","Won using hand control"],tilt_win:["📱","Won using tilt"],maker5:["🛠","Made 5 games"],own_hero:["🐉","Won with your own 3D model"]};
+let trophies=store.get("trophies",{});
+function trophy(id){if(trophies[id])return;trophies[id]=Date.now();store.set("trophies",trophies);toast("🏆 Trophy: "+TROPHIES[id][1]);renderTrophies()}
+function renderTrophies(){const got=Object.keys(trophies);$("gTrophies").innerHTML=got.length?"<h4>Trophies "+got.length+" / "+Object.keys(TROPHIES).length+"</h4><div style='display:flex;flex-wrap:wrap;gap:6px'>"+Object.entries(TROPHIES).map(([k,[e,n]])=>'<span title="'+esc(n)+'" style="font-size:22px;opacity:'+(trophies[k]?1:.25)+'">'+e+'</span>').join("")+"</div>":""}
 function renderGames(){
+ renderTrophies();
  if(!games.length){$("gList").innerHTML="";return}
  $("gList").innerHTML="<h4>My games</h4>"+games.map(g=>'<div class="gitem"><button type="button" class="gt" data-gplay="'+esc(g.id)+'">'+esc(g.title)+'<small>'+(g.mode==="code"?"Code":"Quick")+'</small></button><button type="button" class="del" data-gdel="'+esc(g.id)+'" aria-label="Delete game">'+ic("x")+'</button></div>').join("");
 }
@@ -1685,6 +1725,7 @@ $("bWrap").addEventListener("click",e=>{
 
 /* ================= Voice, photo tasks, gestures, mood, tilt ================= */
 for(const x of [
+ {id:"avatar",name:"3D Kestrel",info:"A living 3D falcon on the start screen. Tap it and it talks.",def:true},
  {id:"talkmode",name:"Voice conversation",info:"Kestrel reads every answer out loud, then listens for your next question.",def:false},
  {id:"gestures",name:"Gesture commands",info:"With Hand Control on: hold 👍 to like an answer, ✌ to open Game Studio, ☝ to talk, ✊ to stop.",def:true},
  {id:"mood",name:"Mood reading",info:"With Hand Control on, Kestrel sees if you smile or look sad and answers kindly.",def:true}])if(!SKILLS.find(s=>s.id===x.id))SKILLS.push(x);
@@ -1784,6 +1825,11 @@ function onTilt(e){
  x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
  const f=$("gFrame");if(f&&f.contentWindow)f.contentWindow.postMessage({kg:"hand",x,y,action:false,seen:true},"*");
 }
+$("gMusic").setAttribute("aria-pressed",String(store.get("music",true)));
+$("gMusic").addEventListener("click",()=>{const v=!store.get("music",true);store.set("music",v);$("gMusic").setAttribute("aria-pressed",String(v));if(G)runGame(G,{autostart:true})});
+$("g2p").setAttribute("aria-pressed",String(store.get("twoP",false)));
+$("g2p").addEventListener("click",()=>{const v=!store.get("twoP",false);store.set("twoP",v);$("g2p").setAttribute("aria-pressed",String(v));
+ if(v&&(!G||G.mode!=="quick"||G.spec.genre!=="collect"))step("👥 2 players works in collect games. Try \"Coin hunt\".","fix");else if(G)runGame(G,{autostart:false})});
 $("gTilt").addEventListener("click",async()=>{
  if(tiltOn){removeEventListener("deviceorientation",onTilt);tiltOn=false;$("gTilt").setAttribute("aria-pressed","false");return}
  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted"){step("Tilt needs motion access. Tap Tilt again and allow it.","fail");return}}}catch{step("Tilt needs motion access, which this browser didn't give.","fail");return}
@@ -1791,7 +1837,7 @@ $("gTilt").addEventListener("click",async()=>{
 });
 
 /* ================= Model Studio ================= */
-const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet, snowman, ghost, slime, helicopter, train, tank, crystal, cake. species (only matters for animal): cat, dog, bear, bunny, fox, dragon, bird, dino, unicorn, penguin.\naccessories (0 to 3, only if they fit the idea): crown, top_hat, cap, helmet, sunglasses, glasses, headphones, horns, halo, mustache, bow_tie, scarf, backpack, jetpack, shield, held_sword.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
+const MODEL_SYS="You design cute, good-looking 3D models for the Kestrel Model Studio. Reply with JSON only.\nkind is one of: car, robot, house, tree, spaceship, rocket, airplane, boat, castle, sword, character, animal, flower, mushroom, planet, snowman, ghost, slime, helicopter, train, tank, crystal, cake, fish, pizza, guitar, chair, falcon. species: for animal use cat, dog, bear, bunny, fox, dragon, bird, dino, unicorn or penguin; for fish use shark for a shark.\naccessories (0 to 3, only if they fit the idea): crown, top_hat, cap, helmet, sunglasses, glasses, headphones, horns, halo, mustache, bow_tie, scarf, backpack, jetpack, shield, held_sword.\nstyle: cute, cool, realistic, futuristic, retro. Colors (main, second, accent): red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.\ndetails is 1 to 5. features: wings, glow, pattern (stripes or spots), face. Match the user's words, especially the colors they name.";
 const M_EX_IDEA="a cute green dragon with gold wings";
 const M_EX={name:"Jade Dragon",kind:"animal",species:"dragon",style:"cute",main:"green",second:"lime",accent:"gold",details:4,accessories:[],features:{wings:true,glow:false,pattern:false,face:true}};
 const PARTS_SYS="You build 3D models out of simple parts for the Kestrel Model Studio. Reply with JSON only.\nUse 6 to 25 parts. The model is about 3 units tall, y is up, it stands on y = 0, x is left to right, z is back to front (the front faces +z).\nEach part: shape (box, ball, cylinder, cone, ring, capsule), color, x y z (the centre of the part), w h d (width, height, depth), rx ry rz (rotation in degrees), glow.\nParts must touch each other. Use 2 to 4 colors that look good together. Colors: red, orange, yellow, lime, green, cyan, blue, navy, purple, pink, white, black, gray, brown, gold, silver.";
@@ -1856,6 +1902,11 @@ function initViewer(){
   if(mv.spin)mv.rotY+=dt*0.5;
   if(mv.spinVel){mv.rotY+=mv.spinVel*dt;mv.spinVel*=Math.pow(0.15,dt);if(Math.abs(mv.spinVel)<0.05)mv.spinVel=0}
   if(mv.model&&mv.model.userData.anims)for(const f of mv.model.userData.anims)f(now/1000,dt);
+  if(mv.model){const t=now/1000,o=mv.model;
+   if(mv.move==="dance"){o.rotation.y=Math.sin(t*4)*0.6;o.rotation.z=Math.sin(t*3)*0.12;o.position.y=Math.abs(Math.sin(t*6))*0.18;o.scale.set(1,1,1)}
+   else if(mv.move==="jump"){const k=Math.sin(t*4.5),up=Math.max(0,k);o.position.y=up*0.9;const sq=k<-0.7?1+(-k-0.7)*0.6:1;o.scale.set(sq,1/sq,sq);o.rotation.set(0,0,0)}
+   else if(mv.moved){o.position.y=0;o.rotation.set(0,0,0);o.scale.set(1,1,1)}
+   mv.moved=!!mv.move}
   const t=mv.target;cam.position.set(t.x+Math.sin(mv.rotY)*Math.cos(mv.rotX)*mv.dist,t.y+Math.sin(mv.rotX)*mv.dist,t.z+Math.cos(mv.rotY)*Math.cos(mv.rotX)*mv.dist);cam.lookAt(t);
   R.render(scene,cam)};
  mv.raf=requestAnimationFrame(loop);
@@ -1887,7 +1938,7 @@ function mUI(){
  const n=brainName();
  $("msDot").classList.toggle("on",!!engine);$("msBrain").textContent=n?"Brain: "+n:brainResting?"Brain: resting":"Brain: off";$("msBrainBtn").textContent=n?"Change brain":"Choose brain";
  $("mMake").disabled=mBusy;$("mMake").textContent=mBusy?"Working…":"Make model";
- const on=!!MCUR&&!mBusy;for(const id of ["mSpin","mPic","mVers","mUse","mChangeIn","mChangeBtn"])$(id).disabled=!on;
+ const on=!!MCUR&&!mBusy;for(const id of ["mSpin","mPic","mVers","mUse","mChangeIn","mChangeBtn","mAR","mGLB","mDance","mJump"])$(id).disabled=!on;
  $("mTitle").textContent=MCUR?MCUR.name:"No model yet";
  $("mList").innerHTML=mModels.length?"<h4>My models</h4>"+mModels.map(x=>'<div class="gitem"><button type="button" class="gt" data-mplay="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.spec.kind)+'</small></button><button type="button" class="del" data-mdel3="'+esc(x.id)+'" aria-label="Delete model">'+ic("x")+'</button></div>').join(""):"";
  $("msBody").classList.toggle("hasgame",!!MCUR);
@@ -1976,6 +2027,30 @@ $("mmFree").addEventListener("click",()=>{mMode="free";mUI()});
 $("mMake").addEventListener("click",()=>{let i=$("mIdea").value.trim();if(!i){i="A cute green dragon with gold wings";$("mIdea").value=i}makeModel(i,null)});
 $("mChange").addEventListener("submit",e=>{e.preventDefault();const c=$("mChangeIn").value.trim();if(!c||!MCUR)return;$("mChangeIn").value="";makeModel(null,c)});
 $("mSpin").addEventListener("click",()=>{if(mv)mv.spin=!mv.spin});
+for(const [id,mode] of [["mDance","dance"],["mJump","jump"]])$(id).addEventListener("click",()=>{if(!mv)return;mv.move=mv.move===mode?null:mode;$("mDance").setAttribute("aria-pressed",String(mv.move==="dance"));$("mJump").setAttribute("aria-pressed",String(mv.move==="jump"))});
+function exportScene(){
+ const sc=new THREE.Scene(),m=KestrelModels.build(Object.assign({},MCUR.spec,{features:Object.assign({},MCUR.spec.features||{},{outline:false,animate:false})}));
+ m.traverse(o=>{if(o.material&&o.material.transparent){o.material=o.material.clone();o.material.transparent=false;o.material.opacity=1}});
+ sc.add(m);return sc;
+}
+$("mAR").addEventListener("click",async()=>{
+ if(!MCUR)return;
+ const a=document.createElement("a");
+ if(!(a.relList&&a.relList.supports&&a.relList.supports("ar"))){mStep("AR works on iPhone and iPad in Safari. On this device, use 3D file instead.","fail");return}
+ try{mStep("Getting your model ready for AR…","now");
+  const {USDZExporter}=await import(new URL("export/USDZExporter.js",location.href).href);
+  const data=await new USDZExporter().parse(exportScene());
+  a.rel="ar";a.href=URL.createObjectURL(new Blob([data],{type:"model/vnd.usdz+zip"}));a.download=(MCUR.name||"model").replace(/[^\p{L}\p{N}]+/gu,"-")+".usdz";
+  const img=document.createElement("img");img.src=mv?mv.R.domElement.toDataURL("image/png"):"";img.alt="";a.appendChild(img);document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+  mStep("Opening AR: point your camera at the floor","done");
+ }catch(e){mStep("AR didn't work: "+(e&&e.message||e),"fail")}
+});
+$("mGLB").addEventListener("click",async()=>{
+ if(!MCUR)return;
+ try{const {GLTFExporter}=await import(new URL("export/GLTFExporter.js",location.href).href);
+  new GLTFExporter().parse(exportScene(),res=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([res],{type:"model/gltf-binary"}));a.download=(MCUR.name||"model").replace(/[^\p{L}\p{N}]+/gu,"-").toLowerCase()+".glb";document.body.appendChild(a);a.click();a.remove();mStep("Saved a .glb 3D file. It opens in most 3D apps.","done")},err=>mStep("Couldn't save the 3D file: "+err,"fail"),{binary:true});
+ }catch(e){mStep("Couldn't save the 3D file: "+(e&&e.message||e),"fail")}
+});
 $("mVers").addEventListener("click",()=>{
  if(!MCUR||!mv)return;
  if(MCUR.spec.kind==="parts"){mStep("3 versions works with Smart-pick models","fail");return}

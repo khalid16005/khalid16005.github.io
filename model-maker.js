@@ -8,8 +8,8 @@
 (function () {
   "use strict";
   const KINDS = ["car", "robot", "house", "tree", "spaceship", "rocket", "airplane", "boat", "castle", "sword", "character", "animal", "flower", "mushroom", "planet",
-    "snowman", "ghost", "slime", "helicopter", "train", "tank", "crystal", "cake"];
-  const SPECIES = ["cat", "dog", "bear", "bunny", "fox", "dragon", "bird", "dino", "unicorn", "penguin"];
+    "snowman", "ghost", "slime", "helicopter", "train", "tank", "crystal", "cake", "fish", "pizza", "guitar", "chair", "falcon"];
+  const SPECIES = ["cat", "dog", "bear", "bunny", "fox", "dragon", "bird", "dino", "unicorn", "penguin", "shark"];
   const ACCESSORIES = ["crown", "top_hat", "cap", "helmet", "sunglasses", "glasses", "headphones", "horns", "halo", "mustache", "bow_tie", "scarf", "backpack", "jetpack", "shield", "held_sword"];
   const ACC_WORDS = [[/crown|корон/, "crown"], [/top hat|tophat|цилиндр/, "top_hat"], [/\bcaps?\b|baseball|кепк/, "cap"], [/helmet|шлем/, "helmet"], [/sunglass|shades|солнцезащ|тёмные очки|темные очки/, "sunglasses"],
     [/(?<!sun)glasses|spectacles|(?<!тёмные )(?<!темные )очк/, "glasses"], [/headphone|headset|наушник/, "headphones"], [/horn|рог/, "horns"], [/halo|angel|нимб|ангел/, "halo"], [/mustache|moustache|усы|усам/, "mustache"],
@@ -26,7 +26,7 @@
     blue: ["white", "yellow"], navy: ["gold", "cyan"], purple: ["gold", "pink"], pink: ["white", "purple"], white: ["blue", "red"], black: ["red", "gold"],
     gray: ["blue", "yellow"], brown: ["orange", "white"], gold: ["red", "white"], silver: ["blue", "cyan"] };
   const FRONT = { car: "x", airplane: "x", spaceship: "x", animal: "x", boat: "x", rocket: "y", sword: "y", planet: "z", robot: "z", character: "z", house: "z", tree: "z", castle: "z", flower: "z", mushroom: "z",
-    snowman: "z", ghost: "z", slime: "z", helicopter: "x", train: "x", tank: "x", crystal: "z", cake: "z", parts: "z" };
+    snowman: "z", ghost: "z", slime: "z", helicopter: "x", train: "x", tank: "x", crystal: "z", cake: "z", parts: "z", fish: "x", pizza: "z", guitar: "z", chair: "z", falcon: "z" };
 
   function normalize(s) {
     s = s || {};
@@ -45,7 +45,7 @@
     };
   }
 
-  const KIND_WORDS = [[/snow ?man|снеговик/, "snowman"], [/ghost|призрак|привидени/, "ghost"], [/slime|blob|monster|слайм|слизн|монстр/, "slime"], [/helicopter|вертол/, "helicopter"],
+  const KIND_WORDS = [[/falcon|kestrel|сокол|пустельг/, "falcon"], [/fish|shark|рыб|акул/, "fish"], [/pizza|пицц/, "pizza"], [/guitar|гитар/, "guitar"], [/chair|armchair|стул|кресл/, "chair"], [/snow ?man|снеговик/, "snowman"], [/ghost|призрак|привидени/, "ghost"], [/slime|blob|monster|слайм|слизн|монстр/, "slime"], [/helicopter|вертол/, "helicopter"],
     [/\btrains?\b|locomotive|поезд|паровоз/, "train"], [/\btanks?\b|танк/, "tank"], [/crystal|\bgems?\b|diamond|кристалл|алмаз/, "crystal"], [/cake|cupcake|торт|пирожн/, "cake"],
     [/planet|планет/, "planet"], [/spaceship|space ship|\bufo\b|starship|нло/, "spaceship"], [/\bcars?\b|truck|машин|авто/, "car"], [/robot|робот|mech/, "robot"],
     [/house|home|cottage|дом/, "house"], [/tree|дерев|ёлк|елк|pine/, "tree"], [/rocket|ракет/, "rocket"], [/airplane|aeroplane|\bplanes?\b|\bjets?\b|самолёт|самолет/, "airplane"],
@@ -74,15 +74,15 @@
   function guess(text) {
     const h = hits(text), t = h.t, has = re => re.test(t);
     const kind = h.kind || "robot";
-    const species = has(/dino|t-?rex|динозавр/) ? "dino" : has(/unicorn|horse|pony|единорог|лошад|пони/) ? "unicorn" : has(/penguin|пингвин/) ? "penguin" : has(/dragon|дракон/) ? "dragon" : has(/\bdogs?\b|puppy|пёс|пес[^тн]|собак/) ? "dog" : has(/\bbears?\b|медвед/) ? "bear" : has(/bunny|rabbit|заяц|кролик/) ? "bunny" : has(/\bfox|лис[аиуы]/) ? "fox" : has(/\bbirds?\b|птиц/) ? "bird" : "cat";
+    const species = has(/shark|акул/) ? "shark" : has(/dino|t-?rex|динозавр/) ? "dino" : has(/unicorn|horse|pony|единорог|лошад|пони/) ? "unicorn" : has(/penguin|пингвин/) ? "penguin" : has(/dragon|дракон/) ? "dragon" : has(/\bdogs?\b|puppy|пёс|пес[^тн]|собак/) ? "dog" : has(/\bbears?\b|медвед/) ? "bear" : has(/bunny|rabbit|заяц|кролик/) ? "bunny" : has(/\bfox|лис[аиуы]/) ? "fox" : has(/\bbirds?\b|птиц/) ? "bird" : "cat";
     const defaults = { car: ["red", "black", "yellow"], robot: ["blue", "silver", "cyan"], house: ["white", "red", "brown"], tree: ["green", "brown", "red"], spaceship: ["silver", "blue", "cyan"],
       rocket: ["white", "red", "orange"], airplane: ["white", "blue", "red"], boat: ["brown", "white", "red"], castle: ["gray", "blue", "gold"], sword: ["silver", "gold", "brown"],
       character: ["blue", "red", "brown"], snowman: ["red", "black", "orange"], ghost: ["white", "purple", "cyan"], slime: ["lime", "green", "white"], helicopter: ["red", "white", "yellow"],
-      train: ["red", "black", "gold"], tank: ["green", "brown", "gray"], crystal: ["cyan", "purple", "white"], cake: ["pink", "white", "red"],
+      train: ["red", "black", "gold"], fish: species === "shark" ? ["gray", "white", "gray"] : ["orange", "white", "yellow"], pizza: ["red", "yellow", "green"], guitar: ["red", "black", "gold"], chair: ["blue", "brown", "white"], falcon: ["blue", "white", "yellow"], tank: ["green", "brown", "gray"], crystal: ["cyan", "purple", "white"], cake: ["pink", "white", "red"],
       animal: species === "dino" ? ["green", "lime", "orange"] : species === "unicorn" ? ["white", "pink", "gold"] : species === "penguin" ? ["black", "white", "orange"] : species === "dragon" ? ["green", "lime", "gold"] : species === "bear" ? ["brown", "orange", "pink"] : species === "bunny" ? ["white", "pink", "pink"] : ["orange", "white", "pink"],
       flower: ["pink", "green", "yellow"], mushroom: ["red", "white", "white"], planet: ["cyan", "purple", "gold"] }[kind];
     const cols = h.colors;
-    const style = has(/futur|sci-fi|neon|cyber|футур/) ? "futuristic" : has(/retro|pixel|\bold\b|ретро/) ? "retro" : has(/real|реалист/) ? "realistic" : has(/scary|dark|evil|страш|зл/) ? "cool" : "cute";
+    const style = has(/futur|sci-fi|neon|cyber|футур/) ? "futuristic" : has(/retro|pixel|\bold\b|ретро/) ? "retro" : has(/real|реалист/) ? "realistic" : has(/scary|dark|evil|electric|rock|страш|зл|электр/) ? "cool" : "cute";
     const accessories = ACC_WORDS.filter(([re]) => re.test(t)).map(x => x[1]);
     return normalize({
       name: String(text || "").trim().split(/\s+/).slice(0, 3).join(" ") || kind, kind, species, style, accessories,
@@ -100,6 +100,7 @@
     if (s.kind === "animal" && /dragon|дракон/.test(h.t) && s.species !== "dragon") fix("made it a dragon, like you asked", () => { s.species = "dragon"; });
     if (h.colors.length && !h.colors.includes(s.main)) fix("used your color " + h.colors[0], () => { s.main = h.colors[0]; });
     if (h.colors.length > 1 && ![s.second, s.accent].includes(h.colors[1])) fix("added your second color " + h.colors[1], () => { s.accent = h.colors[1]; if (s.kind !== "animal") s.second = h.colors[1]; });
+    if (s.kind === "fish" && s.species === "shark" && !h.colors.includes(s.accent) && !["gray", "navy", "black", "blue"].includes(s.accent)) { s.accent = "navy"; }
     if (s.second === s.main) fix("two colors were the same, picked a matching one", () => { s.second = PAIR[s.main][0]; });
     if (s.accent === s.main) fix("the detail color matched the body, picked a brighter one", () => { s.accent = PAIR[s.main][1] === s.second ? PAIR[s.main][0] : PAIR[s.main][1]; });
     if (h.wings && !s.features.wings) fix("added the wings you asked for", () => { s.features.wings = true; });
@@ -594,6 +595,78 @@
         if (D >= 4 || s.features.pattern) for (let i = 0; i < 24; i++) { const an = i * 2.39, h2 = 0.2 + (i % 5) * 0.12; add(rbox(0.05, 0.02, 0.02, 0.005), mat(["yellow", "cyan", "pink", "lime"][i % 4]), Math.cos(an) * 1.01, h2, Math.sin(an) * 1.01, ck).rotation.y = -an; }
         if (cute) { eyes(0, 0.5, 1.0, 0.1, 0.25, ck); cheeks(0, 0.35, 1.02, 0.07, 0.42, ck); }
         anim(t => flames.forEach((f, i) => { f.scale.y = 1.6 + Math.sin(t * 15 + i * 2) * 0.4; }));
+      },
+      fish() {
+        const shark = s.species === "shark", f = grp(0, 1.1, 0), bodyM = mat(shark ? (M === "orange" ? "gray" : M) : M);
+        add(sph(0.55, shark ? 2.6 : 1.8, shark ? 0.85 : 1.25, shark ? 0.9 : 0.75), bodyM, 0, 0, 0, f);
+        add(sph(0.45, shark ? 2.2 : 1.5, 0.6, 0.6), mat(S), 0.05, -0.2, 0, f);
+        if (shark) { add(cone(0.3, 0.6, 10), bodyM, 1.55, 0.05, 0, f).rotation.z = -Math.PI / 2; for (let i = 0; i < 5; i++) add(cone(0.035, 0.1, 4), mat("white"), 1.1 + i * 0.07, -0.2, 0.18 - i * 0.02, f).rotation.x = Math.PI; }
+        const tail = grp(shark ? -1.35 : -0.95, 0, 0, f);
+        add(prism([[0, 0], [-0.7, 0.55], [-0.55, 0], [-0.7, -0.55]], 0.06), mat(A), 0, 0, 0, tail).rotation.x = 0;
+        add(prism(shark ? [[0, 0], [-0.25, 0.75], [0.35, 0]] : [[-0.4, 0], [0.1, 0.45], [0.4, 0]], 0.05), mat(A), shark ? -0.1 : 0, shark ? 0.42 : 0.55, 0, f);
+        const fins = []; for (const z of [-1, 1]) { const fn = grp(0.25, -0.15, z * 0.33, f); add(prism([[0, 0], [-0.45, -0.1], [-0.3, -0.3]], 0.04), mat(A), 0, 0, 0, fn).rotation.x = z * 0.5; fins.push(fn); }
+        eyes(shark ? 1.0 : 0.62, 0.12, 0, shark ? 0.07 : 0.1, shark ? 0.36 : 0.32, f, "x");
+        if (s.features.pattern || D >= 3) for (let i = 0; i < 3; i++) add(sph(0.56 - i * 0.06, 0.12, 1.2, 0.78), mat(A === S ? "white" : A, { transparent: true, opacity: 0.9 }), 0.35 - i * 0.38, 0, 0, f);
+        if (D >= 4 && !shark) for (let i = 0; i < 3; i++) { const b = add(sph(0.07), mat(0xbfe9ff, { transparent: true, opacity: 0.6 }), 0.9, 0.5, 0); anim(t => { const k = (t * 0.6 + i / 3) % 1; b.position.set(0.9 + k * 0.2, 1.5 + k * 1.4, Math.sin(k * 8) * 0.1); b.scale.setScalar(0.6 + k); b.material.opacity = 0.6 * (1 - k); }); }
+        anim(t => { tail.rotation.y = Math.sin(t * 6) * 0.45; f.rotation.y = Math.sin(t * 1.2) * 0.15; f.position.y = 1.1 + Math.sin(t * 1.6) * 0.1; fins.forEach((fn, i) => { fn.rotation.y = Math.sin(t * 5 + i) * 0.3; }); });
+        add(cyl(0.05, 0.08, 0.6, 8), mat("gray"), 0, 0.3, 0); add(cyl(0.5, 0.55, 0.12, 24), mat("gray"), 0, 0.06, 0);
+      },
+      pizza() {
+        const pz = grp(0, 0.15, 0);
+        add(new T.TorusGeometry(1.2, 0.16, 12, 40), mat("orange", { roughness: 0.8 }), 0, 0, 0, pz).rotation.x = Math.PI / 2;
+        add(cyl(1.22, 1.22, 0.12, 40), mat(0xe8b36a, { roughness: 0.9 }), 0, -0.03, 0, pz);
+        add(cyl(1.08, 1.08, 0.04, 40), mat("red"), 0, 0.05, 0, pz);
+        add(cyl(1.02, 1.02, 0.04, 40), mat(0xffe08a, { roughness: 0.6 }), 0, 0.08, 0, pz);
+        const nTop = 6 + D * 2;
+        for (let i = 0; i < nTop; i++) { const an = i * 2.4, r = 0.25 + (i % 4) * 0.2; add(cyl(0.13, 0.13, 0.04, 16), mat(M === "yellow" || M === "orange" ? "red" : M), Math.cos(an) * r, 0.12, Math.sin(an) * r, pz); }
+        if (D >= 3) for (let i = 0; i < nTop / 2; i++) { const an = i * 1.7 + 0.5, r = 0.35 + (i % 3) * 0.22; add(new T.TorusGeometry(0.05, 0.025, 6, 12), mat("black"), Math.cos(an) * r, 0.13, Math.sin(an) * r, pz).rotation.x = Math.PI / 2; }
+        if (D >= 4) for (let i = 0; i < 5; i++) { const an = i * 1.25 + 0.3; add(sph(0.09, 1.6, 0.2, 1), mat("green"), Math.cos(an) * 0.6, 0.13, Math.sin(an) * 0.6, pz).rotation.y = an; }
+        if (cute) { eyes(0, 0.25, 0.4, 0.12, 0.25, pz); cheeks(0, 0.16, 0.5, 0.08, 0.45, pz); }
+        const puffs = []; for (let i = 0; i < 3; i++) puffs.push(add(sph(0.1), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }), 0, 0.3, 0));
+        anim((t, dt) => { pz.rotation.y += dt * 0.25; puffs.forEach((p, i) => { const k = (t * 0.35 + i / 3) % 1; p.position.set(Math.cos(i * 2) * 0.4, 0.3 + k * 1.3, Math.sin(i * 2) * 0.4); p.scale.setScalar(0.5 + k * 1.5); p.material.opacity = 0.5 * (1 - k); }); });
+      },
+      guitar() {
+        const gt = grp(0, 0, 0); gt.rotation.z = 0.12;
+        const electric = sharp;
+        if (electric) { add(rbox(1.1, 1.3, 0.18, 0.25), mat(M), 0, 0.85, 0, gt); add(rbox(0.5, 0.6, 0.2, 0.15), mat(M), 0.35, 1.5, 0, gt); add(rbox(0.5, 0.22, 0.04, 0.05), mat("black"), 0, 0.8, 0.1, gt); }
+        else { add(sph(0.62, 1, 1, 0.28), mat(M), 0, 0.75, 0, gt); add(sph(0.48, 1, 1, 0.3), mat(M), 0, 1.45, 0, gt); add(cyl(0.2, 0.2, 0.05, 24), mat("black"), 0, 1.25, 0.12, gt).rotation.x = Math.PI / 2; }
+        add(rbox(0.45, 0.08, 0.06, 0.02), mat("black"), 0, 0.55, 0.14, gt);
+        add(rbox(0.16, 1.7, 0.1, 0.03), mat("brown"), 0, 2.55, 0.04, gt);
+        add(rbox(0.3, 0.42, 0.1, 0.05), mat(S === "white" ? "black" : S), 0, 3.55, 0.04, gt);
+        for (let i = 0; i < 6; i++) add(cyl(0.025, 0.025, 0.12, 8), mat("silver"), (i < 3 ? -1 : 1) * 0.18, 3.4 + (i % 3) * 0.13, 0.04, gt).rotation.z = Math.PI / 2;
+        for (let i = 0; i < 6; i++) add(cyl(0.006, 0.006, 3.0, 4), mat("silver"), -0.06 + i * 0.024, 2.05, 0.12, gt);
+        for (let i = 0; i < 6; i++) add(rbox(0.17, 0.012, 0.012, 0.004), mat("silver"), 0, 1.85 + i * 0.25, 0.1, gt);
+        if (s.features.glow) add(new T.TorusGeometry(0.66, 0.03, 8, 40), glowM(A), 0, 0.85, 0.1, gt);
+        if (cute) eyes(0, 1.05, 0.2, 0.08, 0.18, gt);
+        sway(gt, 0.04, 1.4);
+      },
+      chair() {
+        const ch = grp(0, 0, 0);
+        add(rbox(1.2, 0.18, 1.1, 0.06), mat(M), 0, 0.9, 0, ch);
+        add(rbox(1.2, 1.2, 0.16, 0.06), mat(M), 0, 1.6, -0.48, ch);
+        for (const [x, z] of [[-0.5, -0.45], [0.5, -0.45], [-0.5, 0.45], [0.5, 0.45]]) add(cyl(0.06, 0.05, 0.85, 10), mat(S === "white" ? "brown" : S), x, 0.42, z, ch);
+        add(rbox(1.05, 0.14, 0.95, 0.07), mat(A), 0, 1.04, 0.02, ch);
+        if (D >= 3) add(rbox(1.0, 0.9, 0.1, 0.06), mat(A), 0, 1.6, -0.38, ch);
+        if (D >= 4) for (const x of [-0.62, 0.62]) { add(rbox(0.12, 0.08, 1.0, 0.04), mat(M), x, 1.35, 0, ch); add(cyl(0.04, 0.04, 0.4, 8), mat(S === "white" ? "brown" : S), x, 1.15, 0.4, ch); }
+        if (cute) eyes(0, 1.75, -0.38, 0.1, 0.22, ch);
+      },
+      falcon() {
+        const fb = grp(0, 0, 0), head = grp(0, 2.0, 0.05, fb), beakLow = grp(0, -0.1, 0.42, head);
+        add(sph(0.62, 1, 1.15, 0.95), mat(M), 0, 1.15, 0, fb);
+        add(sph(0.45, 0.9, 1.0, 0.6), mat(S), 0, 1.05, 0.25, fb);
+        add(sph(0.47), mat(M), 0, 0, 0, head);
+        add(sph(0.3, 1, 0.8, 0.6), mat(S), 0, -0.12, 0.22, head);
+        add(cone(0.12, 0.3, 12), mat(A), 0, 0.02, 0.5, head).rotation.x = Math.PI / 2 + 0.4;
+        add(cone(0.08, 0.18, 12), mat(A), 0, 0, 0, beakLow).rotation.x = Math.PI / 2 - 0.2;
+        eyes(0, 0.12, 0.36, 0.13, 0.18, head); cheeks(0, -0.08, 0.38, 0.07, 0.3, head);
+        for (const sx of [-1, 1]) add(cone(0.06, 0.25, 6), mat(M), sx * 0.2, 0.42, -0.05, head).rotation.z = -sx * 0.5;
+        const wings = []; for (const sx of [-1, 1]) { const w = grp(sx * 0.55, 1.45, -0.05, fb); const wm = add(sph(0.3, 0.35, 1.6, 1), mat(S === "white" ? "navy" : S), sx * 0.12, -0.3, 0, w); wm.rotation.z = sx * 0.25; wings.push([w, sx]); }
+        const tail = grp(0, 0.65, -0.45, fb); for (let i = -2; i <= 2; i++) add(sph(0.1, 0.8, 0.25, 3), mat(i % 2 ? M : "navy"), i * 0.09, -0.05, -0.25, tail).rotation.y = i * 0.25;
+        for (const sx of [-1, 1]) { add(cyl(0.04, 0.04, 0.4, 8), mat(A), sx * 0.22, 0.32, 0.05, fb); add(sph(0.12, 1.2, 0.4, 1.4), mat(A), sx * 0.22, 0.12, 0.12, fb); }
+        let talk = 0;
+        g.userData.talk = v => { talk = v; };
+        anim(t => { wings.forEach(([w, sx]) => { w.rotation.z = sx * (0.1 + Math.abs(Math.sin(t * 3)) * 0.35); }); head.rotation.z = Math.sin(t * 1.1) * 0.12; head.rotation.y = Math.sin(t * 0.7) * 0.25; beakLow.rotation.x = talk ? Math.abs(Math.sin(t * 14)) * 0.5 : 0; fb.position.y = Math.sin(t * 2) * 0.03; });
+        anchor("head", head, 0, 0.47, 0, 0.47); anchor("neck", fb, 0, 1.6, 0.05, 0.4); anchor("back", fb, 0, 1.3, -0.55);
       },
       parts() { buildParts(s, add, mat, glowM, rbox, sph, cyl, cone); },
       planet() {
