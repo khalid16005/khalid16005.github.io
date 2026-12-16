@@ -1,7 +1,7 @@
 name: Copy AI model to this website
 on:
   push:
-    paths: ["models/mirror.txt", ".github/workflows/mirror-model.yml"]
+    paths: ["models/mirror.txt", "models/extra.txt", ".github/workflows/mirror-model.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -45,6 +45,12 @@ jobs:
             rm "$big"
             echo "SPLIT: $big $size into $(ls "$big".part? | wc -l) parts" >> $LOG
           done
+          while read -r url path; do
+            case "${url:-#}" in \#*) continue;; esac
+            mkdir -p "$(dirname "$path")"
+            [ -s "$path" ] || curl -fsSL --retry 5 -o "$path" "$url"
+            echo "$path code=$? size=$(stat -c %s "$path" 2>/dev/null || echo 0)" >> $LOG
+          done < models/extra.txt
           find models -type f -size 0 -delete
           du -sh models >> $LOG
           cat $LOG
@@ -52,7 +58,7 @@ jobs:
         run: |
           git config user.name "kestrel-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add models
+          git add models hand
           git commit -m "Copy AI model files for Kestrel" || exit 0
           for i in 1 2 3 4; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
           exit 1
