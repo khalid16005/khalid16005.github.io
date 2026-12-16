@@ -82,6 +82,12 @@ export async function createHandTracker({ gpu = false, video: givenVideo = null 
     const dz = v => { const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v) * Math.min(1, (a - 0.12) / 0.6); };
     const tx = dz((0.5 - cx) / 0.22), ty = dz((0.5 - cy) / 0.2);
     state.px = 1 - cx; state.py = cy; // mirrored, 0..1 across the picture
+    // air cursor: the point between thumb tip and index tip (it stays still when you pinch)
+    state.tipX = 1 - (lm[4].x + lm[8].x) / 2; state.tipY = (lm[4].y + lm[8].y) / 2;
+    const pr = d(lm[4], lm[8]) / size;
+    state.pinch = state.pinch ? pr < 0.42 : pr < 0.26;
+    // hand twist (for rotating things): angle of wrist -> middle knuckle, mirrored
+    state.roll = Math.atan2(lm[9].y - lm[0].y, -(lm[9].x - lm[0].x));
     state.x += (tx - state.x) * 0.5; state.y += (ty - state.y) * 0.5;
     state.gesture = g; state.fingers = n + (thumb ? 1 : 0);
     state.action = g === "pinch" || g === "fist";

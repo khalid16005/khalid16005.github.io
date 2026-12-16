@@ -358,6 +358,28 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 .uimgs.many img{width:110px;height:110px}
 .u{flex-direction:column;align-items:flex-end}
 details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}details.seen summary{cursor:pointer}details.seen div{white-space:pre-wrap;margin-top:6px;border-left:2px solid var(--line);padding-left:10px}
+/* flying keyboard + air cursor */
+.kb{position:fixed;left:0;top:0;width:560px;z-index:150;transform-origin:50% 50%;border-radius:18px;overflow:hidden;color:#fff;
+ background:rgba(12,18,40,calc(var(--kbop,.82)*0.55));backdrop-filter:blur(6px);border:1px solid rgba(160,190,255,.45);box-shadow:0 18px 50px rgba(0,0,0,.35);opacity:var(--kbop,.82);touch-action:none;user-select:none;-webkit-user-select:none}
+.kb video,.kb canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}
+.kb video{opacity:.28}
+.kbbar{position:relative;display:flex;align-items:center;gap:6px;padding:7px 8px;background:rgba(29,78,216,.55);cursor:grab;flex-wrap:wrap}
+.kbbar b{font:600 13px Inter,sans-serif;margin-right:auto}
+.kbgrip{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.7)}
+.kbb{display:flex;align-items:center;gap:4px;min-height:30px;padding:0 8px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font:600 12px Inter,sans-serif}
+.kbb svg.i{width:15px;height:15px}.kbb[aria-pressed=true]{background:#16a34a}
+.kbs{display:flex;align-items:center;gap:3px}.kbs svg.i{width:14px;height:14px}.kbs input{width:62px;accent-color:#fff}
+.kbkeys{position:relative;padding:6px;display:grid;gap:5px}
+.kbrow{display:flex;gap:5px}
+.kbk{flex:1;min-width:0;height:42px;border-radius:9px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);color:#fff;font:500 16px Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.kbk.fn{font-size:12px;background:rgba(255,255,255,.1)}.kbk.on{background:#1d4ed8}.kbk.send{background:#1d4ed8;font-weight:700}
+.kbk.down,.kbk.air-hover{background:rgba(34,255,102,.45);border-color:#22ff66}
+.kbrot{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#22ff66;border:3px solid rgba(12,18,40,.8);cursor:grab;touch-action:none}
+.aircur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #22ff66;box-shadow:0 0 14px #22ff66,inset 0 0 8px rgba(34,255,102,.6);pointer-events:none;z-index:300;transition:width .1s,height .1s,margin .1s,background .1s}
+.aircur.press{width:20px;height:20px;margin:-10px 0 0 -10px;background:rgba(34,255,102,.6)}
+.aircur.lost{opacity:.3}
+.air-hover{outline:2px solid #22ff66!important;outline-offset:2px}
+@media(max-width:480px){.row .pill:not(#modelChip){padding:0;width:36px;justify-content:center}#modelChip{max-width:30%}}
 [hidden]{display:none!important}
 @media(max-width:900px){
  aside{position:fixed;inset:0 auto 0 0;z-index:20;width:min(300px,84vw);transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}
@@ -402,6 +424,10 @@ details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}detail
  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
  <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/></symbol>
+ <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></symbol>
+ <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10M12 9.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.6 14.6a1.5 1.5 0 0 1 2.4-1.8L9 15"/></symbol>
+ <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+ <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
@@ -448,6 +474,7 @@ details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}detail
      <button class="pill" id="modelChip" type="button"><svg class="i"><use href="#i-chip"/></svg><span id="chipText">Choose model</span></button>
      <button class="pill" id="thinkBtn" type="button" aria-pressed="false" aria-label="Think"><svg class="i"><use href="#i-bulb"/></svg><span class="pl">Think</span></button>
      <button class="pill" id="micBtn" type="button" aria-label="Speak instead of typing" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg></button>
+     <button class="pill" id="kbBtn" type="button" aria-label="Flying keyboard" aria-pressed="false"><svg class="i"><use href="#i-keyboard"/></svg></button>
      <button class="pill" id="attachBtn" type="button" aria-label="Add a picture"><svg class="i"><use href="#i-image"/></svg></button>
      <input type="file" id="attachInput" accept="image/*" multiple hidden>
      <button class="pill" id="toolsBtn" type="button" aria-label="More tools" aria-expanded="false"><svg class="i"><use href="#i-plus"/></svg></button>
@@ -456,6 +483,7 @@ details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}detail
       <button type="button" id="gameBtn"><svg class="i"><use href="#i-game"/></svg><span><b>Game Studio</b><small>Make 3D games</small></span></button>
       <button type="button" id="modelBtn"><svg class="i"><use href="#i-cube"/></svg><span><b>Model Studio</b><small>Make 3D models</small></span></button>
       <button type="button" id="handBtn" aria-pressed="false"><svg class="i"><use href="#i-hand"/></svg><span><b>Hand Control</b><small>Camera, gestures and mood</small></span></button>
+      <button type="button" id="airBtn" aria-pressed="false"><svg class="i"><use href="#i-pointer"/></svg><span><b>Air control</b><small>Use Kestrel with your finger in the air, no touching</small></span></button>
       <button type="button" id="imagesBtn"><svg class="i"><use href="#i-image"/></svg><span><b>Images</b><small>Create a picture or find real photos</small></span></button>
       <button type="button" id="toolboxBtn"><svg class="i"><use href="#i-spark"/></svg><span><b>Toolbox</b><small>Notes, timer, calculator</small></span></button>
       <button type="button" id="brainMenuBtn"><svg class="i"><use href="#i-brain"/></svg><span><b>Brain</b><small>Memories, skills, knowledge</small></span></button>
@@ -603,6 +631,22 @@ details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}detail
  </div>
 </dialog>
 <div class="toast" id="toast" hidden></div>
+<div class="aircur" id="airCursor" hidden></div>
+<div class="kb" id="kb" hidden aria-label="Flying keyboard">
+ <video id="kbVideo" playsinline muted autoplay></video><canvas id="kbCanvas"></canvas>
+ <div class="kbbar" id="kbBar">
+  <span class="kbgrip"></span><b>Keyboard</b>
+  <button type="button" id="kbAir" class="kbb" aria-pressed="false"><svg class="i"><use href="#i-pointer"/></svg>Air</button>
+  <button type="button" id="kbRotL" class="kbb" aria-label="Rotate left"><svg class="i"><use href="#i-rotl"/></svg></button>
+  <button type="button" id="kbRotR" class="kbb" aria-label="Rotate right"><svg class="i"><use href="#i-rotr"/></svg></button>
+  <label class="kbs" aria-label="Size"><svg class="i"><use href="#i-expand"/></svg><input type="range" id="kbSize" min="0.45" max="1.6" step="0.05"></label>
+  <label class="kbs" aria-label="See-through"><svg class="i"><use href="#i-face"/></svg><input type="range" id="kbOp" min="0.25" max="1" step="0.05"></label>
+  <button type="button" id="kbReset" class="kbb">Reset</button>
+  <button type="button" id="kbClose" class="kbb" aria-label="Close keyboard"><svg class="i"><use href="#i-x"/></svg></button>
+ </div>
+ <div class="kbkeys" id="kbKeys"></div>
+ <span class="kbrot" id="kbRotH" aria-label="Drag to rotate"></span>
+</div>
 <dialog id="imgDlg" aria-label="Images">
  <h3>Images</h3>
  <p class="sub">Needs internet. Pictures are made by Pollinations; real photos come from Wikimedia Commons. Your words are sent to them.</p>
@@ -796,7 +840,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="19";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="20";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1661,6 +1705,7 @@ function updMini(){
 const GEST={"none":"No hand","hand":"Hand","pinch":"Pinch (A)","fist":"Fist (A)","open hand":"Open hand","peace":"Peace sign","pointing":"Pointing","thumbs up":"Thumbs up"};
 function onHand(st){
  try{handExtras(st)}catch{}
+ try{airFrame(st)}catch{}
  const label=GEST[st.gesture]||st.gesture;
  $("hLabel").textContent=st.seen?label+" · "+st.fingers+" fingers":"Show your hand";
  $("hMiniLabel").textContent=st.seen?label:"no hand";
@@ -2567,6 +2612,8 @@ const RU={
 "Kestrel double-checked this answer and fixed a mistake":"Kestrel перепроверил ответ и исправил ошибку","Double-checking the answer…":"Перепроверяю ответ…",
 "Add a picture":"Добавить картинку","Remove picture":"Убрать картинку","Your picture":"Твоя картинка","Online eyes":"Онлайн-глаза",
 "With internet and your OpenRouter key, photos go to a free online model that really sees pictures. Without it, Kestrel looks with its own on-phone helpers.":"С интернетом и ключом OpenRouter фото уходят бесплатной онлайн-модели, которая по-настоящему видит картинки. Без этого Kestrel смотрит своими помощниками на телефоне.",
+"Keyboard":"Клавиатура","Air":"Воздух","Air on":"Воздух вкл.","Reset":"Сброс","Flying keyboard":"Летающая клавиатура","Air control":"Управление в воздухе","Use Kestrel with your finger in the air, no touching":"Управляй Kestrel пальцем в воздухе, не касаясь экрана",
+"Rotate left":"Повернуть влево","Rotate right":"Повернуть вправо","Close keyboard":"Закрыть клавиатуру","Drag to rotate":"Тяни, чтобы повернуть","Size":"Размер","See-through":"Прозрачность",
 "Settings":"Настройки","Brain: off":"Мозг: выкл.","Choose brain":"Выбрать мозг","Change brain":"Сменить мозг","Brain: resting":"Мозг: отдыхает","Make game":"Сделать игру","Trophies":"Трофеи"
 };
 const RU_PAT=[[/^Thought for (\d+|a few) seconds?$/,"Думал $1 сек."],[/^Brain: (.+)$/,"Мозг: $1"],[/^(.+) is ready$/,"$1 готов"],[/^(.+) is resting while you play$/,"$1 отдыхает, пока ты играешь"],[/^Starting (\d+)%$/,"Запуск $1%"],
@@ -2590,6 +2637,142 @@ if(UI_RU){
   if(m.type==="attributes"){const el=m.target,v=el.getAttribute(m.attributeName);if(v){const r=trStr(v);if(r!=null&&r!==v)el.setAttribute(m.attributeName,r)}}}})
   .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
 }
+
+/* ================= Air control and the flying keyboard ================= */
+let airOn=false,airCur={x:innerWidth/2,y:innerHeight/2,down:false,downAt:0,start:null,moved:false,target:null,scrollEl:null,last:null,grab:null};
+const air=$("airCursor");
+function airUI(){$("airBtn").setAttribute("aria-pressed",String(airOn));$("kbAir").setAttribute("aria-pressed",String(airOn));$("kbAir").lastChild.textContent=airOn?"Air on":"Air";air.hidden=!airOn}
+async function airStart(){
+ if(airOn)return;
+ await startHand();
+ if(!handOn){toast(L("Air control needs the camera. Allow it and try again.","Для управления в воздухе нужна камера. Разреши её и попробуй снова."));return}
+ airOn=true;store.set("air",true);airUI();
+ if(tracker&&!tracker._kb){tracker.addCanvas($("kbCanvas"));tracker._kb=true}
+ $("kbVideo").srcObject=$("hSrc").srcObject;try{await $("kbVideo").play()}catch{}
+ toast(L("Air control on: your finger is the cursor, pinch to tap","Управление в воздухе: палец — курсор, сожми пальцы, чтобы нажать"));
+}
+function airStop(){airOn=false;store.set("air",false);airUI();stopHand()}
+$("airBtn").addEventListener("click",()=>airOn?airStop():airStart());
+function scrollableAt(el){while(el&&el!==document.body){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+4)return el;el=el.parentElement}return document.scrollingElement}
+function airTarget(x,y){air.style.display="none";const el=document.elementFromPoint(x,y);air.style.display="";return el}
+function airPress(el,x,y){
+ if(!el)return;
+ const key=el.closest("[data-kb]");if(key){kbPress(key.dataset.kb);return}
+ const field=el.closest("input,textarea,select");
+ if(field&&!field.disabled){if(field.tagName==="SELECT"){field.focus();return}field.focus();if(kbOpen())lastField=field;else openKB(field);return}
+ const clickable=el.closest("button,a,summary,label,[data-q],[data-open],[data-idea],.model,.gitem,.card,[role=tab]")||el;
+ clickable.click();
+}
+function airFrame(st){
+ if(!airOn)return;
+ if(!st.seen){air.classList.add("lost");if(airCur.down)airRelease();return}
+ air.classList.remove("lost");
+ // map the middle of the camera picture to the whole screen, smooth the jitter
+ const tx=Math.max(0,Math.min(1,(st.tipX-0.18)/0.64))*innerWidth,ty=Math.max(0,Math.min(1,(st.tipY-0.15)/0.6))*innerHeight;
+ const k=airCur.down?0.35:0.45;airCur.x+=(tx-airCur.x)*k;airCur.y+=(ty-airCur.y)*k;
+ air.style.transform="translate("+airCur.x+"px,"+airCur.y+"px)";
+ const el=airTarget(airCur.x,airCur.y);
+ const hov=el&&el.closest("button,a,[data-kb],input,textarea,summary,.model,label");
+ if(airCur.hover!==hov){if(airCur.hover)airCur.hover.classList.remove("air-hover");airCur.hover=hov;if(hov)hov.classList.add("air-hover")}
+ if(st.pinch&&!airCur.down){
+  airCur.down=true;airCur.downAt=performance.now();airCur.start={x:airCur.x,y:airCur.y};airCur.moved=false;airCur.target=el;air.classList.add("press");
+  const bar=el&&el.closest("#kbBar");
+  if(bar&&!el.closest("button,input")){const r=kbState;airCur.grab={x0:airCur.x,y0:airCur.y,kx:r.x,ky:r.y,rot:r.rot,roll:st.roll};}
+  else if(el&&el.closest("[data-kb]")){airPress(el,airCur.x,airCur.y);airCur.pressedKey=true}
+  else airCur.scrollEl=scrollableAt(el);
+ }else if(st.pinch&&airCur.down){
+  const dx=airCur.x-airCur.start.x,dy=airCur.y-airCur.start.y;
+  if(Math.hypot(dx,dy)>28)airCur.moved=true;
+  if(airCur.grab){const g=airCur.grab;kbState.x=g.kx+dx;kbState.y=g.ky+dy;let dr=(st.roll-g.roll)*180/Math.PI;dr=((dr+540)%360)-180;if(Math.abs(dr)>8)kbState.rot=Math.round(g.rot+dr);applyKB()}
+  else if(airCur.moved&&!airCur.pressedKey&&airCur.scrollEl&&airCur.last){airCur.scrollEl.scrollTop-=(airCur.y-airCur.last.y)*2.2}
+ }else if(!st.pinch&&airCur.down)airRelease();
+ airCur.last={x:airCur.x,y:airCur.y};
+}
+function airRelease(){
+ const was=airCur;air.classList.remove("press");
+ if(!was.moved&&!was.grab&&!was.pressedKey&&was.target)airPress(was.target,was.x,was.y);
+ if(was.grab)saveKB();
+ Object.assign(airCur,{down:false,grab:null,pressedKey:false,scrollEl:null,target:null});
+}
+
+/* keyboard */
+const KB_EN=[["`","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","q","w","e","r","t","y","u","i","o","p","[","]","\\"],["Caps","a","s","d","f","g","h","j","k","l",";","'","Enter"],["Shift","z","x","c","v","b","n","m",",",".","/","Shift"],["Lang","Left","Space","Right","Send"]];
+const KB_RU=[["ё","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","й","ц","у","к","е","н","г","ш","щ","з","х","ъ","\\"],["Caps","ф","ы","в","а","п","р","о","л","д","ж","э","Enter"],["Shift","я","ч","с","м","и","т","ь","б","ю",".","Shift"],["Lang","Left","Space","Right","Send"]];
+const SHIFT_EN={"`":"~","1":"!","2":"@","3":"#","4":"$","5":"%","6":"^","7":"&","8":"*","9":"(","0":")","-":"_","=":"+","[":"{","]":"}","\\":"|",";":":","'":"\"",",":"<",".":">","/":"?"};
+const SHIFT_RU={"1":"!","2":"\"","3":"№","4":";","5":"%","6":":","7":"?","8":"*","9":"(","0":")","-":"_","=":"+",".":",","\\":"/"};
+let kbState=Object.assign({x:Math.max(8,innerWidth/2-260),y:Math.max(60,innerHeight-360),rot:0,scale:Math.min(1,(innerWidth-16)/560),op:0.82,lang:UI_RU?"ru":"en"},store.get("kb",{}));
+let kbShift=false,kbCaps=false,lastField=null;
+const kbOpen=()=>!$("kb").hidden;
+const KEYLBL={Backspace:"⌫",Tab:"Tab",Caps:"Caps",Enter:"Enter",Shift:"Shift",Lang:"EN/RU",Left:"‹",Right:"›",Space:" ",Send:"Send"};
+function renderKB(){
+ const rows=kbState.lang==="ru"?KB_RU:KB_EN,up=kbShift!==kbCaps;
+ $("kbKeys").innerHTML=rows.map(r=>'<div class="kbrow">'+r.map(k=>{
+  const wide={Backspace:2,Tab:1.5,"\\":1.5,Caps:1.8,Enter:2.2,Shift:2.4,Lang:1.6,Space:7,Send:1.8,Left:1,Right:1}[k]||1;
+  let lab=KEYLBL[k]!=null?KEYLBL[k]:k;
+  if(KEYLBL[k]==null){const sh=kbState.lang==="ru"?SHIFT_RU:SHIFT_EN;lab=kbShift&&sh[k]?sh[k]:up?k.toUpperCase():k}
+  if(k==="Lang")lab=kbState.lang==="ru"?"RU":"EN";
+  return '<button type="button" class="kbk'+(KEYLBL[k]!=null?" fn":"")+((k==="Shift"&&kbShift)||(k==="Caps"&&kbCaps)?" on":"")+(k==="Send"?" send":"")+'" data-kb="'+esc(k)+'" style="flex:'+wide+'">'+esc(lab)+'</button>'}).join("")+'</div>').join("");
+}
+function applyKB(){const k=$("kb");k.style.left=kbState.x+"px";k.style.top=kbState.y+"px";k.style.transform="rotate("+kbState.rot+"deg) scale("+kbState.scale+")";k.style.setProperty("--kbop",kbState.op);$("kbSize").value=kbState.scale;$("kbOp").value=kbState.op}
+function saveKB(){store.set("kb",{x:kbState.x,y:kbState.y,rot:kbState.rot,scale:kbState.scale,op:kbState.op,lang:kbState.lang})}
+function targetField(){const f=lastField&&lastField.isConnected&&!lastField.disabled&&lastField.offsetParent!==null?lastField:$("input");return f}
+function insertText(t){
+ const f=targetField();if(f.disabled)return;
+ const a=f.selectionStart??f.value.length,b=f.selectionEnd??f.value.length;f.setRangeText(t,a,b,"end");f.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function kbPress(k){
+ const f=targetField(),sh=kbState.lang==="ru"?SHIFT_RU:SHIFT_EN;
+ if(k==="Shift"){kbShift=!kbShift;renderKB();return}
+ if(k==="Caps"){kbCaps=!kbCaps;renderKB();return}
+ if(k==="Lang"){kbState.lang=kbState.lang==="ru"?"en":"ru";saveKB();renderKB();return}
+ if(k==="Backspace"){const a=f.selectionStart??f.value.length,b=f.selectionEnd??a;if(a===b&&a>0)f.setRangeText("",a-1,a,"end");else f.setRangeText("",a,b,"end");f.dispatchEvent(new Event("input",{bubbles:true}));return}
+ if(k==="Left"||k==="Right"){const p=Math.max(0,Math.min(f.value.length,(f.selectionStart??0)+(k==="Left"?-1:1)));f.setSelectionRange(p,p);return}
+ if(k==="Space"){insertText(" ");return}
+ if(k==="Tab"){insertText("\t");return}
+ if(k==="Enter"){if(f===$("input"))insertText("\n");else{const form=f.closest("form");if(form)form.requestSubmit?form.requestSubmit():form.submit()}return}
+ if(k==="Send"){if(f===$("input")){send($("input").value)}else{const form=f.closest("form");if(form&&form.requestSubmit)form.requestSubmit()}return}
+ let ch=kbShift&&sh[k]?sh[k]:(kbShift!==kbCaps)?k.toUpperCase():k;
+ insertText(ch);if(kbShift){kbShift=false;renderKB()}
+}
+function openKB(field){
+ if(field)lastField=field;
+ // keep the iPhone keyboard away while the flying keyboard is open
+ for(const el of document.querySelectorAll("input[type=text],input:not([type]),textarea"))el.setAttribute("inputmode","none");
+ $("kb").hidden=false;renderKB();applyKB();
+ if(airOn){$("kbVideo").srcObject=$("hSrc").srcObject;$("kbVideo").play().catch(()=>{})}
+ $("kbBtn").setAttribute("aria-pressed","true");
+ // keep the keyboard on top of open windows (they live in the browser's top layer)
+ const host=[...document.querySelectorAll("dialog[open]")].pop()||document.body;if($("kb").parentNode!==host)host.appendChild($("kb"));if(air.parentNode!==host)host.appendChild(air);
+}
+function closeKB(){$("kb").hidden=true;for(const el of document.querySelectorAll("[inputmode=none]"))el.removeAttribute("inputmode");$("kbBtn").setAttribute("aria-pressed","false")}
+$("kbBtn").addEventListener("click",()=>kbOpen()?closeKB():openKB($("input")));
+$("kbClose").addEventListener("click",closeKB);
+$("kbAir").addEventListener("click",()=>airOn?airStop():airStart());
+$("kbRotL").addEventListener("click",()=>{kbState.rot-=15;applyKB();saveKB()});
+$("kbRotR").addEventListener("click",()=>{kbState.rot+=15;applyKB();saveKB()});
+$("kbReset").addEventListener("click",()=>{kbState.rot=0;kbState.scale=Math.min(1,(innerWidth-16)/560);kbState.x=Math.max(8,innerWidth/2-260*kbState.scale);kbState.y=Math.max(60,innerHeight-380);applyKB();saveKB()});
+$("kbSize").addEventListener("input",e=>{kbState.scale=+e.target.value;applyKB();saveKB()});
+$("kbOp").addEventListener("input",e=>{kbState.op=+e.target.value;applyKB();saveKB()});
+// touch: press keys without the button stealing focus from the text field
+$("kbKeys").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-kb]");if(!b)return;e.preventDefault();b.classList.add("down");kbPress(b.dataset.kb);setTimeout(()=>b.classList.remove("down"),120)});
+$("kbKeys").addEventListener("click",e=>{if(e.isTrusted)e.preventDefault()});
+document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches("input[type=text],input:not([type]),textarea")&&t.id!=="kbFake")lastField=t});
+// touch: drag the bar to move, drag the round handle to rotate
+(function(){
+ const bar=$("kbBar");let d=null;
+ bar.addEventListener("pointerdown",e=>{if(e.target.closest("button,input"))return;bar.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,kx:kbState.x,ky:kbState.y};e.preventDefault()});
+ bar.addEventListener("pointermove",e=>{if(!d)return;kbState.x=d.kx+e.clientX-d.x;kbState.y=d.ky+e.clientY-d.y;applyKB()});
+ const end=()=>{if(d){d=null;saveKB()}};bar.addEventListener("pointerup",end);bar.addEventListener("pointercancel",end);
+ const h=$("kbRotH");let r=null;
+ h.addEventListener("pointerdown",e=>{h.setPointerCapture(e.pointerId);const b=$("kb").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;r={cx,cy,a0:Math.atan2(e.clientY-cy,e.clientX-cx),rot:kbState.rot};e.preventDefault();e.stopPropagation()});
+ h.addEventListener("pointermove",e=>{if(!r)return;const a=Math.atan2(e.clientY-r.cy,e.clientX-r.cx);kbState.rot=Math.round(r.rot+(a-r.a0)*180/Math.PI);applyKB()});
+ const end2=()=>{if(r){r=null;saveKB()}};h.addEventListener("pointerup",end2);h.addEventListener("pointercancel",end2);
+})();
+// keep the keyboard and cursor above whatever window is open
+new MutationObserver(()=>{const host=[...document.querySelectorAll("dialog[open]")].pop()||document.body;if(!$("kb").hidden&&$("kb").parentNode!==host)host.appendChild($("kb"));if(air.parentNode!==host)host.appendChild(air)}).observe(document.body,{attributes:true,subtree:true,attributeFilter:["open"]});
+if(/[?&]airtest\b/.test(location.search))window.__air={frame:airFrame,on:()=>{airOn=true;airUI()},cur:airCur,kb:kbState};
+// camera always on: turn air control back on when Kestrel opens
+if(store.get("air",false))setTimeout(()=>airStart(),1200);
 
 renderAll();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
