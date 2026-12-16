@@ -1,29 +1,52 @@
-// Kestrel hand tracker: camera + hand landmarks + green lines + simple gestures.
+// Kestrel hand tracker v2: camera + hand landmarks + green lines + gestures + mood.
 // Everything runs on this device. Works offline once its files are saved.
 import { FilesetResolver, HandLandmarker, FaceLandmarker } from "./vision_bundle.mjs";
 
 const here = new URL(".", import.meta.url).href;
 const CONNECTIONS = HandLandmarker.HAND_CONNECTIONS;
 
-export async function createHandTracker({ gpu = false, video: givenVideo = null } = {}) {
-  const fileset = await FilesetResolver.forVisionTasks(here);
-  const landmarker = await HandLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: here + "hand_landmarker.task", delegate: gpu ? "GPU" : "CPU" },
-    runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: 0.5, minTrackingConfidence: 0.5
+// One Euro filter: very steady when the hand is still, still quick when it moves fast
+class OneEuro {
+  constructor(minCutoff = 1.0, beta = 0.02, dCutoff = 1.0) { this.minCutoff = minCutoff; this.beta = beta; this.dCutoff = dCutoff; this.x = null; this.dx = 0; this.t = 0; }
+  static a(cutoff, dt) { const r = 2 * Math.PI * cutoff * dt; return r / (r + 1); }
+  filter(v, t) {
+    if (this.x === null) { this.x = v; this.t = t; return v; }
+    const dt = Math.max(1e-3, (t - this.t) / 1000); this.t = t;
+    const dx = (v - this.x) / dt; this.dx += OneEuro.a(this.dCutoff, dt) * (dx - this.dx);
+    const cutoff = this.minCutoff + this.beta * Math.abs(this.dx);
+    this.x += OneEuro.a(cutoff, dt) * (v - this.x); return this.x;
+  }
+  reset() { this.x = null; this.dx = 0; }
+}
+
+async function makeLandmarker(fileset, delegate) {
+  return HandLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: here + "hand_landmarker.task", delegate },
+    runningMode: "VIDEO", numHands: 2,
+    minHandDetectionConfidence: 0.35, minHandPresenceConfidence: 0.35, minTrackingConfidence: 0.35
   });
+}
+
+export async function createHandTracker({ gpu = true, video: givenVideo = null } = {}) {
+  const fileset = await FilesetResolver.forVisionTasks(here);
+  let delegate = gpu ? "GPU" : "CPU", landmarker;
+  try { landmarker = await makeLandmarker(fileset, delegate); }
+  catch (e) { delegate = "CPU"; landmarker = await makeLandmarker(fileset, "CPU"); }
 
   // iPhone Safari only delivers camera frames to a video that is on the page, so use one that is
   const video = givenVideo || document.createElement("video");
   video.playsInline = true; video.muted = true; video.autoplay = true; video.setAttribute("playsinline", ""); video.setAttribute("muted", ""); video.setAttribute("autoplay", "");
   if (!video.isConnected) { video.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none"; document.body.appendChild(video); }
-  const state = { x: 0, y: 0, px: 0.5, py: 0.5, action: false, gesture: "none", seen: false, fingers: 0, landmarks: null, mood: "", face: false };
+
+  const state = { x: 0, y: 0, px: 0.5, py: 0.5, tipX: 0.5, tipY: 0.5, roll: 0, action: false, pinch: false, gesture: "none", seen: false, fingers: 0, landmarks: null, mood: "", face: false, fps: 0, engine: delegate, hands: 0 };
   let faceLm = null, frameNo = 0; const moods = [];
   async function enableFace() {
     if (faceLm) return;
-    faceLm = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: here + "face_landmarker.task", delegate: gpu ? "GPU" : "CPU" }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true });
+    try { faceLm = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: here + "face_landmarker.task", delegate }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true }); }
+    catch (e) { faceLm = await FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: here + "face_landmarker.task", delegate: "CPU" }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true }); }
   }
-  function readFace() {
-    let r = null; try { r = faceLm.detectForVideo(video, performance.now() + 0.5); } catch (e) { return; }
+  function readFace(ts) {
+    let r = null; try { r = faceLm.detectForVideo(video, ts); } catch (e) { return; }
     const cats = r && r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories;
     if (!cats) { state.face = false; return; }
     state.face = true;
@@ -39,93 +62,130 @@ export async function createHandTracker({ gpu = false, video: givenVideo = null 
     const count = {}; for (const x of moods) count[x] = (count[x] || 0) + 1;
     state.mood = Object.entries(count).sort((a, b2) => b2[1] - a[1])[0][0];
   }
+
   const listeners = new Set();
-  let stream = null, running = false, lastVideoTime = -1, lastSeen = 0, canvases = new Set();
+  let stream = null, running = false, lastVideoTime = -1, lastSeen = 0, canvases = new Set(), gpuErrors = 0;
+  const lmFilters = Array.from({ length: 21 }, () => [new OneEuro(1.4, 0.6), new OneEuro(1.4, 0.6), new OneEuro(1.4, 0.6)]);
+  const tipF = [new OneEuro(0.9, 1.8), new OneEuro(0.9, 1.8)];
+  let primary = null, gHist = [], pinchHist = [], fpsT = performance.now(), fpsN = 0;
 
   async function start() {
     if (running) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("NoCamera: this browser can't use the camera here");
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false }); }
+    catch (e) { if (/Overconstrained/i.test(e && e.name)) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); else throw e; }
     video.srcObject = stream;
     try { await video.play(); } catch (e) {}
-    // wait until real frames arrive (up to 6 seconds)
     const t0 = performance.now();
     while (video.readyState < 2 && performance.now() - t0 < 6000) await new Promise(r => setTimeout(r, 100));
     if (video.readyState < 2) throw new Error("NoFrames: the camera started but sent no picture");
-    running = true; requestAnimationFrame(loop);
+    running = true; schedule();
+  }
+  function schedule() {
+    if (!running) return;
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => { loop(); schedule(); });
+    else requestAnimationFrame(() => { loop(); schedule(); });
   }
   function stop() {
     running = false;
     if (stream) for (const t of stream.getTracks()) t.stop();
     stream = null; video.srcObject = null;
-    Object.assign(state, { x: 0, y: 0, action: false, gesture: "none", seen: false, landmarks: null });
+    Object.assign(state, { x: 0, y: 0, action: false, pinch: false, gesture: "none", seen: false, landmarks: null, hands: 0 });
     for (const c of canvases) c.getContext("2d").clearRect(0, 0, c.width, c.height);
-    emit();
+    resetFilters(); emit();
   }
+  function resetFilters() { for (const f of lmFilters) for (const g of f) g.reset(); tipF[0].reset(); tipF[1].reset(); primary = null; gHist = []; pinchHist = []; }
 
   const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  function read(lm) {
-    const wrist = lm[0], size = d(lm[0], lm[9]) || 0.1;
-    const ext = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([t, p]) => d(lm[t], wrist) > d(lm[p], wrist) * 1.12);
+  const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z) * 0.8);
+  const center = lm => ({ x: (lm[0].x + lm[9].x) / 2, y: (lm[0].y + lm[9].y) / 2 });
+  const spanOf = lm => { let x1 = 1, x2 = 0, y1 = 1, y2 = 0; for (const p of lm) { x1 = Math.min(x1, p.x); x2 = Math.max(x2, p.x); y1 = Math.min(y1, p.y); y2 = Math.max(y2, p.y); } return (x2 - x1) * (y2 - y1); };
+
+  // with two hands in view, keep following the same one (else the closest, biggest one)
+  function choose(all) {
+    if (all.length === 1) return all[0];
+    if (primary) { let best = null, bd = 1e9; for (const lm of all) { const c = center(lm), dd = Math.hypot(c.x - primary.x, c.y - primary.y); if (dd < bd) { bd = dd; best = lm; } } if (bd < 0.25) return best; }
+    return all.reduce((a, b) => spanOf(b) > spanOf(a) ? b : a);
+  }
+  function smooth(raw, t) { return raw.map((p, i) => ({ x: lmFilters[i][0].filter(p.x, t), y: lmFilters[i][1].filter(p.y, t), z: lmFilters[i][2].filter(p.z || 0, t) })); }
+  function stable(hist, v, n) { hist.push(v); if (hist.length > n) hist.shift(); const c = {}; for (const h of hist) c[h] = (c[h] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; }
+
+  function read(lm, raw, t) {
+    const wrist = lm[0], size = d(lm[0], lm[9]) || 0.1, size3 = d3(raw[0], raw[9]) || 0.1;
+    const ext = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([tp, p]) => d(lm[tp], wrist) > d(lm[p], wrist) * 1.12);
     const thumb = d(lm[4], lm[17]) > d(lm[3], lm[17]) * 1.08 && d(lm[4], lm[5]) > size * 0.45;
     const n = ext.filter(Boolean).length;
-    const pinch = d(lm[4], lm[8]) / size < 0.33;
+    // pinch: 3D distance on the raw points (quick), with hysteresis and a 2-frame check (no flicker)
+    const pr = d3(raw[4], raw[8]) / size3;
+    const want = state.pinch ? pr < 0.45 : pr < 0.27;
+    pinchHist.push(want); if (pinchHist.length > 2) pinchHist.shift();
+    if (pinchHist.every(Boolean)) state.pinch = true; else if (pinchHist.every(v => !v)) state.pinch = false;
     let g = "hand";
-    if (pinch && !ext[1]) g = "pinch";
+    if (state.pinch && !ext[1]) g = "pinch";
     else if (n === 0 && !thumb) g = "fist";
     else if (n === 0 && thumb && lm[4].y < wrist.y - size * 0.3) g = "thumbs up";
     else if (n >= 4) g = "open hand";
     else if (ext[0] && ext[1] && !ext[2] && !ext[3]) g = "peace";
     else if (ext[0] && !ext[1] && !ext[2] && !ext[3]) g = "pointing";
-    // palm centre controls movement (mirrored, like a mirror)
+    state.gesture = stable(gHist, g, 4);
     const cx = (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5, cy = (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5;
-    const dz = v => { const a = Math.abs(v); return a < 0.12 ? 0 : Math.sign(v) * Math.min(1, (a - 0.12) / 0.6); };
-    const tx = dz((0.5 - cx) / 0.22), ty = dz((0.5 - cy) / 0.2);
-    state.px = 1 - cx; state.py = cy; // mirrored, 0..1 across the picture
-    // air cursor: the point between thumb tip and index tip (it stays still when you pinch)
-    state.tipX = 1 - (lm[4].x + lm[8].x) / 2; state.tipY = (lm[4].y + lm[8].y) / 2;
-    const pr = d(lm[4], lm[8]) / size;
-    state.pinch = state.pinch ? pr < 0.42 : pr < 0.26;
-    // hand twist (for rotating things): angle of wrist -> middle knuckle, mirrored
+    const dz = v => { const a = Math.abs(v); return a < 0.1 ? 0 : Math.sign(v) * Math.min(1, (a - 0.1) / 0.55); };
+    state.x = dz((0.5 - cx) / 0.22); state.y = dz((0.5 - cy) / 0.2);
+    state.px = 1 - cx; state.py = cy;
+    // air cursor: between thumb tip and index tip (stays still while pinching), extra-smooth
+    state.tipX = tipF[0].filter(1 - (raw[4].x + raw[8].x) / 2, t); state.tipY = tipF[1].filter((raw[4].y + raw[8].y) / 2, t);
     state.roll = Math.atan2(lm[9].y - lm[0].y, -(lm[9].x - lm[0].x));
-    state.x += (tx - state.x) * 0.5; state.y += (ty - state.y) * 0.5;
-    state.gesture = g; state.fingers = n + (thumb ? 1 : 0);
-    state.action = g === "pinch" || g === "fist";
+    state.fingers = n + (thumb ? 1 : 0);
+    state.action = state.gesture === "pinch" || state.gesture === "fist";
   }
 
-  function draw(lm) {
+  function draw(lm, pinching) {
     for (const c of canvases) {
       const w = video.videoWidth || 640, h = video.videoHeight || 480;
       if (c.width !== w) { c.width = w; c.height = h; }
       const ctx = c.getContext("2d"); ctx.clearRect(0, 0, w, h);
       if (!lm) continue;
+      const lw = Math.max(3, w / 160);
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.shadowColor = "rgba(34,255,102,.9)"; ctx.shadowBlur = 10;
-      ctx.strokeStyle = "#22ff66"; ctx.lineWidth = Math.max(3, w / 140);
+      ctx.shadowColor = "rgba(34,255,102,.95)"; ctx.shadowBlur = lw * 4;
+      ctx.strokeStyle = "#22ff66"; ctx.lineWidth = lw;
       ctx.beginPath();
       for (const { start, end } of CONNECTIONS) { ctx.moveTo(lm[start].x * w, lm[start].y * h); ctx.lineTo(lm[end].x * w, lm[end].y * h); }
       ctx.stroke();
       ctx.shadowBlur = 0;
       for (let i = 0; i < lm.length; i++) {
-        const p = lm[i]; ctx.beginPath(); ctx.arc(p.x * w, p.y * h, [4, 8, 12, 16, 20].includes(i) ? w / 90 : w / 140, 0, Math.PI * 2);
-        ctx.fillStyle = [4, 8].includes(i) && state.gesture === "pinch" ? "#ffe14d" : "#ffffff"; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = "#0b8f3a"; ctx.stroke();
+        const p = lm[i], tip = [4, 8, 12, 16, 20].includes(i);
+        ctx.beginPath(); ctx.arc(p.x * w, p.y * h, tip ? lw * 2.2 : lw * 1.3, 0, Math.PI * 2);
+        ctx.fillStyle = (i === 4 || i === 8) && pinching ? "#ffe14d" : "#ffffff"; ctx.fill();
+        ctx.lineWidth = Math.max(1.5, lw / 2); ctx.strokeStyle = "#0b8f3a"; ctx.stroke();
       }
+      if (pinching) { const m = { x: (lm[4].x + lm[8].x) / 2 * w, y: (lm[4].y + lm[8].y) / 2 * h }; ctx.beginPath(); ctx.arc(m.x, m.y, lw * 4, 0, Math.PI * 2); ctx.strokeStyle = "#ffe14d"; ctx.lineWidth = lw; ctx.stroke(); }
     }
   }
 
   function loop() {
-    if (!running) return;
-    requestAnimationFrame(loop);
-    if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
+    if (!running || video.readyState < 2 || video.currentTime === lastVideoTime) return;
     lastVideoTime = video.currentTime;
+    const t = performance.now();
     let res = null;
-    try { res = landmarker.detectForVideo(video, performance.now()); } catch (e) { return; }
-    const lm = res && res.landmarks && res.landmarks[0];
-    if (faceLm && (++frameNo % 3 === 0)) readFace();
-    if (lm) { lastSeen = performance.now(); state.seen = true; state.landmarks = lm; read(lm); }
-    else if (performance.now() - lastSeen > 300) { Object.assign(state, { x: 0, y: 0, action: false, gesture: "none", seen: false, landmarks: null }); }
-    draw(lm || null);
+    try { res = landmarker.detectForVideo(video, t); gpuErrors = 0; }
+    catch (e) {
+      // if the graphics chip keeps failing, switch to the processor
+      if (delegate === "GPU" && ++gpuErrors > 5) { delegate = "CPU"; state.engine = "CPU"; makeLandmarker(fileset, "CPU").then(l => { try { landmarker.close(); } catch (e2) {} landmarker = l; }); }
+      return;
+    }
+    fpsN++; if (t - fpsT > 1000) { state.fps = Math.round(fpsN * 1000 / (t - fpsT)); fpsN = 0; fpsT = t; }
+    if (faceLm && (++frameNo % 3 === 0)) readFace(t + 0.5);
+    const all = (res && res.landmarks) || [];
+    state.hands = all.length;
+    const raw = all.length ? choose(all) : null;
+    if (raw) {
+      if (!state.seen || t - lastSeen > 400) resetFilters();
+      lastSeen = t; state.seen = true; primary = center(raw);
+      const lm = smooth(raw, t); state.landmarks = lm; read(lm, raw, t); draw(lm, state.pinch);
+    } else {
+      if (t - lastSeen > 250) { Object.assign(state, { x: 0, y: 0, action: false, pinch: false, gesture: "none", seen: false, landmarks: null }); draw(null); }
+    }
     emit();
   }
   function emit() { for (const f of listeners) { try { f(state); } catch (e) {} } }
