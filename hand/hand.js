@@ -1,4 +1,4 @@
-// Kestrel hand tracker v3: camera + hand landmarks + green lines + gestures + mood.
+// Kestrel hand tracker v4: camera + hand landmarks + green lines + gestures + mood.
 // Everything runs on this device. Works offline once its files are saved.
 import { FilesetResolver, HandLandmarker, FaceLandmarker } from "./vision_bundle.mjs";
 
@@ -65,7 +65,7 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
 
   const listeners = new Set();
   let stream = null, running = false, lastVideoTime = -1, lastSeen = 0, canvases = new Set(), gpuErrors = 0;
-  let epoch=0,lastInfer=-Infinity,interval=42,switching=false,frameId=null,frameKind='';
+  let epoch=0,lastInfer=-Infinity,interval=32,switching=false,frameId=null,frameKind='';
   const lmFilters = Array.from({ length: 21 }, () => [new OneEuro(1.4, 0.6), new OneEuro(1.4, 0.6), new OneEuro(1.4, 0.6)]);
   const tipF = [new OneEuro(1.7, 2.5), new OneEuro(1.7, 2.5)];
   let primary = null, gHist = [], pinchHist = [], fpsT = performance.now(), fpsN = 0;
@@ -73,18 +73,21 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
   async function start() {
     if (running) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("NoCamera: this browser can't use the camera here");
+    const run=++epoch;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: false }); }
     catch (e) { if (/Overconstrained/i.test(e && e.name)) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); else throw e; }
+    if(run!==epoch||document.hidden){stop();return}
     video.srcObject = stream;
     try { await video.play(); } catch (e) {}
     const t0 = performance.now();
-    while (video.readyState < 2 && performance.now() - t0 < 6000) await new Promise(r => setTimeout(r, 100));
+    while (run===epoch && video.readyState < 2 && performance.now() - t0 < 6000) await new Promise(r => setTimeout(r, 100));
+    if(run!==epoch)return;
     if (video.readyState < 2) {stop();throw new Error("NoFrames: the camera started but sent no picture");}
-    running = true; lastVideoTime=-1; lastInfer=-Infinity; lastSeen=0; fpsN=0; fpsT=performance.now(); resetFilters(); schedule(++epoch);
+    running = true; lastVideoTime=-1; lastInfer=-Infinity; lastSeen=0; fpsN=0; fpsT=performance.now(); resetFilters(); interval=32; schedule(run);
   }
   function schedule(run) {
     if (!running || run!==epoch) return;
-    const next=()=>{if(!running||run!==epoch)return;loop();schedule(run)};
+    const next=()=>{if(!running||run!==epoch)return;try{loop()}finally{schedule(run)}};
     if(video.requestVideoFrameCallback){frameKind="video";frameId=video.requestVideoFrameCallback(next);}
     else{frameKind="raf";frameId=requestAnimationFrame(next);}
   }
@@ -92,12 +95,12 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
     running=false; ++epoch;
     if(frameId!==null){try{if(frameKind==="video")video.cancelVideoFrameCallback?.(frameId);else cancelAnimationFrame(frameId)}catch{}frameId=null;}
     if(stream)for(const t of stream.getTracks())t.stop();
-    stream=null;video.srcObject=null;faceActive=false;
+    stream=null;video.srcObject=null;faceActive=false;moods.length=0;
     Object.assign(state,{x:0,y:0,action:false,pinch:false,gesture:"none",seen:false,tracked:false,landmarks:null,hands:0,allLandmarks:[],face:false,mood:"",fps:0});
     for(const c of canvases)c.getContext("2d").clearRect(0,0,c.width,c.height);
     resetFilters();emit();
   }
-  function resetFilters() { for (const f of lmFilters) for (const g of f) g.reset(); tipF[0].reset(); tipF[1].reset(); primary = null; gHist = []; pinchHist = []; }
+  function resetFilters() { for (const f of lmFilters) for (const g of f) g.reset(); tipF[0].reset(); tipF[1].reset(); primary = null; gHist = []; pinchHist = []; state.pinch=false; }
 
   const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z) * 0.8);
@@ -122,15 +125,17 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
     const pr = d3(raw[4], raw[8]) / size3;
     const want = state.pinch ? pr < 0.43 : pr < 0.25;
     pinchHist.push(want); if (pinchHist.length > 2) pinchHist.shift();
-    if (pinchHist.every(Boolean)) state.pinch = true; else if (pinchHist.every(v => !v)) state.pinch = false;
+    if (pinchHist.length===2 && pinchHist.every(Boolean)) state.pinch = true; else if (pinchHist.every(v => !v)) state.pinch = false;
     let g = "hand";
-    if (state.pinch && !ext[1]) g = "pinch";
+    if (state.pinch) g = "pinch";
     else if (n === 0 && !thumb) g = "fist";
     else if (n === 0 && thumb && lm[4].y < wrist.y - size * 0.3) g = "thumbs up";
     else if (n >= 4) g = "open hand";
     else if (ext[0] && ext[1] && !ext[2] && !ext[3]) g = "peace";
     else if (ext[0] && !ext[1] && !ext[2] && !ext[3]) g = "pointing";
-    state.gesture = stable(gHist, g, 4);
+    state.gesture = stable(gHist, g, 3);
+    if(state.pinch)state.gesture="pinch";
+    else if(state.gesture==="pinch")state.gesture=g;
     const cx = (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5, cy = (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5;
     const dz = v => { const a = Math.abs(v); return a < 0.1 ? 0 : Math.sign(v) * Math.min(1, (a - 0.1) / 0.55); };
     state.x = dz((0.5 - cx) / 0.22); state.y = dz((0.5 - cy) / 0.2);
@@ -139,7 +144,7 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
     state.tipX = tipF[0].filter(1 - raw[8].x, t); state.tipY = tipF[1].filter(raw[8].y, t);
     state.roll = Math.atan2(lm[9].y - lm[0].y, -(lm[9].x - lm[0].x));
     state.fingers = n + (thumb ? 1 : 0);
-    state.action = state.gesture === "pinch" || state.gesture === "fist";
+    state.action = state.pinch || (gHist.length>=2 && state.gesture==="fist");
   }
 
   function draw(lm,pinching,others=[]) {
@@ -160,18 +165,18 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
 
   function loop() {
     if(!running||document.hidden||video.readyState<2||video.currentTime===lastVideoTime||switching)return;
-    const t=performance.now();if(t-lastInfer<interval)return;
+    const t=performance.now();if(t-lastInfer+2<interval)return;
     lastVideoTime=video.currentTime;lastInfer=t;
     let res;
     try{res=landmarker.detectForVideo(video,t);gpuErrors=0}
     catch(e){
-      Object.assign(state,{seen:false,tracked:false,pinch:false,action:false,landmarks:null,hands:0});draw(null,false);emit();
+      resetFilters();Object.assign(state,{x:0,y:0,seen:false,tracked:false,pinch:false,action:false,gesture:"none",landmarks:null,allLandmarks:[],hands:0});draw(null,false);emit();
       if(delegate==="GPU"&&++gpuErrors>3&&!switching){
         switching=true;makeLandmarker(fileset,"CPU").then(l=>{try{landmarker.close()}catch{}landmarker=l;delegate="CPU";state.engine="CPU";gpuErrors=0;resetFilters()}).catch(()=>{gpuErrors=0}).finally(()=>{switching=false});
       }
       return;
     }
-    const cost=performance.now()-t;interval=Math.min(110,Math.max(34,interval*0.8+Math.max(34,cost*1.4)*0.2));
+    const cost=performance.now()-t;interval=Math.min(110,Math.max(32,interval*0.8+Math.max(32,cost*1.4)*0.2));
     fpsN++;if(t-fpsT>1000){state.fps=Math.round(fpsN*1000/(t-fpsT));fpsN=0;fpsT=t}
     if(faceActive&&faceLm&&++frameNo%8===0)readFace(t+0.5);
     const all=(res&&res.landmarks||[]).filter(l=>l.length===21);
@@ -179,11 +184,11 @@ export async function createHandTracker({ gpu = true, video: givenVideo = null }
     const raw=all.length?choose(all):null;
     if(raw){
       const c=center(raw);
-      if(!state.seen||t-lastSeen>250||(primary&&Math.hypot(c.x-primary.x,c.y-primary.y)>0.26)){resetFilters();state.pinch=false}
+      if(!state.seen||t-lastSeen>180||(primary&&Math.hypot(c.x-primary.x,c.y-primary.y)>0.26)){resetFilters();state.pinch=false}
       lastSeen=t;state.seen=true;primary=c;
       const lm=smooth(raw,t);state.landmarks=lm;read(lm,raw,t);draw(lm,state.pinch,all.filter(x=>x!==raw));
     }else{
-      state.pinch=false;state.action=false;state.x=0;state.y=0;pinchHist=[];
+      state.pinch=false;state.action=false;state.x=0;state.y=0;pinchHist=[];gHist=[];
       if(t-lastSeen>120){Object.assign(state,{seen:false,gesture:"none",landmarks:null});draw(null,false)}
     }
     emit();

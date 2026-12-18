@@ -1,7 +1,7 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v14";
-const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js"];
+const VERSION = "kestrel-site-v26";
+const CORE = ["./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js", "./ultra4.js", "./hand/orbit.js"];
 // Saved too when possible, so hand control works offline (about 23 MB).
 const EXTRA = ["./hand/hand.js", "./hand/vision_bundle.mjs", "./hand/vision_wasm_internal.js", "./hand/vision_wasm_internal.wasm", "./hand/hand_landmarker.task", "./hand/face_landmarker.task", "./hand/see.js", "./hand/efficientnet_lite0.tflite", "./hand/efficientdet_lite0.tflite",
   "./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/lang/rus.traineddata.gz", "./ocr/lang/eng.traineddata.gz", "./export/USDZExporter.js", "./export/GLTFExporter.js", "./export/fflate.module.js"];
@@ -40,7 +40,7 @@ self.addEventListener("fetch", e => {
       // Newest page when online, saved page when offline.
       e.respondWith(
         fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(res => {
-          if (res.ok) caches.open(VERSION).then(c => c.put("./index.html", res.clone()));
+          if (res.ok) { const copy=res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); }
           return res;
         }).catch(() => caches.match("./index.html"))
       );
