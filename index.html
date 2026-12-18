@@ -33,7 +33,7 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:8px}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.app{display:flex;height:100dvh}
+.app{display:flex;height:100vh;height:100dvh;min-height:0}
 /* sidebar */
 aside{width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;font:600 19px "Source Serif 4",serif}
@@ -871,7 +871,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="22";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="23";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1391,8 +1391,9 @@ function brainName0(){const m=MODELS.find(x=>x.id===cfg.model);return m?m.name:"
 async function wakeBrain(){
  if(engine||!brainResting||!cfg.model)return !!engine;
  brainResting=false;
+ if(isPhone){const fr=$("gFrame");if(fr&&fr.hasAttribute("srcdoc"))fr.removeAttribute("srcdoc");disposeViewer()}
  const ok=await startModel(cfg.model,true);
- if(!ok)throw new Error("Couldn't wake "+brainName0()+". Tap Choose brain and start it again.");
+ if(!ok){brainResting=true;throw new Error("Couldn't wake "+brainName0()+". Tap Choose brain and start it again.")}
  return true;
 }
 async function askBrain(messages,opts,onTok){
@@ -1402,7 +1403,7 @@ async function askBrain(messages,opts,onTok){
  if(opts.schema&&!engine.online)req.response_format={type:"json_object",schema:JSON.stringify(opts.schema)};
  if(!engine.online&&isPhone)req.max_tokens=Math.min(req.max_tokens,1300);
  const stream=await engine.chat.completions.create(req);let out="";
- for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(onTok)onTok(out.length);if(out.length>200&&out.length%5<2){const cut=loopCut(out);if(cut!==null){out=cut;try{engine.interruptGenerate()}catch{}break}}if(gStopFlag){try{engine.interruptGenerate()}catch{}}}
+ for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(onTok)onTok(out.length);if(!opts.schema&&out.length>200&&out.length%5<2){const cut=loopCut(out);if(cut!==null){out=cut;try{engine.interruptGenerate()}catch{}break}}if(gStopFlag){try{engine.interruptGenerate()}catch{}throw new Error("Stopped")}}
  return out;
 }
 
@@ -1444,7 +1445,7 @@ async function runGame(g,flags){
  fr.srcdoc=buildDoc(g,Object.assign({},flags,{run,lowGfx:lowGfx()}));
  if(!flags.autotest)return Promise.resolve({type:"ok"});
  return new Promise(res=>{
-  const t=setTimeout(()=>{if(gWait&&gWait.run===run){gWait=null;res({type:"timeout"})}},9000);
+  const t=setTimeout(()=>{if(gWait&&gWait.run===run){gWait=null;res({type:"timeout"})}},isPhone?16000:9000);
   gWait={run,res:d=>{clearTimeout(t);res(d)}};
  });
 }
@@ -1472,13 +1473,13 @@ function offerFix(msg){
 function brainName(){const m=MODELS.find(x=>x.id===cfg.model);return engine&&m?m.name:""}
 function strongBrain(){return !!engine&&(engine.online||["Qwen3-4B-q4f16_1-MLC","Qwen3-8B-q4f16_1-MLC","DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC"].includes(cfg.model))}
 function studioUI(){
- const n=brainName();
+ const n=brainName()||(brainResting?brainName0()+" (resting)":"");
  $("stDot").classList.toggle("on",!!engine);
  $("stBrain").textContent=n?"Brain: "+n:loading?"Brain: starting…":"Brain: off";
  $("stBrainBtn").textContent=n?"Change brain":"Choose brain";
  $("mQuick").setAttribute("aria-pressed",String(gMode==="quick"));$("mCode").setAttribute("aria-pressed",String(gMode==="code"));
  $("gHint").textContent=gMode==="quick"
-  ?(engine?"Kestrel designs the game and the built-in 3D engine builds it. Always works, even offline with Mini.":"No brain is on, so Kestrel uses its game templates. Turn on a brain for games made from your words.")
+  ?((engine||brainResting)?"Your local AI designs a custom game, then the 3D engine builds and tests it.":"Choose a local brain to generate a game. No API key needed.")
   :(!engine?"Code mode needs a brain. Choose one first.":strongBrain()?"Kestrel writes the whole game, test-plays it, and fixes its own bugs (up to 3 tries).":"This brain is small, so Code mode may fail. Quick mode always works. DeepSeek is best for Code mode.");
  $("gMake").textContent=busy?"Working…":"Make game";$("gMake").disabled=busy;$("gStop").hidden=!busy;
  const on=!!G&&!busy;
@@ -1500,52 +1501,56 @@ function renderGames(){
 function saveGame(g){g.updated=Date.now();games=[g,...games.filter(x=>x.id!==g.id)].slice(0,30);store.set("games",games)}
 function setBusy(v){busy=v;gStopFlag=false;studioUI();updateSend()}
 
-/* Quick mode: design → check → test → play */
+/* Compact structured game plans fit tiny local models. The engine executes data, not generated code. */
+const SMALL_GAME_SCHEMA={type:"object",properties:{title:{type:"string"},genre:{type:"string",enum:GENRES},theme:{type:"string",enum:THEMES},player:{type:"string",enum:["ball","cube","ship","car","robot"]},enemy:{type:"string",enum:["cube","ball","spike","ghost","rock"]},item:{type:"string",enum:["coin","gem","star"]},items:{type:"integer"},enemies:{type:"integer"},difficulty:{type:"integer"},route:{type:"string",enum:["straight","zigzag","spiral"]},platforms:{type:"integer"}},required:["title","genre","theme","player","enemy","item","items","enemies","difficulty","route","platforms"]};
+function gamePlan(base,p){
+ if(!p||!GENRES.includes(p.genre)||!THEMES.includes(p.theme)||typeof p.title!=="string")throw Error("Incomplete game plan");
+ const n=(v,min,max,d)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.round(v))):d;
+ const one=(v,a,d)=>a.includes(v)?v:d;
+ const g=JSON.parse(JSON.stringify(base));
+ g.title=p.title.slice(0,40)||base.title;g.genre=p.genre;g.theme=p.theme;
+ g.player.shape=one(p.player,["ball","cube","ship","car","robot"],g.player.shape);
+ g.enemies.shape=one(p.enemy,["cube","ball","spike","ghost","rock"],g.enemies.shape);
+ g.items.shape=one(p.item,["coin","gem","star"],g.items.shape);
+ g.items.count=n(p.items,0,50,g.items.count);g.enemies.count=n(p.enemies,0,20,g.enemies.count);
+ g.difficulty=n(p.difficulty,1,10,g.difficulty);g.world.route=one(p.route,["straight","zigzag","spiral"],"zigzag");
+ g.world.platforms=n(p.platforms,5,24,12);
+ if(g.genre!==base.genre){g.goal={type:g.genre==="maze"||g.genre==="platformer"?"reach_exit":g.genre==="collect"?"collect_all":"score",target:0,seconds:0};}
+ if(g.genre==="platformer"){g.player.jump=true;g.goal={type:"reach_exit",target:0,seconds:0};}
+ return g;
+}
+function compactGame(g){return {title:g.title,genre:g.genre,theme:g.theme,player:g.player.shape,enemy:g.enemies.shape,item:g.items.shape,items:g.items.count,enemies:g.enemies.count,difficulty:g.difficulty,route:g.world.route||"zigzag",platforms:g.world.platforms||12}}
 async function quickLoop(idea,change){
  setBusy(true);stepsReset();
  try{
   await libs();
+  if(!engine&&brainResting){step("Waking your local AI…","now");await wakeBrain()}
+  if(!engine){step("Choose and start a local model first. No game template was substituted.","fail");return}
+  const request=String(change||idea||"").slice(0,800);
   const guess=guessSpec(change?G.idea+". "+change:idea);
-  let spec=null,fixes=[];
-  if(!engine){
-   step("No brain on: using Kestrel's game templates","now");
-   spec=change?Object.assign({},G.spec,guessChanges(G.spec,change)):guess;
-  }else{
-   const li=step(change?"Kestrel is changing the design…":"Kestrel is designing your game…","now");
-   const msgs=[{role:"system",content:SPEC_SYS},{role:"user",content:EX_IDEA},{role:"assistant",content:JSON.stringify(EX_SPEC)},
-    {role:"user",content:change?"Current game:\n"+JSON.stringify(stripSpec(G.spec))+"\nChange request: "+change+"\nReply with the full updated JSON.":idea}];
-   let txt="",err="";
-   for(let attempt=1;attempt<=2&&!spec;attempt++){
-    try{txt=await askBrain(attempt===1?msgs:[...msgs,{role:"assistant",content:txt.slice(0,1500)},{role:"user",content:"That was not valid JSON ("+err+"). Reply with only the corrected JSON object."}],{schema:GAME_SCHEMA,max:700},n=>{li.textContent=(change?"Changing the design… ":"Designing your game… ")+n+" letters"});
-     spec=parseJSON(txt);
-    }catch(e){err=String(e&&e.message||e);if(gStopFlag)throw new Error("Stopped");if(attempt===1)step("Kestrel made a mistake in the design and is fixing it","fix")}
-   }
-   if(!spec){step("Kestrel couldn't fix the design, so it used a template","fix");spec=change?G.spec:guess}
-   step("Checking the design","now");
-   if(!change){
-    if(guess._hit.genre&&spec.genre!==guess.genre){fixes.push("game type");spec.genre=guess.genre}
-    if(guess._hit.theme&&spec.theme!==guess.theme){fixes.push("world");spec.theme=guess.theme}
-   }
-   for(const k of ["player","enemies","items","goal","world"])spec[k]=Object.assign({},guess[k],spec[k]||{});
-   if(spec.genre==="maze"&&spec.goal.type==="collect_all"&&!spec.items.count)spec.items.count=6;
-   if(spec.player&&spec.player.lives<1){spec.player.lives=3;fixes.push("lives")}
-   if(fixes.length)step("Kestrel fixed: "+fixes.join(", "),"fix");
+  const base=change?Object.assign({},G.spec,guessChanges(G.spec,change)):guess;
+  const li=step("AI is creating your game plan…","now");
+  const sys="Design a playable 3D mini-game. Return one compact JSON object only. Genres: collect, maze, shooter, runner, racing, platformer, snake. Choose the theme, player, enemy, collectible, item and enemy counts, difficulty 1-10, route straight/zigzag/spiral, and number of platforms 5-24. For Roblox obby or parkour use platformer. Match the user's language and requested details. For editing retain unchanged fields.";
+  const seed=compactGame(base);let spec=null,err="";
+  for(let a=0;a<2&&!spec;a++){
+   if(gStopFlag)throw Error("Stopped");
+   try{const txt=await askBrain([{role:"system",content:sys},{role:"user",content:"Starting plan: "+JSON.stringify(seed)+"\nRequest: "+request+(a?"\nReturn valid complete JSON only.":"")}],{schema:SMALL_GAME_SCHEMA,max:420,temperature:a?0.15:0.4},n=>{li.textContent="AI is designing… "+n+" characters"});spec=gamePlan(base,parseJSON(txt));}
+   catch(e){err=String(e.message||e);if(gStopFlag)throw Error("Stopped");if(!a)step("Retrying incomplete AI plan…","fix")}
   }
+  if(!spec)throw Error("The model could not generate a valid game plan. Try a shorter prompt or another local model. "+err.slice(0,100));
+  if(!change&&guess._hit.genre&&spec.genre!==guess.genre){spec.genre=guess.genre;spec.goal=guess.goal;}
+  if(spec.genre==="platformer"){spec.player.jump=true;spec.goal={type:"reach_exit",target:0,seconds:0};}
+  if(!change&&guess._hit.theme)spec.theme=guess.theme;
+  if(!change&&/roblox|obby|parkour|паркур|роблокс/i.test(request)){spec.genre="platformer";spec.player.jump=true;spec.goal={type:"reach_exit",target:0,seconds:0}}
   spec=stripSpec(spec);
-  if(change&&G&&G.spec&&G.spec.playerModel)spec.playerModel=G.spec.playerModel;
-  else if(pendingPlayer){spec.playerModel=pendingPlayer;step("Your model "+pendingPlayer.name+" is the player","done");pendingPlayer=null}
-  let g={id:change?G.id:uid(),mode:"quick",idea:change?G.idea+". "+change:idea,title:String(spec.title||guess.title).slice(0,40),spec};
-  step(isPhone?"Building the game":"Test-playing the game","now");
-  let r=isPhone?{type:"ok"}:await testGame(g);
-  if(r.type!=="ok"){
-   step("Found a problem: "+(r.msg||"the game didn't start")+". Fixing it","fix");
-   g.spec=stripSpec(Object.assign({},guess,{title:g.title}));r=await testGame(g);
-  }
-  if(r.type==="timeout"){step("This browser couldn't start 3D games. Try Safari on iOS 26, or Chrome","fail");return}
-  if(r.type!=="ok"){step("The game still won't start: "+(r.msg||""),"fail");return}
-  G=g;saveGame(G);step("Ready! Tap Play","now");stepsDone();
-  runGame(G,{});
- }catch(e){step(String(e&&e.message||e)==="Stopped"?"Stopped":"Something went wrong: "+(e&&e.message||e),"fail")}
+  if(change&&G.spec.playerModel)spec.playerModel=G.spec.playerModel;
+  else if(pendingPlayer){spec.playerModel=pendingPlayer;pendingPlayer=null}
+  const g={id:change?G.id:uid(),mode:"quick",idea:change?G.idea+". "+change:idea,title:spec.title,spec};
+  step("Testing the generated game…","now");const result=await testGame(g);
+  if(result.type!=="ok")throw Error("The 3D engine did not start: "+(result.msg||result.type));
+  if(gStopFlag)throw Error("Stopped");
+  G=g;saveGame(G);step("Ready! Tap Play","done");await runGame(G,{});
+ }catch(e){step(String(e.message||e),"fail")}
  finally{setBusy(false)}
 }
 function stripSpec(s){const o=Object.assign({},s);delete o._hit;return o}
@@ -1568,9 +1573,10 @@ function guessChanges(spec,change){
 
 /* Code mode: write → test → fix (3 tries) → play */
 async function codeLoop(change,crashMsg){
- if(!engine){openModels();return}
+ if(!engine&&!brainResting){openModels();return}
  setBusy(true);if(!crashMsg)stepsReset();
  try{
+  if(!engine)await wakeBrain();
   await libs();
   const idea=$("gIdea").value.trim()||(G&&G.idea)||"";
   let code="",title=change||crashMsg?G.title:titleFrom(idea);
@@ -2383,6 +2389,8 @@ function routeSkills(q){
  const t=String(q).toLowerCase(),thinkable=/qwen3/i.test(cfg.model||"")||(engine&&engine.online);
  if(/\d\s*[-+*\/^=×÷]\s*\d|[a-z]\s*[=^]\s*\d|уравнен|equation|solve|реши|задач|вычисл|calculate|fraction|дроб|процент|percent|корень|root|геометр|geometry|площад|area|периметр|скорост|speed|сколько будет|how much is/.test(t))
   return {names:["Step-by-step math","Checking the answer"],temp:0.2,think:thinkable,double:true,extra:"This is a math or homework question. Solve it step by step, one step per line, with formulas in LaTeX between $ signs. At the end, check the answer (for example by putting it back into the problem) and write the final answer clearly in bold."};
+ if(/писател|литератур|роман|поэт|биограф|произведен|author|literature|novel|poet|biograph/.test(t))
+  return {names:["Literature and biography"],temp:0.25,think:false,double:false,extra:"Distinguish verified facts from interpretation. Do not invent dates, quotations, authors or book titles. Explain themes and historical context; acknowledge uncertainty."};
  if(/code|program|python|javascript|html|css|java\b|c\+\+|функци|код|программ|скрипт|script|bug|error|ошибк.*код/.test(t))
   return {names:["Careful code"],temp:0.2,think:false,double:false,extra:"This is a programming question. Give complete, working code in one code block, with short comments, then a brief explanation of how it works."};
  if(/translate|перевед|переведи|по-английск|на английск|in english|на русск|по-русск/.test(t))
@@ -2402,6 +2410,24 @@ const PARTS_SYS="You build 3D models out of simple parts for the Kestrel Model S
 const P_EX_IDEA="a table lamp";
 const P_EX={name:"Cozy Lamp",parts:[{shape:"cylinder",color:"gray",x:0,y:0.1,z:0,w:1,h:0.2,d:1,rx:0,ry:0,rz:0,glow:false},{shape:"cylinder",color:"silver",x:0,y:1.2,z:0,w:0.12,h:2,d:0.12,rx:0,ry:0,rz:0,glow:false},{shape:"cone",color:"yellow",x:0,y:2.45,z:0,w:1.4,h:0.8,d:1.4,rx:180,ry:0,rz:0,glow:false},{shape:"ball",color:"white",x:0,y:2.15,z:0,w:0.4,h:0.4,d:0.4,rx:0,ry:0,rz:0,glow:true}]};
 function partsSchema(){const K=window.KestrelModels,n={type:"number"};return {type:"object",properties:{name:{type:"string"},parts:{type:"array",items:{type:"object",properties:{shape:{type:"string",enum:K.PART_SHAPES},color:{type:"string",enum:K.COLORS},x:n,y:n,z:n,w:n,h:n,d:n,rx:n,ry:n,rz:n,glow:{type:"boolean"}},required:["shape","color","x","y","z","w","h","d","rx","ry","rz","glow"]}}},required:["name","parts"]}}
+/* Compact mesh description: each row is shape color x y z width height depth [rx ry rz]. */
+const LOCAL_PART_SCHEMA={type:"object",properties:{name:{type:"string"},parts:{type:"array",items:{type:"string"}}},required:["name","parts"]};
+const LOCAL_PART_SYS="Create a NEW low-poly 3D object using 4-14 rows. JSON only: name, parts (array of strings). Each row: shape color x y z width height depth [rx ry rz]. Shapes: box ball cylinder cone ring capsule. Colors: red orange yellow lime green cyan blue navy purple pink white black gray brown gold silver. x right, y up, z front. Coordinates and sizes in units. Sizes positive. Rows must form the requested object; add symmetry and details. Rotation optional in degrees. Example chair: box brown 0 1 0 1 0.15 1. Use distinct positions for different parts. No code, no markdown. Match the user's description.";
+function decodeLocalParts(j,K){
+ if(!j||!Array.isArray(j.parts))throw Error("Missing parts");
+ const ps=[];
+ for(const row of j.parts.slice(0,18)){
+  if(typeof row!=="string")continue;
+  const t=row.trim().toLowerCase().split(/[\s,]+/),[shape,color]=t;
+  if(!K.PART_SHAPES.includes(shape)||!K.COLORS.includes(color)||![8,11].includes(t.length))continue;
+  const v=t.slice(2).map(Number);if(v.some(x=>!Number.isFinite(x))||v.slice(3,6).some(x=>x<=0||x>6)||v.slice(0,3).some(x=>Math.abs(x)>6))continue;
+  const [x,y,z,w,h,d,rx=0,ry=0,rz=0]=v;ps.push({shape,color,x,y,z,w,h,d,rx,ry,rz,glow:false});
+ }
+ if(ps.length<3||new Set(ps.map(p=>[p.x,p.y,p.z].join(","))).size<2)throw Error("Not enough distinct valid parts");
+ return {name:String(j.name||"New model").slice(0,40),parts:ps};
+}
+function compactParts(spec){return (spec.parts||[]).slice(0,10).map(p=>[p.shape,p.color,p.x,p.y,p.z,p.w,p.h,p.d,p.rx,p.ry,p.rz].map(x=>typeof x==="number"?Math.round(x*100)/100:x).join(" "))}
+
 let mv=null,mModels=store.get("models3d",[]),MCUR=null,mBusy=false;
 const REVIEW_SYS="You check 3D models that Kestrel made. Compare what the user asked for with what was made. Only suggest a change when something does not match the user's words or clearly looks bad. Use \"keep\" for everything that is fine. Reply with JSON only.";
 function reviewSchema(){const K=window.KestrelModels,keep=a=>["keep",...a];return {type:"object",properties:{matches:{type:"boolean"},
@@ -2491,7 +2517,7 @@ function mStep(text,cls){const items=$("mSteps").querySelectorAll("li.now");item
 let mMode="smart";
 function mUI(){
  $("mmSmart").setAttribute("aria-pressed",String(mMode==="smart"));$("mmFree").setAttribute("aria-pressed",String(mMode==="free"));
- $("mmHint").textContent=mMode==="smart"?"23 kinds of models with 16 accessories. Anything else is built from parts automatically when a brain is on.":
+ $("mmHint").textContent=mMode==="smart"?"With a local brain, new models are generated from geometry. No API key needed.":
   !engine&&!brainResting?"Free build needs a brain. Choose one first.":engine&&engine.online||["Qwen3-4B-q4f16_1-MLC","Qwen3-8B-q4f16_1-MLC"].includes(cfg.model)?"Kestrel builds anything from up to 30 parts, then fixes floating parts, size and colors.":"Kestrel builds anything from parts. Small brains make simple shapes; DeepSeek makes the best ones.";
  const n=brainName();
  $("msDot").classList.toggle("on",!!engine);$("msBrain").textContent=n?"Brain: "+n:brainResting?"Brain: resting":"Brain: off";$("msBrainBtn").textContent=n?"Change brain":"Choose brain";
@@ -2509,23 +2535,26 @@ async function makeModel(idea,change){
   const g=K.guess(change?MCUR.idea+" "+change:idea);
   const said=t=>{const s=" "+t.toLowerCase()+" ";return {kind:g.kind!=="robot"||/robot|робот/.test(s),colors:K.COLORS.filter(c=>s.includes(c))}};
   let spec=null;
-  const useParts=!change&&(engine||brainResting)&&(mMode==="free"||!K.hits(idea).kind);
-  if(change&&MCUR.spec.kind==="parts"){mStep("Free-build models can't be changed yet. Make a new one instead.","fail");return}
-  if(useParts){
-   if(isPhone)disposeViewer();
-   const li=mStep("Kestrel is building it from parts…","now");
-   let txt="";
-   for(let a=1;a<=2&&!spec;a++){
-    try{txt=await askBrain(a===1?[{role:"system",content:PARTS_SYS},{role:"user",content:P_EX_IDEA},{role:"assistant",content:JSON.stringify(P_EX)},{role:"user",content:idea}]:[{role:"system",content:PARTS_SYS},{role:"user",content:idea},{role:"assistant",content:txt.slice(0,1500)},{role:"user",content:"That was not valid JSON. Reply with only the corrected JSON object."}],{schema:partsSchema(),max:1400,temperature:0.4},n=>{li.textContent="Kestrel is building it from parts… "+n+" letters"});
-     const j=parseJSON(txt);if(Array.isArray(j.parts)&&j.parts.length)spec={name:j.name||idea.slice(0,30),parts:j.parts};}
-    catch(e){if(a===1)mStep("Kestrel made a mistake and is fixing it","fix")}
-   }
-   if(spec){const f=K.fixParts(spec.parts);spec.parts=f.parts;mStep(f.notes.length?"Quality check fixed: "+f.notes.join("; "):"Quality check: all parts fit together",f.notes.length?"fix":"done");
+  const useParts=(engine||brainResting)&&(!change||mMode==="free"||MCUR.spec.kind==="parts");
+   if(!engine&&!brainResting&&(mMode==="free"||!change)){mStep("Start a local AI model first. No template was substituted.","fail");return}
+   if(useParts){
+    if(isPhone)disposeViewer();
+    const li=mStep("AI is designing new 3D geometry…","now");
+    const request=change?"Original idea: "+MCUR.idea.slice(0,250)+"\nPrevious parts: "+JSON.stringify(compactParts(MCUR.spec))+"\nChange: "+change.slice(0,400):String(idea).slice(0,600);
+    let err="";
+    for(let a=0;a<2&&!spec;a++){
+     try{const txt=await askBrain([{role:"system",content:LOCAL_PART_SYS},{role:"user",content:request+(a?"\nUse at least four distinct valid rows. Return complete JSON only.":"")}],{schema:LOCAL_PART_SCHEMA,max:850,temperature:a?0.2:0.45},n=>{li.textContent="Creating geometry… "+n+" characters"});spec=decodeLocalParts(parseJSON(txt),K);}
+     catch(e){err=String(e.message||e);if(!a)mStep("Retrying incomplete geometry…","fix")}
+    }
+    if(!spec){mStep("The local model could not create valid geometry. Try a simpler description or another model. "+err.slice(0,100),"fail");return}
+    const f=K.fixParts(spec.parts);spec.parts=f.parts;spec.kind="parts";
+    mStep("Generated "+spec.parts.length+" geometry parts. "+f.notes.join("; "),"done");
     await restBrain();mStep("Building the 3D model","now");showModel(spec);
-    MCUR={id:uid(),name:spec.name,idea,spec,updated:Date.now()};mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
-    mStep("Ready! Drag to spin it","now");return}
-   mStep("Building from parts didn't work, using the closest template","fix");
-  }
+    MCUR={id:change?MCUR.id:uid(),name:spec.name,idea:change?MCUR.idea+". "+change:idea,spec,updated:Date.now()};
+    mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
+    mStep("Ready! Drag to spin it","done");return;
+   }
+
   if(engine||brainResting){
    if(isPhone)disposeViewer();
    const li=mStep(change?"Kestrel is changing the model…":"Kestrel is designing your model…","now");

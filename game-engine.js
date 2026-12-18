@@ -328,7 +328,7 @@
       enemies: { shape: one(e.shape, ["cube", "ball", "spike", "ghost", "rock"], genre === "shooter" ? "rock" : "spike"), count: clampN(e.count, 0, 30, 6), speed: clampN(e.speed, 1, 10, 4), chase: !!e.chase },
       items: { shape: one(it.shape, ["coin", "gem", "star"], "coin"), count: clampN(it.count, 0, 50, 15) },
       goal: { type: one(g.type, ["collect_all", "score", "survive", "reach_exit"], genre === "maze" || genre === "platformer" ? "reach_exit" : genre === "collect" ? "collect_all" : "score"), target: clampN(g.target, 0, 100000, 0), seconds: clampN(g.seconds, 0, 600, 0) },
-      world: { size: one(w.size, ["small", "medium", "large"], "medium"), obstacles: clampN(w.obstacles, 0, 40, 8) },
+      world: { size: one(w.size, ["small", "medium", "large"], "medium"), obstacles: clampN(w.obstacles, 0, 40, 8), route: one(w.route,["straight","zigzag","spiral"],"zigzag"), platforms: clampN(w.platforms,5,24,{small:10,medium:16,large:24}[w.size]||12) },
       difficulty: clampN(s.difficulty, 1, 10, 4),
       playerModel: s.playerModel && typeof s.playerModel === "object" ? s.playerModel : null
     };
@@ -716,12 +716,14 @@
   /* ---- genre: platformer (jump up to the flag) ---- */
   function gamePlatformer(sp, th) {
     setupWorld(th, 60);
-    const n = { small: 10, medium: 16, large: 24 }[sp.world.size], plats = [], solids = [];
+    const n = sp.world.platforms, plats = [], solids = [];
     const ground = K.ground(th.ground, 14); ground.position.y = -0.5;
     let x = 0, y = 0, z = 0;
     for (let i = 0; i < n; i++) {
-      const a = i * 0.9, w = K.rand(2.2, 3.4) - sp.difficulty * 0.08;
-      x = Math.cos(a) * 6; z = Math.sin(a) * 6 - i * 0.6; y = (i + 1) * K.rand(1.3, 1.8);
+      const a = i * 0.44, w = 3.0 - sp.difficulty * 0.055;
+      if(sp.world.route==="spiral"){x=Math.sin(a)*5;z=Math.cos(a)*5-5;}
+      else{x=sp.world.route==="zigzag"?Math.sin(i*0.8)*1.6:0;z=-i*2.35;}
+      y=(i+1)*0.82;
       const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, w), mat(i % 2 ? th.wall : th.obst, th.glow)); p.position.set(x, y, z); scene.add(p);
       plats.push(p); solids.push({ x1: x - w / 2, x2: x + w / 2, z1: z - w / 2, z2: z + w / 2, top: y + 0.3 });
       if (sp.items.count && i % 2 === 1) { const it = shape(sp.items.shape, COL.item, true); it.position.set(x, y + 1.1, z); it.userData.item = 1; scene.add(it); plats.push(it); }
@@ -734,6 +736,7 @@
     const pl = playerMesh(sp, th, sp.player.shape); pl.position.set(0, 0.6, 3); scene.add(pl);
     let vy = 0, onGround = true, lives = sp.player.lives, ctx = { got: 0, total: plats.filter(p => p.userData.item).length, target: sp.goal.target || 100, lives: () => lives };
     const speed = 4 + sp.player.speed * 0.6, start = pl.position.clone();
+    let checkpoint=start.clone(),checkpointHeight=0;
     K.onFrame(dt => {
       const p = pl.position;
       const fx = new THREE.Vector3(), cam = new THREE.Vector3(); camera.getWorldDirection(fx); fx.y = 0; fx.normalize(); cam.set(-fx.z, 0, fx.x);
@@ -741,8 +744,8 @@
       if (Math.abs(inp.x) + Math.abs(inp.y) > 0.1) pl.rotation.y = Math.atan2(-(cam.x * inp.x + fx.x * inp.y), -(cam.z * inp.x + fx.z * inp.y));
       if (inp.actionPressed && onGround) { vy = 8.5; onGround = false; K.sound("jump"); }
       vy -= 22 * dt; const prevY = p.y; p.y += vy * dt; onGround = false;
-      for (const s of solids) if (p.x > s.x1 - 0.3 && p.x < s.x2 + 0.3 && p.z > s.z1 - 0.3 && p.z < s.z2 + 0.3 && prevY - 0.6 >= s.top - 0.05 && p.y - 0.6 <= s.top) { p.y = s.top + 0.6; vy = 0; onGround = true; }
-      if (p.y < -8) { lives--; K.sound("hit"); p.copy(start); vy = 0; if (lives <= 0) K.lose("You fell too many times."); }
+      for (const s of solids) if (p.x > s.x1 - 0.3 && p.x < s.x2 + 0.3 && p.z > s.z1 - 0.3 && p.z < s.z2 + 0.3 && prevY - 0.6 >= s.top - 0.05 && p.y - 0.6 <= s.top) { p.y = s.top + 0.6; vy = 0; onGround = true; if(s.top>checkpointHeight+1.5){checkpointHeight=s.top;checkpoint.set((s.x1+s.x2)/2,s.top+0.6,(s.z1+s.z2)/2);} }
+      if (p.y < -8) { lives--; K.sound("hit"); p.copy(checkpoint); vy = 0; if (lives <= 0) K.lose("You fell too many times."); }
       for (let i = plats.length - 1; i >= 0; i--) {
         const o = plats[i];
         if (o.userData.item) { o.rotation.y += dt * 3; if (o.position.distanceTo(p) < 1.2) { K.sound("coin"); K.burst(o.position, COL.item); ctx.got++; K.score += 10; scene.remove(o); plats.splice(i, 1); } }
