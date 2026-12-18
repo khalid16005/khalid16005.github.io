@@ -362,7 +362,9 @@ details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}detail
 .kb{position:fixed;left:0;top:0;width:560px;z-index:150;transform-origin:50% 50%;border-radius:18px;overflow:hidden;color:#fff;
  background:rgba(12,18,40,calc(var(--kbop,.82)*0.55));backdrop-filter:blur(6px);border:1px solid rgba(160,190,255,.45);box-shadow:0 18px 50px rgba(0,0,0,.35);opacity:var(--kbop,.82);touch-action:none;user-select:none;-webkit-user-select:none}
 .kb video,.kb canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}
-.kb video{opacity:.28}
+.kb video{opacity:.14}
+.kb canvas{opacity:.7}
+@media(max-width:700px){.kb{width:calc(100vw - 16px);backdrop-filter:none}.kbbar{gap:4px;padding:5px}.kbb{min-height:32px;padding:0 6px}.kbs input{width:42px}.kbkeys{gap:4px;padding:5px}.kbrow{gap:3px}.kbk{height:44px;font-size:17px}.kbk.fn{font-size:11px}}
 .kbbar{position:relative;display:flex;align-items:center;gap:6px;padding:7px 8px;background:rgba(29,78,216,.55);cursor:grab;flex-wrap:wrap}
 .kbbar b{font:600 13px Inter,sans-serif;margin-right:auto}
 .kbgrip{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.7)}
@@ -877,7 +879,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="24";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="25";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1825,7 +1827,7 @@ function skillCommand(text){
 let tracker=null,handOn=false,handLoading=false;
 async function ensureTracker(){
  if(tracker)return tracker;
- const mod=await import(new URL("hand/hand.js",location.href).href);
+ const mod=await import(new URL("hand/hand.js?v="+APP_VERSION,location.href).href);
  tracker=await mod.createHandTracker({gpu:true,video:$("hSrc")});
  tracker.addCanvas($("hCanvas"));tracker.addCanvas($("hMiniCanvas"));
  tracker.onUpdate(onHand);
@@ -1852,7 +1854,7 @@ async function startHand(){
  }finally{handLoading=false;$("hStart").disabled=false;handUI();
   if(!handOn&&$("hStatus").textContent){const msg="Hand control: "+$("hStatus").textContent;if($("mstudio").open)mStep(msg,"fail");else if($("studio").open)step(msg,"fail")}}
 }
-function stopHand(){if(tracker)tracker.stop();handOn=false;$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
+function stopHand(){if(airOn){airReset();airOn=false;store.set("air",false);airUI();$("kbVideo").srcObject=null;}if(tracker)tracker.stop();handOn=false;$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
 function handUI(){
  $("hStart").textContent=handOn?"Turn off camera":"Turn on camera";
  $("handBtn").setAttribute("aria-pressed",String(handOn));
@@ -2096,12 +2098,12 @@ $("bWrap").addEventListener("click",e=>{
 /* ================= Voice, photo tasks, gestures, mood, tilt ================= */
 for(const x of [
  {id:"smartskills",name:"Smart skills",info:"Kestrel picks the right skills for each question by itself: step-by-step math with checking, careful code, creative stories, exact translations, simple explanations.",def:true},
- {id:"dwellclick",name:"Hover to click",info:"In air control, hold the cursor still on a button for about a second and it clicks. No pinch needed.",def:true},
+ {id:"dwellclick",name:"Hover to click",info:"Optional: hover on a normal keyboard key for 1.45 seconds. Pinch to send or erase.",def:false},
  {id:"visiononline",name:"Online eyes",info:"With internet and your OpenRouter key, photos go to a free online model that really sees pictures. Without it, Kestrel looks with its own on-phone helpers.",def:true},
  {id:"avatar",name:"3D Kestrel",info:"A living 3D falcon on the start screen instead of the logo. Tap it and it talks.",def:false},
  {id:"talkmode",name:"Voice conversation",info:"Kestrel reads every answer out loud, then listens for your next question.",def:false},
  {id:"gestures",name:"Gesture commands",info:"With Hand Control on: hold a thumbs up to like an answer, a peace sign to open Game Studio, one finger up to talk, a fist to stop.",def:true},
- {id:"mood",name:"Mood reading",info:"With Hand Control on, Kestrel sees if you smile or look sad and answers kindly.",def:true}])if(!SKILLS.find(s=>s.id===x.id))SKILLS.push(x);
+ {id:"mood",name:"Mood reading",info:"Optional facial-expression estimate, not a reliable reading of emotion. Disabled during air typing.",def:false}])if(!SKILLS.find(s=>s.id===x.id))SKILLS.push(x);
 const isRu=t=>/[а-яё]/i.test(String(t));
 const langCode=t=>{const l=store.get("lang","auto");return l==="ru"||(l==="auto"&&(isRu(t)||/^ru/i.test(navigator.language)))?"ru-RU":l==="en"?"en-US":(navigator.language||"en-US")};
 /* speaking */
@@ -2181,10 +2183,10 @@ const MOOD_MOUTH={happy:'<path d="M8 14.5c1.2 1.6 2.5 2.3 4 2.3s2.8-.7 4-2.3"/>'
 const moodSVG=m=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/>'+(MOOD_MOUTH[m]||MOOD_MOUTH.calm)+'</svg>';
 function handExtras(st){
  // mood
- if(sk("mood")&&tracker&&handOn&&!tracker._face){tracker._face=true;tracker.enableFace().catch(()=>{tracker._face=false})}
+ if(tracker&&handOn){const want=sk("mood")&&!airOn&&!kbOpen()&&!busy;if(want&&!tracker._face){tracker._face=true;tracker.enableFace().catch(()=>{tracker._face=false})}else if(tracker._face)tracker.setFaceActive?.(want)}
  const mb=$("moodBadge");if(st.mood&&st.face&&sk("mood")&&handOn){mb.hidden=false;if(mb.dataset.m!==st.mood){mb.dataset.m=st.mood;mb.innerHTML=moodSVG(st.mood);mb.title="You look "+st.mood}}else mb.hidden=true;
  // gestures (only in the chat, not while a studio is open)
- if(!sk("gestures")||!handOn||$("studio").open||$("mstudio").open||$("handDlg").open||$("brainDlg").open)return;
+ if(airOn||kbOpen()||!sk("gestures")||!handOn||$("studio").open||$("mstudio").open||$("handDlg").open||$("brainDlg").open)return;
  const g=st.seen?st.gesture:"none",now=performance.now();
  if(g!==gHold.g){gHold={g,t:now,done:false};return}
  if(gHold.done||now-gHold.t<1200)return;
@@ -2874,79 +2876,104 @@ async function airStart(){
  if(!handOn){toast(L("Air control needs the camera. Allow it and try again.","Для управления в воздухе нужна камера. Разреши её и попробуй снова."));return}
  airOn=true;store.set("air",true);airUI();
  if(tracker&&!tracker._kb){tracker.addCanvas($("kbCanvas"));tracker._kb=true}
- $("kbVideo").srcObject=$("hSrc").srcObject;try{await $("kbVideo").play()}catch{}
+ if(kbOpen()){$("kbVideo").srcObject=$("hSrc").srcObject;try{await $("kbVideo").play()}catch{}}
  toast(L("Air control on: your finger is the cursor, pinch to tap","Управление в воздухе: палец — курсор, сожми пальцы, чтобы нажать"));
 }
-function airStop(){airOn=false;store.set("air",false);airUI();stopHand()}
+function airStop(){airReset();airOn=false;store.set("air",false);airUI();$("kbVideo").srcObject=null;stopHand()}
 $("airBtn").addEventListener("click",()=>airOn?airStop():airStart());
 function scrollableAt(el){while(el&&el!==document.body){const cs=getComputedStyle(el);if(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+4)return el;el=el.parentElement}return document.scrollingElement}
-function airTarget(x,y){air.style.display="none";const el=document.elementFromPoint(x,y);air.style.display="";return el}
+function airTarget(x,y){return document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,x)),Math.max(0,Math.min(innerHeight-1,y)))}
 function airPress(el,x,y){
- if(!el)return;
+ if(!el||!el.isConnected||el.closest("[disabled],[inert]"))return;
  const key=el.closest("[data-kb]");if(key){kbPress(key.dataset.kb);return}
  const field=el.closest("input,textarea,select");
- if(field&&!field.disabled){if(field.tagName==="SELECT"){field.focus();return}field.focus();if(kbOpen())lastField=field;else openKB(field);return}
+ if(field&&!field.disabled){if(field.matches("input[type=checkbox],input[type=radio]")){field.click();return}if(!field.matches("textarea,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=tel],input[type=password]")){field.focus();return}if(kbOpen())lastField=field;else openKB(field);return}
  const clickable=el.closest("button,a,summary,label,[data-q],[data-open],[data-idea],.model,.gitem,.card,[role=tab]")||el;
  clickable.click();
 }
+function airReset(cancel=true){
+ if(airCur.hover)airCur.hover.classList.remove("air-hover");
+ airCur.hover=null;airCur.dwell=null;airCur.armed=false;airCur.last=null;airCur.lastT=0;
+ air.style.setProperty("--dwell",0);if(airCur.down)airRelease(cancel);
+}
 function airFrame(st){
  if(!airOn)return;
- if(!st.seen){air.classList.add("lost");if(airCur.down)airRelease();return}
- air.classList.remove("lost");
- // map the middle of the camera picture to the whole screen, smooth the jitter
- const tx=Math.max(0,Math.min(1,(st.tipX-0.18)/0.64))*innerWidth,ty=Math.max(0,Math.min(1,(st.tipY-0.15)/0.6))*innerHeight;
- const k=airCur.down?0.55:0.75;airCur.x+=(tx-airCur.x)*k;airCur.y+=(ty-airCur.y)*k;
- air.style.transform="translate("+airCur.x+"px,"+airCur.y+"px)";
- const el=airTarget(airCur.x,airCur.y);
- const hov=el&&el.closest("button,a,[data-kb],input,textarea,summary,.model,label");
- if(airCur.hover!==hov){if(airCur.hover)airCur.hover.classList.remove("air-hover");airCur.hover=hov;if(hov)hov.classList.add("air-hover");airCur.dwell={t:performance.now(),x:airCur.x,y:airCur.y,done:false}}
- // hover to click: hold the cursor still on something and a ring fills, then it clicks
- const dw=airCur.dwell;
- if(sk("dwellclick")&&hov&&dw&&!st.pinch&&!airCur.down){
-  if(Math.hypot(airCur.x-dw.x,airCur.y-dw.y)>16){dw.t=performance.now();dw.x=airCur.x;dw.y=airCur.y;dw.done=false}
-  const pr=Math.min(1,(performance.now()-dw.t)/1300);air.style.setProperty("--dwell",dw.done?0:pr);
-  if(pr>=1&&!dw.done){dw.done=true;air.classList.add("press");setTimeout(()=>air.classList.remove("press"),160);airPress(hov,airCur.x,airCur.y)}
+ if(!st.seen||st.tracked===false){air.classList.add("lost");airReset();return}
+ const now=performance.now(),dt=Math.max(16,Math.min(150,now-(airCur.lastT||now-40)));airCur.lastT=now;
+ const vv=window.visualViewport,w=Math.max(1,vv?.width||innerWidth),h=Math.max(1,vv?.height||innerHeight);
+ const vx=vv?.offsetLeft||0,vy=vv?.offsetTop||0;
+ const tx=vx+Math.max(0,Math.min(1,(st.tipX-0.13)/0.74))*(w-1),ty=vy+Math.max(0,Math.min(1,(st.tipY-0.10)/0.8))*(h-1);
+ if(!Number.isFinite(tx)||!Number.isFinite(ty))return;
+ const fresh=air.classList.contains("lost")||!airCur.last;air.classList.remove("lost");
+ if(fresh){airCur.x=tx;airCur.y=ty;airCur.armed=!st.pinch;}
+ const dist=Math.hypot(tx-airCur.x,ty-airCur.y),tau=dist>85?28:st.pinch?85:55,k=1-Math.exp(-dt/tau);
+ if(dist>1){airCur.x+=(tx-airCur.x)*k;airCur.y+=(ty-airCur.y)*k;}
+ air.style.transform="translate3d("+airCur.x+"px,"+airCur.y+"px,0)";
+ const el=airTarget(airCur.x,airCur.y),hov=el&&el.closest("button,a,[data-kb],input,textarea,summary,.model,label");
+ if(airCur.hover!==hov){if(airCur.hover)airCur.hover.classList.remove("air-hover");airCur.hover=hov;if(hov)hov.classList.add("air-hover");airCur.dwell={t:now,x:airCur.x,y:airCur.y,done:false}}
+ const dw=airCur.dwell,key=hov&&hov.closest("[data-kb]");
+ if(sk("dwellclick")&&key&&!["Send","Enter","Backspace"].includes(key.dataset.kb)&&dw&&!st.pinch&&!airCur.down&&airCur.armed){
+  if(Math.hypot(airCur.x-dw.x,airCur.y-dw.y)>8){dw.t=now;dw.x=airCur.x;dw.y=airCur.y;dw.done=false}
+  const pr=Math.min(1,(now-dw.t)/1450);air.style.setProperty("--dwell",dw.done?0:pr);
+  if(pr>=1&&!dw.done&&now-(airCur.lastTap||0)>300){dw.done=true;airCur.lastTap=now;airPress(key,airCur.x,airCur.y)}
  }else air.style.setProperty("--dwell",0);
- if(st.pinch&&!airCur.down){
-  airCur.down=true;airCur.downAt=performance.now();airCur.start={x:airCur.x,y:airCur.y};airCur.moved=false;airCur.target=el;air.classList.add("press");
+ if(!st.pinch&&!airCur.down)airCur.armed=true;
+ if(st.pinch&&!airCur.down&&airCur.armed){
+  airCur.down=true;airCur.downAt=now;airCur.start={x:airCur.x,y:airCur.y};airCur.moved=false;airCur.target=hov||el;air.classList.add("press");
   const bar=el&&el.closest("#kbBar");
-  if(bar&&!el.closest("button,input")){const r=kbState;airCur.grab={x0:airCur.x,y0:airCur.y,kx:r.x,ky:r.y,rot:r.rot,roll:st.roll};}
-  else if(el&&el.closest("[data-kb]")){airPress(el,airCur.x,airCur.y);airCur.pressedKey=true}
+  if(bar&&!el.closest("button,input"))airCur.grab={x0:airCur.x,y0:airCur.y,kx:kbState.x,ky:kbState.y};
+  else if(key)airCur.pressedKey=true;
   else airCur.scrollEl=scrollableAt(el);
  }else if(st.pinch&&airCur.down){
   const dx=airCur.x-airCur.start.x,dy=airCur.y-airCur.start.y;
-  if(Math.hypot(dx,dy)>28)airCur.moved=true;
-  if(airCur.grab){const g=airCur.grab;kbState.x=g.kx+dx;kbState.y=g.ky+dy;let dr=(st.roll-g.roll)*180/Math.PI;dr=((dr+540)%360)-180;if(Math.abs(dr)>8)kbState.rot=Math.round(g.rot+dr);applyKB()}
-  else if(airCur.moved&&!airCur.pressedKey&&airCur.scrollEl&&airCur.last){airCur.scrollEl.scrollTop-=(airCur.y-airCur.last.y)*2.2}
- }else if(!st.pinch&&airCur.down)airRelease();
+  if(Math.hypot(dx,dy)>(airCur.pressedKey?18:26))airCur.moved=true;
+  if(airCur.grab){const g=airCur.grab;kbState.x=g.kx+dx;kbState.y=g.ky+dy;applyKB();}
+  else if(airCur.moved&&!airCur.pressedKey&&airCur.scrollEl&&airCur.last){airCur.scrollEl.scrollTop-=(airCur.y-airCur.last.y)*1.5}
+ }else if(!st.pinch&&airCur.down)airRelease(false);
  airCur.last={x:airCur.x,y:airCur.y};
 }
-function airRelease(){
- const was=airCur;air.classList.remove("press");
- if(!was.moved&&!was.grab&&!was.pressedKey&&was.target)airPress(was.target,was.x,was.y);
+function airRelease(cancel=false){
+ const was=airCur,now=performance.now();air.classList.remove("press");
+ const target=was.target;
+ if(!cancel&&!was.moved&&!was.grab&&target&&target.isConnected&&now-was.downAt>=55&&now-(was.lastTap||0)>190){
+  const el=airTarget(was.x,was.y);
+  if(el&&(target===el||target.contains(el)||el.contains(target))){was.lastTap=now;airPress(target,was.x,was.y)}
+ }
  if(was.grab)saveKB();
  Object.assign(airCur,{down:false,grab:null,pressedKey:false,scrollEl:null,target:null});
 }
-
 /* keyboard */
 const KB_EN=[["`","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","q","w","e","r","t","y","u","i","o","p","[","]","\\"],["Caps","a","s","d","f","g","h","j","k","l",";","'","Enter"],["Shift","z","x","c","v","b","n","m",",",".","/","Shift"],["Lang","Left","Space","Right","Send"]];
 const KB_RU=[["ё","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","й","ц","у","к","е","н","г","ш","щ","з","х","ъ","\\"],["Caps","ф","ы","в","а","п","р","о","л","д","ж","э","Enter"],["Shift","я","ч","с","м","и","т","ь","б","ю",".","Shift"],["Lang","Left","Space","Right","Send"]];
 const SHIFT_EN={"`":"~","1":"!","2":"@","3":"#","4":"$","5":"%","6":"^","7":"&","8":"*","9":"(","0":")","-":"_","=":"+","[":"{","]":"}","\\":"|",";":":","'":"\"",",":"<",".":">","/":"?"};
 const SHIFT_RU={"1":"!","2":"\"","3":"№","4":";","5":"%","6":":","7":"?","8":"*","9":"(","0":")","-":"_","=":"+",".":",","\\":"/"};
-let kbState=Object.assign({x:Math.max(8,innerWidth/2-260),y:Math.max(60,innerHeight-360),rot:0,scale:Math.min(1,(innerWidth-16)/560),op:0.82,lang:UI_RU?"ru":"en"},store.get("kb",{}));
-let kbShift=false,kbCaps=false,lastField=null;
+let kbState=Object.assign({x:Math.max(8,innerWidth/2-260),y:Math.max(60,innerHeight-360),rot:0,scale:isPhone?1:Math.min(1,(innerWidth-16)/560),op:0.92,lang:UI_RU?"ru":"en"},store.get("kb",{}));
+let kbShift=false,kbCaps=false,kbNum=false,lastField=null;
 const kbOpen=()=>!$("kb").hidden;
-const KEYLBL={Backspace:"⌫",Tab:"Tab",Caps:"Caps",Enter:"Enter",Shift:"Shift",Lang:"EN/RU",Left:"‹",Right:"›",Space:" ",Send:"Send"};
+const KEYLBL={Num:"123",Backspace:"⌫",Tab:"Tab",Caps:"Caps",Enter:"Enter",Shift:"Shift",Lang:"EN/RU",Left:"‹",Right:"›",Space:" ",Send:"Send"};
 function renderKB(){
- const rows=kbState.lang==="ru"?KB_RU:KB_EN,up=kbShift!==kbCaps;
+ const source=kbState.lang==="ru"?KB_RU:KB_EN,up=kbShift!==kbCaps;
+ const compact=isPhone||innerWidth<700,rows=compact?(kbNum?[source[0],["!","?","@",":",";","(",")","/","+"],["Num","Lang","Left","Space","Right","Send"]]:[...source.slice(1,-1),["Num",...source[source.length-1]]]):source;
  $("kbKeys").innerHTML=rows.map(r=>'<div class="kbrow">'+r.map(k=>{
-  const wide={Backspace:2,Tab:1.5,"\\":1.5,Caps:1.8,Enter:2.2,Shift:2.4,Lang:1.6,Space:7,Send:1.8,Left:1,Right:1}[k]||1;
+  const wide={Num:1.6,Backspace:2,Tab:1.5,"\\":1.5,Caps:1.8,Enter:2.2,Shift:2.4,Lang:1.6,Space:7,Send:1.8,Left:1,Right:1}[k]||1;
   let lab=KEYLBL[k]!=null?KEYLBL[k]:k;
   if(KEYLBL[k]==null){const sh=kbState.lang==="ru"?SHIFT_RU:SHIFT_EN;lab=kbShift&&sh[k]?sh[k]:up?k.toUpperCase():k}
-  if(k==="Lang")lab=kbState.lang==="ru"?"RU":"EN";
+  if(k==="Lang")lab=kbState.lang==="ru"?"RU":"EN";if(k==="Num")lab=kbNum?"ABC":"123";
   return '<button type="button" class="kbk'+(KEYLBL[k]!=null?" fn":"")+((k==="Shift"&&kbShift)||(k==="Caps"&&kbCaps)?" on":"")+(k==="Send"?" send":"")+'" data-kb="'+esc(k)+'" style="flex:'+wide+'">'+esc(lab)+'</button>'}).join("")+'</div>').join("");
 }
-function applyKB(){const k=$("kb");k.style.left=kbState.x+"px";k.style.top=kbState.y+"px";k.style.transform="rotate("+kbState.rot+"deg) scale("+kbState.scale+")";k.style.setProperty("--kbop",kbState.op);$("kbSize").value=kbState.scale;$("kbOp").value=kbState.op}
+function applyKB(){
+ const k=$("kb");if(k.hidden)return;
+ const vv=window.visualViewport,vw=vv?.width||innerWidth,vh=vv?.height||innerHeight,ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0;
+ const w=k.offsetWidth||Math.min(560,vw-16),h=k.offsetHeight||280;
+ const angle=(Number(kbState.rot)||0)*Math.PI/180,cs=Math.abs(Math.cos(angle)),sn=Math.abs(Math.sin(angle));
+ const bw=w*cs+h*sn,bh=w*sn+h*cs;
+ kbState.scale=Math.max(0.35,Math.min(Number(kbState.scale)||1,(vw-8)/bw,(vh-8)/bh,1.6));
+ const dx=(w-bw*kbState.scale)/2,dy=(h-bh*kbState.scale)/2;
+ kbState.x=Math.max(ox+4-dx,Math.min(ox+vw-4-dx-bw*kbState.scale,Number(kbState.x)||0));
+ kbState.y=Math.max(oy+4-dy,Math.min(oy+vh-4-dy-bh*kbState.scale,Number(kbState.y)||0));
+ k.style.left=kbState.x+"px";k.style.top=kbState.y+"px";k.style.transform="rotate("+kbState.rot+"deg) scale("+kbState.scale+")";
+ k.style.setProperty("--kbop",kbState.op);$("kbSize").value=kbState.scale;$("kbOp").value=kbState.op;
+}
 function saveKB(){store.set("kb",{x:kbState.x,y:kbState.y,rot:kbState.rot,scale:kbState.scale,op:kbState.op,lang:kbState.lang})}
 function targetField(){const f=lastField&&lastField.isConnected&&!lastField.disabled&&lastField.offsetParent!==null?lastField:$("input");return f}
 function insertText(t){
@@ -2955,6 +2982,7 @@ function insertText(t){
 }
 function kbPress(k){
  const f=targetField(),sh=kbState.lang==="ru"?SHIFT_RU:SHIFT_EN;
+ if(k==="Num"){kbNum=!kbNum;renderKB();applyKB();return}
  if(k==="Shift"){kbShift=!kbShift;renderKB();return}
  if(k==="Caps"){kbCaps=!kbCaps;renderKB();return}
  if(k==="Lang"){kbState.lang=kbState.lang==="ru"?"en":"ru";saveKB();renderKB();return}
@@ -2969,6 +2997,7 @@ function kbPress(k){
 }
 function openKB(field){
  if(field)lastField=field;
+ if(isPhone&&kbState.scale<0.8){kbState.scale=1;kbState.rot=0;}
  // keep the iPhone keyboard away while the flying keyboard is open
  for(const el of document.querySelectorAll("input[type=text],input:not([type]),textarea"))el.setAttribute("inputmode","none");
  $("kb").hidden=false;renderKB();applyKB();
@@ -2977,13 +3006,14 @@ function openKB(field){
  // keep the keyboard on top of open windows (they live in the browser's top layer)
  const host=[...document.querySelectorAll("dialog[open]")].pop()||document.body;if($("kb").parentNode!==host)host.appendChild($("kb"));if(air.parentNode!==host)host.appendChild(air);
 }
-function closeKB(){$("kb").hidden=true;for(const el of document.querySelectorAll("[inputmode=none]"))el.removeAttribute("inputmode");$("kbBtn").setAttribute("aria-pressed","false")}
+function closeKB(){$("kbVideo").srcObject=null;$("kb").hidden=true;for(const el of document.querySelectorAll("[inputmode=none]"))el.removeAttribute("inputmode");$("kbBtn").setAttribute("aria-pressed","false")}
 $("kbBtn").addEventListener("click",()=>kbOpen()?closeKB():openKB($("input")));
 $("kbClose").addEventListener("click",closeKB);
+addEventListener("resize",()=>{if(kbOpen()){renderKB();applyKB()}});window.visualViewport?.addEventListener("resize",()=>{if(kbOpen())applyKB()});
 $("kbAir").addEventListener("click",()=>airOn?airStop():airStart());
 $("kbRotL").addEventListener("click",()=>{kbState.rot-=15;applyKB();saveKB()});
 $("kbRotR").addEventListener("click",()=>{kbState.rot+=15;applyKB();saveKB()});
-$("kbReset").addEventListener("click",()=>{kbState.rot=0;kbState.scale=Math.min(1,(innerWidth-16)/560);kbState.x=Math.max(8,innerWidth/2-260*kbState.scale);kbState.y=Math.max(60,innerHeight-380);applyKB();saveKB()});
+$("kbReset").addEventListener("click",()=>{kbState.rot=0;kbState.scale=isPhone?1:Math.min(1,(innerWidth-16)/560);kbState.x=isPhone?8:Math.max(8,innerWidth/2-260*kbState.scale);kbState.y=Math.max(60,innerHeight-380);applyKB();saveKB()});
 $("kbSize").addEventListener("input",e=>{kbState.scale=+e.target.value;applyKB();saveKB()});
 $("kbOp").addEventListener("input",e=>{kbState.op=+e.target.value;applyKB();saveKB()});
 // touch: press keys without the button stealing focus from the text field
@@ -3004,8 +3034,7 @@ document.addEventListener("focusin",e=>{const t=e.target;if(t.matches&&t.matches
 // keep the keyboard and cursor above whatever window is open
 new MutationObserver(()=>{const host=[...document.querySelectorAll("dialog[open]")].pop()||document.body;if(!$("kb").hidden&&$("kb").parentNode!==host)host.appendChild($("kb"));if(air.parentNode!==host)host.appendChild(air)}).observe(document.body,{attributes:true,subtree:true,attributeFilter:["open"]});
 if(/[?&]airtest\b/.test(location.search))window.__air={frame:airFrame,on:()=>{airOn=true;airUI()},cur:airCur,kb:kbState};
-// camera always on: turn air control back on when Kestrel opens
-if(store.get("air",false))setTimeout(()=>airStart(),1200);
+// Camera starts only after the user deliberately enables it.
 
 $("ultraHelpBtn").addEventListener("click",()=>{if(!busy){$("toolsMenu").hidden=true;send("/help")}});
 renderAll();
