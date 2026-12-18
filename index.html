@@ -945,10 +945,12 @@ function msgHTML(m,i,n,chat){
  else if(m.solved&&m.solved.none)h+='<div class="solved"><div class="solh">'+esc(L("Kestrel's calculator found no real solutions","Калькулятор Kestrel не нашёл решений"))+'</div></div>';
  h+=md(answer);
  if(Array.isArray(m.sources)&&m.sources.length){h+='<div class="via">'+esc(L("Sources:","Источники:"))+" "+m.sources.filter(x=>["ru","en"].includes(x.lang)&&Number.isSafeInteger(x.pageid)).map((x,i)=>'<a target="_blank" rel="noopener noreferrer" href="https://'+x.lang+'.wikipedia.org/?curid='+x.pageid+'">'+esc((i+1)+". "+x.title)+'</a>').join(" · ")+'</div>'}
+ if(Array.isArray(m.referenceLinks)){const links=m.referenceLinks.map(x=>({url:validReference(x),title:String(x.title||"Source")})).filter(x=>x.url);if(links.length)h+='<div class="via">'+esc(L("References:","Источники:"))+" "+links.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">'+esc(x.title)+'</a>').join(" · ")+'</div>'}
  h+=imagesHTML(m);
  if(m.streaming&&!open)h+='<span class="caret"></span>';
  if(m.looped&&!m.streaming)h+='<div class="via">'+esc(L("Kestrel stopped this answer because it started repeating itself. Try asking again in other words, or use a bigger brain.","Kestrel остановил ответ, потому что он начал повторяться. Спроси по-другому или выбери мозг побольше."))+'</div>';
  if(m.checking)h+='<div class="via"><span class="shim">Double-checking the answer…</span></div>';
+ if(m.reviewNote&&!m.streaming)h+='<div class="via">'+esc(m.reviewNote)+'</div>';
  if(m.looking)h+='<div class="via"><span class="shim">'+esc(m.looking)+'</span></div>';
  if(m.seen&&!m.streaming)h+='<details class="seen"><summary>'+esc(L("What Kestrel saw in the picture","Что Kestrel увидел на картинке"))+'</summary><div>'+esc(m.seen)+'</div></details>';
  if(!m.streaming&&answer){
@@ -1153,11 +1155,12 @@ function send(text){
  text=String(text||"").trim();
  if(!busy&&pendingImages.length){sendWithPhotos(text);return}
  if(!text)return;
- if(busy){if(/^(?:please\s+)?(?:draw|paint|нарисуй|покажи|show|find)/i.test(text)){stopBusy().then(()=>send(text))}return}
+ if(busy){if(/^(?:please\s+)?(?:draw|paint|нарисуй|покажи|show|find)/i.test(text)){stopBusy().then(()=>{if(!busy)send(text)})}return}
  if(ultraCommand(text))return;
  if(skillCommand(text))return;
  if(learnCommand(text))return;
  if(imageCommand(text))return;
+ if(factCommand(text))return;
  detectCorrection(text);
  if(!engine){pending=text;$("input").value="";grow();
   if(brainResting){wakeBrain().catch(e=>{$("statusText").textContent=String(e.message||e)});return}
@@ -1203,7 +1206,9 @@ async function generate(chat){
  if(p.open)ai.content+="</think>";
  else if(!p.think&&/<think>/.test(ai.content))ai.content=p.answer;
  delete ai.streaming;
- if(!isUltra(cfg.model)&&(sk("doublecheck")||ai.wantDouble)&&!ai.looped&&eng&&splitThink(ai.content).answer.length>20&&!/Something went wrong/.test(ai.content))await doubleCheck(eng,ai,question);
+ if(!ai.looped&&eng&&splitThink(ai.content).answer.length>20&&!/Something went wrong/.test(ai.content)){
+  if(isUltra(cfg.model)){if(sk("doublecheck")||$("thinkBtn").getAttribute("aria-pressed")==="true")await ultraReview(eng,ai,question)}else if(sk("doublecheck")||ai.wantDouble)await doubleCheck(eng,ai,question);
+ }
  delete ai.wantDouble;
  busy=false;chat.updated=Date.now();save();
  renderSide();renderMain();
@@ -1763,16 +1768,18 @@ function ultraHistory(msgs,system,outputLimit){
 let ultraTasks=store.get("ultraTasks",[]);
 if(!Array.isArray(ultraTasks))ultraTasks=[];
 let ultraFetch=null;
-async function ultraWiki(userText,query){
+async function ultraWiki(userText,query,page=null){
  if(navigator.onLine===false){localReply(userText,L("Wikipedia needs internet. Normal local chat works offline.","Для Википедии нужен интернет. Обычный локальный чат работает офлайн."));return}
- const lang=/[А-Яа-яЁё]/.test(query)?"ru":"en";
+ const lang=page?.lang||(/[А-Яа-яЁё]/.test(query)?"ru":"en");
  const {chat,ai}=imgMsg(userText,lang==="ru"?"Ищу в Википедии…":"Searching Wikipedia…");
  busy=true;updateSend();
  const ctrl=new AbortController();ultraFetch=ctrl;
  const timeout=setTimeout(()=>ctrl.abort(),12000);
  try{
   const u=new URL("https://"+lang+".wikipedia.org/w/api.php");
-  u.search=new URLSearchParams({origin:"*",action:"query",format:"json",formatversion:"2",generator:"search",gsrsearch:query,gsrnamespace:"0",gsrlimit:"3",prop:"extracts",exintro:"1",explaintext:"1",exchars:"350",exlimit:"3"}).toString();
+  const params={origin:"*",action:"query",format:"json",formatversion:"2",prop:"extracts",exintro:"1",explaintext:"1",exchars:"260",exlimit:"3",redirects:"1"};
+  if(page)params.titles=page.title;else Object.assign(params,{generator:"search",gsrsearch:query,gsrnamespace:"0",gsrlimit:"3"});
+  u.search=new URLSearchParams(params).toString();
   const response=await fetch(u,{signal:ctrl.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!response.ok)throw Error("HTTP "+response.status);
   const data=await response.json();const hits=(data.query?.pages||[]).filter(p=>Number.isSafeInteger(p.pageid)&&p.title&&p.extract).sort((a,b)=>(a.index||0)-(b.index||0)).slice(0,3);
   if(!hits.length){ai.content=lang==="ru"?"Ничего не нашёл. Попробуй более точное имя или название.":"No results. Try a more specific name or title.";return}
@@ -1782,8 +1789,95 @@ async function ultraWiki(userText,query){
  }catch(e){ai.content=lang==="ru"?"Поиск не завершился. Проверь интернет или попробуй снова.":"Search did not finish. Check your connection or try again."}
  finally{clearTimeout(timeout);ultraFetch=null;busy=false;chat.updated=Date.now();save();renderSide();renderMain();updateSend()}
 }
+/* Grounded answers: trusted offline reference + deliberate source lookup. */
+const PUSHKIN_INDEX="https://rvb.ru/pushkin/index.htm";
+const PUSHKIN_LIST="https://rvb.ru/%21rvb-2/pages/pushkin/toc-1-1.html";
+const factLang=t=>/[А-Яа-яЁё]/.test(t)?"ru":"en";
+function authorTopic(t,history=[]){
+ const all=history.slice(-8).reverse().filter(m=>m.role==="user").map(m=>String(m.content||""));
+ const follow=/\b(?:he|his|her|they|works|books|wrote|bibliography)\b|(?:он|она|его|её|ее|написал|произведен|назван|книг|творчеств)/i.test(t);
+ return /пушкин|pushkin/i.test(t)||follow&&all.some(x=>/пушкин|pushkin/i.test(x))?"pushkin":"";
+}
+function bibliographyAsk(t){return /(?:список|названи|перечисл|все|всё|что|какие).{0,80}(?:произведен|книг|роман|сказок|написал|сочинени)|(?:произведен|книг|сочинени).{0,45}(?:пушкин|автор|писател)|(?:\b(?:all|list|what)\b.{0,80}\b(?:works|books|wrote|write|titles)\b)|bibliography|библиограф/i.test(t)}
+function topicFrom(t){
+ const s=String(t).trim().replace(/[?!]+$/,"");
+ const p=s.match(/^(?:\/wiki|wiki:|кто такой|кто такая|кто был|кто это|что такое|расскажи о|расскажи про|найди сведения о|who is|who was|what is|tell me about)\s+(.{2,130})$/i);
+ return p?p[1].trim():"";
+}
+function factPlan(t,history=[]){
+ if(/как (?:сделать|купить|найти|получить|достать|использовать)|how to|парол|password|адрес моего|my address/i.test(t))return null;
+ const list=bibliographyAsk(t),who=authorTopic(t,history);
+ if(who&&(list||/^(кто|расскажи|who|tell)/i.test(t)))return {kind:list?"pushkin-list":"pushkin-bio"};
+ let topic=topicFrom(t);
+ if(list){
+  if(!topic||/^(он|она|его|её|ее|he|she|his|her|they)$/i.test(topic)){
+   const direct=t.match(/(?:произведени[яй]|книги|сочинения|написал[а]?|works by|books by)\s+([^?!]{3,110})/i);
+   if(direct&&!/^(?:он|она|его|её|ее|he|she|his|her)(?:\s|$)/i.test(direct[1]))topic=direct[1].trim();
+   if(!topic)for(const m of history.slice(-10).reverse()){if(m.role==="user"){topic=topicFrom(m.content);if(topic)break}}
+  }
+  return {kind:"bibliography",topic:topic||""};
+ }
+ return topic?{kind:"wiki",topic}:null;
+}
+function sourceReply(t,reply,links){
+ localReply(t,reply);const chat=curChat(),ai=chat?.msgs[chat.msgs.length-1];
+ if(ai){ai.referenceLinks=links;ai.used=["Reference lookup"];save();renderMain();}
+}
+function pushkinReply(t,list){
+ const ru=factLang(t)==="ru";
+ const links=[{title:ru?"Собрание сочинений — Русская виртуальная библиотека":"Russian Virtual Library: collected works",url:PUSHKIN_INDEX},{title:ru?"Оглавление 10-томного собрания":"Contents of the collected works",url:PUSHKIN_LIST}];
+ const groups=ru?"**Роман в стихах:** «Евгений Онегин».\n\n**Проза:** «Капитанская дочка», «Дубровский», «Пиковая дама», «Повести Белкина» («Выстрел», «Метель», «Гробовщик», «Станционный смотритель», «Барышня-крестьянка»).\n\n**Поэмы:** «Руслан и Людмила», «Кавказский пленник», «Бахчисарайский фонтан», «Цыганы», «Полтава», «Медный всадник».\n\n**Драмы:** «Борис Годунов», «Моцарт и Сальери», «Скупой рыцарь», «Каменный гость», «Пир во время чумы».\n\n**Сказки:** «Сказка о царе Салтане», «Сказка о рыбаке и рыбке», «Сказка о мёртвой царевне и о семи богатырях», «Сказка о золотом петушке», «Сказка о попе и о работнике его Балде».\n\nЭто основные произведения, не полный список. Сотни стихотворений, письма, статьи и незавершённые тексты смотри в собрании сочинений ниже.":"**Novel in verse:** Eugene Onegin.\n\n**Prose:** The Captain's Daughter, Dubrovsky, The Queen of Spades, The Tales of Belkin.\n\n**Poems:** Ruslan and Lyudmila, Poltava, The Bronze Horseman.\n\n**Drama:** Boris Godunov and The Little Tragedies.\n\n**Fairy tales:** The Tale of Tsar Saltan, The Fisherman and the Fish, The Golden Cockerel.\n\nThis is a selection, not a complete bibliography. See the collected works below.";
+ sourceReply(t,list?groups:ru?"Александр Сергеевич Пушкин (1799–1837) — русский поэт, прозаик и драматург. Среди его известных произведений — «Евгений Онегин», «Капитанская дочка», «Медный всадник» и «Борис Годунов». Ссылки на собрание сочинений ниже.":"Alexander Pushkin (1799–1837) was a Russian poet, prose writer and playwright. His major works include Eugene Onegin, The Captain's Daughter, The Bronze Horseman and Boris Godunov.",links);
+}
+function webConsent(t){
+ const mode=store.get("webFactConsent",null);
+ if(mode!==null)return mode===true;
+ const ru=factLang(t)==="ru";
+ const yes=window.confirm(ru?"Разрешить поиск общих фактов в Википедии? При таких запросах отправляется только тема поиска, не весь чат. Изменить можно командой /web off.":"Allow factual searches in Wikipedia? Only the search topic is sent, not your whole chat. Disable with /web off.");
+ store.set("webFactConsent",yes);return yes;
+}
+async function authorCatalog(t,q,lang){
+ const {chat,ai}=imgMsg(t,lang==="ru"?"Ищу каталог произведений…":"Looking for an author catalog…");
+ busy=true;updateSend();const ctrl=new AbortController();ultraFetch=ctrl;const timer=setTimeout(()=>ctrl.abort(),12000);
+ const link={title:lang==="ru"?"Поиск автора в Викитеке":"Search Wikisource",url:"https://"+lang+".wikisource.org/w/index.php?search="+encodeURIComponent(q)};
+ try{
+  const u=new URL("https://"+lang+".wikisource.org/w/api.php");
+  u.search=new URLSearchParams({origin:"*",action:"query",format:"json",formatversion:"2",list:"search",srsearch:q,srnamespace:"0|102",srlimit:"5",srprop:""}).toString();
+  const response=await fetch(u,{signal:ctrl.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!response.ok)throw Error("HTTP "+response.status);
+  const j=await response.json();const hits=(j.query?.search||[]).filter(p=>p.title&&Number.isSafeInteger(p.pageid)).slice(0,5);
+  ai.referenceLinks=[...hits.map(p=>({title:p.title,url:"https://"+lang+".wikisource.org/?curid="+p.pageid})),link];
+  ai.content=lang==="ru"?"Ниже — найденные страницы каталога Викитеки. Это результаты поиска, а не подтверждённый полный список произведений. Я не буду придумывать названия.":"These are Wikisource catalog search results, not a verified complete bibliography.";
+  ai.used=["Wikisource catalog"];
+ }catch{ai.referenceLinks=[link];ai.content=lang==="ru"?"Не удалось загрузить каталог. Открой ссылку на поиск автора.":"Could not load the catalog. Open the author search link."}
+ finally{clearTimeout(timer);ultraFetch=null;busy=false;chat.updated=Date.now();save();renderSide();renderMain();updateSend()}
+}
+function factCommand(t){
+ if(cfg.model==="online")return false;
+ const plan=factPlan(t,curChat()?.msgs||[]);if(!plan)return false;
+ if(plan.kind==="pushkin-list"||plan.kind==="pushkin-bio"){pushkinReply(t,plan.kind==="pushkin-list");return true}
+ const ru=factLang(t)==="ru";
+ if(plan.kind==="bibliography"){
+  if(!plan.topic){localReply(t,ru?"Уточни имя автора. Я не хочу выдумывать произведения.":"Which author? I do not want to invent titles.");return true}
+  const lang=ru?"ru":"en",q=plan.topic.slice(0,110);
+  if(navigator.onLine!==false&&webConsent(t)){authorCatalog(t,q,lang);return true;}
+  const links=[{title:ru?"Каталог Викитеки — поиск автора":"Wikisource author search",url:"https://"+lang+".wikisource.org/w/index.php?search="+encodeURIComponent(q)},{title:ru?"Поиск библиографии в Википедии":"Wikipedia bibliography search",url:"https://"+lang+".wikipedia.org/w/index.php?search="+encodeURIComponent(q+(ru?" произведения":" bibliography"))}];
+  sourceReply(t,ru?"Полный список произведений требует каталога. Я не буду выдумывать названия. Открой источники ниже или уточни имя автора и конкретный жанр.":"A complete bibliography needs a catalog. I will not invent titles. Open the references below or specify the author and genre.",links);return true;
+ }
+ if(navigator.onLine===false||!webConsent(t))return false;
+ ultraWiki(t,plan.topic);return true;
+}
+function wikiPageFromURL(raw){
+ const m=String(raw).match(/^https:\/\/(ru|en)\.wikipedia\.org\/wiki\/([^?#\s]+)(?:[?#].*)?$/i);if(!m)return null;
+ try{const title=decodeURIComponent(m[2]).replace(/_/g," ");if(!title||title.length>160)return null;return {lang:m[1].toLowerCase(),title};}catch{return null}
+}
+function validReference(x){
+ const u=String(x?.url||"");return /^https:\/\/(?:rvb\.ru|(?:ru|en)\.(?:wikipedia|wikisource)\.org)(?:\/|$)/i.test(u)&&!/[\\\s]/.test(u)?u:"";
+}
+
 function ultraCommand(t){
  const ru=/[А-Яа-яЁё]/.test(t)||store.get("lang","auto")==="ru"||UI_RU,say=(en,rr)=>localReply(t,ru?rr:en);
+ const mode=t.match(/^\/web\s+(on|off)$/i);if(mode){store.set("webFactConsent",mode[1].toLowerCase()==="on");say("Automatic Wikipedia lookup: "+mode[1],"Автопоиск в Википедии: "+(mode[1].toLowerCase()==="on"?"включён":"выключен"));return true}
+ const read=t.match(/^(?:\/site|прочитай сайт|прочитай страницу)\s+(https:\/\/\S+)$/i);if(read){const p=wikiPageFromURL(read[1]);if(!p){say("I can read public English and Russian Wikipedia article links. Other sites are not supported.","Могу читать публичные русские и английские статьи Википедии. Другие сайты пока не поддерживаются.");return true}ultraWiki(t,p.title,p);return true}
  let m=t.match(/^(?:\/wiki|wiki:|найди в википедии|поищи в википедии|search wikipedia(?: for)?)\s+(.{2,160})$/i);
  if(m){ultraWiki(t,m[1].trim());return true}
  if(/^(?:\/help|\/ultra|команды ультра|что умеет ультра)$/i.test(t)){
@@ -1854,7 +1948,7 @@ async function startHand(){
  }finally{handLoading=false;$("hStart").disabled=false;handUI();
   if(!handOn&&$("hStatus").textContent){const msg="Hand control: "+$("hStatus").textContent;if($("mstudio").open)mStep(msg,"fail");else if($("studio").open)step(msg,"fail")}}
 }
-function stopHand(){if(airOn){airReset();airOn=false;store.set("air",false);airUI();$("kbVideo").srcObject=null;}if(tracker)tracker.stop();handOn=false;$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
+function stopHand(){if(airOn){airReset();airOn=false;store.set("air",false);airUI();$("kbVideo").srcObject=null;}handOn=false;if(tracker)tracker.stop();$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
 function handUI(){
  $("hStart").textContent=handOn?"Turn off camera":"Turn on camera";
  $("handBtn").setAttribute("aria-pressed",String(handOn));
@@ -1984,6 +2078,18 @@ async function selfReview(chat){
   const j=parseJSON(txt);if(j.improve&&j.rule){j.source="self-review";j.when="related";addLearned(j)}
  }catch{}finally{busy=false;updateSend()}
 }
+async function ultraReview(eng,ai,q){
+ const ans=splitThink(ai.content).answer;
+ if(ai.solved||ultraTokenEstimate(q)+ultraTokenEstimate(ans)>850||!ans)return;
+ ai.checking=true;updateLast();
+ try{
+  const req={messages:[{role:"system",content:"Review the answer for internal consistency and whether it addresses the question. You have no independent factual sources. Return only OK if coherent, or one concise correction if there is an obvious logic mistake. Never invent facts."},{role:"user",content:"Question:\n"+q+"\nAnswer:\n"+ans}],stream:true,max_tokens:220,temperature:0.1,extra_body:{enable_thinking:false}};
+  const stream=await eng.chat.completions.create(req);let out="";for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(out.length>650){try{eng.interruptGenerate()}catch{}break}}
+  out=splitThink(out).answer.trim();
+  if(/^OK[.!]?$/i.test(out))ai.reviewNote=L("AI re-read the answer; facts are not independently verified.","ИИ перечитал ответ; факты не проверены независимым источником.");
+  else if(out.length>=12&&out.length<=500)ai.reviewNote=L("AI self-review (not independent verification): ","Самопроверка ИИ (не независимая проверка): ")+out;
+ }catch{}finally{ai.checking=false}
+}
 async function doubleCheck(eng,ai,question){
  ai.checking=true;updateLast();
  try{
@@ -1993,7 +2099,7 @@ async function doubleCheck(eng,ai,question){
   for await(const ch of stream){out+=ch.choices[0]?.delta?.content||"";if(out.length>200&&out.length%5<2&&loopCut(out)!==null){looped=true;try{eng.interruptGenerate()}catch{}break}if(out.length>ans.length*3+400){looped=true;try{eng.interruptGenerate()}catch{}break}}
   out=splitThink(out).answer.trim();
   const keepsSolver=!ai.solved||!ai.solved.solutions.length||ai.solved.solutions.every(x=>x.split(", ").every(part=>{const v=part.split(" = ")[1].replace("−","-");return out.includes(v)||out.includes(v.replace("-","−"))}));
-  if(/^ok[.!]?$/i.test(out)||out.length<4||looped||!keepsSolver)ai.checked="ok";else{ai.content=out;ai.checked="fixed"}
+  if(out.length<4||looped||!keepsSolver)ai.checked=null;else if(/^ok[.!]?$/i.test(out))ai.checked="ok";else{ai.content=out;ai.checked="fixed"}
  }catch{ai.checked=null}
  ai.checking=false;
 }
@@ -2264,7 +2370,7 @@ $("calcKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");
 /* ================= Backup and restore ================= */
 $("backupBtn").addEventListener("click",()=>{
  const data={app:"Kestrel",version:APP_VERSION,saved:new Date().toISOString(),items:{}};
- for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kestrel:")&&k!=="kestrel:pin")data.items[k]=localStorage.getItem(k)}
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kestrel:")&&!["kestrel:pin","kestrel:orKey","kestrel:webFactConsent"].includes(k))data.items[k]=localStorage.getItem(k)}
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
  const d=new Date();a.download="kestrel-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
  document.body.appendChild(a);a.click();a.remove();$("backupNote").textContent="Backup saved. Keep the file somewhere safe (Files, iCloud).";
@@ -2276,7 +2382,7 @@ $("restoreInput").addEventListener("change",async e=>{
   const b=$("restoreBtn");if(b.dataset.sure!=="1"){b.dataset.sure="1";b._file=d;b.textContent="Tap again to replace everything";$("backupNote").textContent="Restoring replaces what is on this phone now with the backup from "+new Date(d.saved).toLocaleString()+".";return}
  }catch(err){$("backupNote").textContent="That file can't be restored: "+err.message}
 });
-$("restoreBtn").addEventListener("click",()=>{const b=$("restoreBtn");if(b.dataset.sure==="1"&&b._file){const d=b._file;for(const [k,v] of Object.entries(d.items))if(k.startsWith("kestrel:"))localStorage.setItem(k,v);location.reload()}},true);
+$("restoreBtn").addEventListener("click",()=>{const b=$("restoreBtn");if(b.dataset.sure==="1"&&b._file){const d=b._file;for(const [k,v] of Object.entries(d.items))if(k.startsWith("kestrel:")&&!["kestrel:pin","kestrel:orKey","kestrel:webFactConsent"].includes(k)&&typeof v==="string")localStorage.setItem(k,v);location.reload()}},true);
 
 /* ================= PIN lock ================= */
 async function hashPin(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kestrel:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -2326,9 +2432,8 @@ function imgMsg(userText,reply){
 }
 async function stopBusy(){
  if(!busy)return;
- try{engine&&engine.interruptGenerate()}catch{}
+ try{if(ultraFetch)ultraFetch.abort();else engine&&engine.interruptGenerate()}catch{}
  for(let k=0;k<60&&busy;k++)await new Promise(r=>setTimeout(r,100));
- busy=false;
 }
 async function createImage(userText,idea){
  await stopBusy();
@@ -2350,7 +2455,7 @@ async function findPhotos(userText,q){
  busy=true;updateSend();
  try{
   const api="https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch="+encodeURIComponent("filetype:bitmap "+q)+"&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900";
-  const r=await withTimeout(fetch(api),15000,"The photo search took too long");const j=await r.json();
+  const ctrl=new AbortController();ultraFetch=ctrl;const timeout=setTimeout(()=>ctrl.abort(),15000);let j;try{const r=await fetch(api,{signal:ctrl.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)throw Error("HTTP "+r.status);j=await r.json()}finally{clearTimeout(timeout);ultraFetch=null}
   const pages=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>(a.index||0)-(b.index||0));
   const strip=h=>String(h||"").replace(/<[^>]+>/g,"").trim();
   ai.images=pages.map(p=>{const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!ii.thumburl)return null;const md0=ii.extmetadata||{};
@@ -2362,7 +2467,7 @@ async function findPhotos(userText,q){
 function imageCommand(t){
  const g=t.match(/^(?:please\s+)?(?:draw|paint|generate|create|make)\s*[:,]?\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|drawing|art|photo)?\s*(?:of\s+)?(.{2,300})$/i)||t.match(/^(?:нарисуй|сгенерируй|создай)\s*[:,]?\s+(?:мне\s+)?(?:картинку|изображение|рисунок|арт)?\s*(.{2,300})$/i);
  const f=t.match(/^(?:please\s+)?(?:show|find|search)\s+(?:me\s+)?(?:an?\s+|some\s+)?(?:real\s+)?(?:photos?|pictures?|images?)\s+(?:of\s+)?(.{2,200})$/i)||t.match(/^(?:покажи|найди)\s+(?:мне\s+)?(?:фото|фотографи[юи]|картинк[уи]|изображени[ея])\s+(.{2,200})$/i);
- if(f){findPhotos(t,f[1].replace(/[.!?]+$/,""));return true}
+ if(f){let q=f[1].replace(/[.!?]+$/,"").trim();if(/^(?:его|её|ее|him|her|his|of him|of her)$/i.test(q)){const history=curChat()?.msgs||[];if(authorTopic(q,history)==="pushkin")q="Александр Сергеевич Пушкин";else for(const m of history.slice(-8).reverse()){if(m.role==="user"&&topicFrom(m.content)){q=topicFrom(m.content);break}}}findPhotos(t,q);return true}
  if(g&&/^(draw|paint|нарисуй)|image|picture|drawing|картинк|изображени|рисунок|арт/i.test(t)&&!/\b(game|игру|3d|model|модель)\b/i.test(t)){createImage(t,g[1].replace(/[.!?]+$/,""));return true}
  return false;
 }
