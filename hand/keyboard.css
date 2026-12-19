@@ -1,0 +1,34 @@
+#lens{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;margin:0;background:#091325;color:white;isolation:isolate;--sky:#79f1ff;--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+#lens video,#lens canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}
+#lens canvas{opacity:.55}
+#lens .shade{position:absolute;inset:0;background:linear-gradient(#071226a6,transparent 28%,transparent 55%,#07122699);pointer-events:none}
+#lens header,.lensPanel{position:absolute;left:var(--pad);right:var(--pad);margin:auto;max-width:740px}
+#lens header{top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+#lens button,#lens select{touch-action:manipulation;color:white;font:600 14px system-ui;min-height:42px}
+#lens select,#lensClose,#lensCount,#lensHint,#lensSettings{background:#0b172cde;border:1px solid #ffffff3d;border-radius:22px;padding:0 12px}
+#lens select{max-width:48%;font-size:16px}
+#lens option{color:#10203a;background:white}
+#lensCount{margin-right:auto;display:flex;gap:5px;align-items:center;height:42px;color:var(--sky)}
+#lensClose{width:44px;font-size:23px!important}
+#lensHint{position:absolute;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;padding:8px 14px;font-size:13px}
+#lensSettings{position:absolute;z-index:5;right:var(--pad);top:calc(60px + env(safe-area-inset-top));padding:16px;background:#10203af7;width:min(315px,94%);font-size:14px}
+#lensSettings input{width:100%;accent-color:var(--sky);height:34px}
+.lensPanel{bottom:calc(16px + env(safe-area-inset-bottom))}
+#lensCompose{background:#101f36e8;display:flex;gap:6px;align-items:center;padding:6px;border:1px solid #ffffff5c;border-radius:24px;box-shadow:0 5px 25px #06112440}
+#lensField{flex:1;min-width:0;text-align:left;overflow:auto;white-space:pre;padding:10px;font-size:16px!important;scrollbar-width:none}
+#lensField:empty:before{content:attr(aria-label);color:#ccdcfa}
+#lensSend{background:var(--sky);color:#082239!important;width:44px;border-radius:50%;display:grid;place-items:center}
+#lensSend:disabled{opacity:.45}
+#lensBoard{margin:10px -6px 6px;padding:6px;border:1px solid #d5faff80;background:#0a1a34b8;border-radius:18px;transform:perspective(850px) rotateX(var(--tilt,16deg));transform-origin:bottom;box-shadow:0 5px #172f4dc9,0 16px 36px #07122666;animation:boardIn .24s ease-out}
+@keyframes boardIn{from{opacity:0;transform:perspective(850px) rotateX(42deg) translateY(20px)}}
+#lensBoard>div{display:flex;gap:3px;margin:4px 0}
+#lensBoard button{position:relative;flex:1;min-width:0;height:clamp(38px,6.6dvh,62px);font-size:clamp(14px,4vw,21px);background:#243d5cda;box-shadow:inset 0 1px #ffffff42,0 2px #081529;border-radius:8px}
+#lensBoard .special{flex:2;background:#45648ada;font-size:14px}
+#lensBoard [data-letter=Space]{flex:5}
+#lensBoard button.aim,#lensBoard button:active{background:var(--focus);color:#071325}
+#lensBoard button.flash{background:white;color:#071325;transform:translateY(2px)}
+.fingertip{position:absolute;pointer-events:none;width:24px;height:24px;transform:translate(-50%,-50%);border:3px solid var(--focus);border-radius:50%;box-shadow:0 0 0 2px #061126aa,0 0 14px var(--focus);z-index:3}
+.fingertip.active{background:var(--focus)}
+.fingertip b{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);color:#051526;background:var(--focus);border-radius:10px;padding:3px 8px;white-space:nowrap;font-size:18px}
+.fingertip b:empty{display:none}
+@media(max-height:520px){#lensBoard button{min-height:29px;height:8dvh}#lensBoard{margin:3px 0;padding:2px}#lensHint{top:54px;padding:3px 8px}.lensPanel{bottom:max(4px,env(safe-area-inset-bottom))}#lens header{top:4px}#lensCompose{padding:1px}}

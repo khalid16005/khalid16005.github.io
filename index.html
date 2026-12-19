@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
-<meta name="description" content="Kestrel V26 · Ultra 4.0 local chat, gesture control and 3D Studio. Optional online tools.">
+<meta name="description" content="Kestrel V27 · Ultra 4.0 local chat, gesture control and 3D Studio. Optional online tools.">
 <meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Cpath fill='%23fff' d='M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z'/%3E%3C/svg%3E">
@@ -322,7 +322,7 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 .brainbtn{color:var(--acc2)}
 @media(max-width:860px){.bwrap{padding-left:26px}.bgrid{grid-template-columns:minmax(0,1fr);gap:8px}.bcore{position:static;order:-1;padding-top:0}.bcore svg.bigbrain{width:200px}}
 .box{position:relative}
-.tools{position:absolute;left:8px;bottom:calc(100% + 8px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(13,20,48,.22);padding:6px;display:grid;min-width:min(300px,86vw)}
+.tools{max-height:min(65dvh,var(--menuRoom,38dvh));overflow-y:auto;position:absolute;left:8px;bottom:calc(100% + 8px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(13,20,48,.22);padding:6px;display:grid;min-width:min(300px,86vw)}
 .tools button{display:flex;gap:12px;align-items:center;text-align:left;padding:9px 10px;border-radius:10px}
 .tools button:hover{background:var(--hover)}
 .tools button svg.i{color:var(--acc2);width:22px;height:22px}
@@ -471,6 +471,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="solver.js" defer></script>
+<link rel="stylesheet" href="hand/keyboard.css?v=27">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -541,7 +542,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
-   <button id="ultraStart" type="button" aria-label="Choose Ultra 4.0"><svg class="i"><use href="#i-spark"/></svg>Ultra 4.0 <span>V26</span></button>
+   <button id="ultraStart" type="button" aria-label="Choose Ultra 4.0"><svg class="i"><use href="#i-spark"/></svg>Ultra 4.0 <span>V27</span></button>
    <span class="moodbadge" id="moodBadge" hidden title="Your mood, seen by the camera"></span>
    <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
@@ -560,6 +561,7 @@ button:not(:disabled):active{transform:scale(.95)}
      <input type="file" id="attachInput" accept="image/*" multiple hidden>
      <button class="pill" id="toolsBtn" type="button" aria-label="More tools" aria-expanded="false"><svg class="i"><use href="#i-plus"/></svg></button>
      <div class="tools" id="toolsMenu" hidden>
+      <button type="button" id="lensButton"><svg class="i"><use href="#i-keyboard"/></svg><span><b>Camera keyboard</b><small>Type with two hands</small></span></button>
       <button type="button" id="photoBtn"><svg class="i"><use href="#i-camera"/></svg><span><b>Photo of a task</b><small>Take a photo, Kestrel reads and solves it</small></span></button>
       <button type="button" id="gameBtn"><svg class="i"><use href="#i-game"/></svg><span><b>Game Studio</b><small>Make 3D games</small></span></button>
       <button type="button" id="modelBtn"><svg class="i"><use href="#i-cube"/></svg><span><b>Model Studio</b><small>Make 3D models</small></span></button>
@@ -726,10 +728,31 @@ button:not(:disabled):active{transform:scale(.95)}
 </dialog>
 <div class="toast" id="toast" hidden></div>
 <div class="aircur" id="airCursor" hidden></div>
+<dialog id="lens" aria-label="Camera keyboard">
+ <video id="lensVideo" muted autoplay playsinline></video><canvas id="lensBones"></canvas><div class="shade"></div>
+ <header>
+  <span id="lensCount"><svg class="i"><use href="#i-hand"/></svg><b>0</b></span>
+  <select id="lensMode" aria-label="Typing gesture"><option value="tap">Finger tap</option><option value="pinch">Pinch</option><option value="hold">Hover</option></select>
+  <button id="lensTune" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+  <button id="lensClose" aria-label="Close">×</button>
+ </header>
+ <div id="lensHint" role="status"></div>
+ <div id="lensSettings" hidden>
+  <label>Tap sensitivity<input id="lensSense" type="range" min="1" max="9" value="5"></label>
+  <label>Keyboard tilt<input id="lensAngle" type="range" min="0" max="32" value="16"></label>
+  <button id="lensCal">Calibrate</button>
+ </div>
+ <div class="lensPanel">
+  <div id="lensCompose"><button id="lensField" aria-label="Tap to type"></button><button id="lensSend" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div>
+  <div id="lensBoard" hidden></div>
+ </div>
+ <div class="fingertip" hidden><b></b></div><div class="fingertip" hidden><b></b></div>
+</dialog>
 <div class="kb" id="kb" hidden aria-label="Flying keyboard">
  <video id="kbVideo" playsinline muted autoplay></video><canvas id="kbCanvas"></canvas>
  <div class="kbbar" id="kbBar">
   <span class="kbgrip"></span><b>Keyboard</b>
+  <button type="button" id="kbLens" class="kbb"><svg class="i"><use href="#i-camera"/></svg>Camera</button>
   <button type="button" id="kbAir" class="kbb" aria-pressed="false"><svg class="i"><use href="#i-pointer"/></svg>Air</button>
   <button type="button" id="kbRotL" class="kbb" aria-label="Rotate left"><svg class="i"><use href="#i-rotl"/></svg></button>
   <button type="button" id="kbRotR" class="kbb" aria-label="Rotate right"><svg class="i"><use href="#i-rotr"/></svg></button>
@@ -834,6 +857,7 @@ button:not(:disabled):active{transform:scale(.95)}
 </dialog>
 
 <script type="module">
+import {project,createFingers} from "./hand/typing.js?v=27";
 import {followHands,bindOrbit,cameraPose} from "./hand/orbit.js?v=26";
 import {weights,gb,storageEstimate,corePrompt,instant,needsRepair,wantsRussian} from "./ultra4.js?v=26";
 {
@@ -949,7 +973,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="26";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="27";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1097,7 +1121,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brandName").textContent=cfg.name;document.title=cfg.name+" · V26";
+ $("brandName").textContent=cfg.name;document.title=cfg.name+" · V27";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
 }
 function updateSend(){
@@ -2111,7 +2135,7 @@ $("hGain").oninput=()=>{
  $("gainValue").value=$("hGain").value+"%";
  store.set("gain",Number($("hGain").value));
 };
-function releaseCamera(){if(handOn||handLoading)stopHand()}
+function releaseCamera(){if(lens.open){exitLens();return}if(handOn||handLoading)stopHand()}
 addEventListener("pagehide",releaseCamera);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseCamera()});
 
@@ -2151,7 +2175,7 @@ function clearGameHand(){
  if($("studio").open)$("gFrame").contentWindow?.postMessage({kg:"hand",x:0,y:0,action:false,seen:false},"*");
 }
 $("hGames").onchange=()=>{if(!$("hGames").checked)clearGameHand()};
-function stopHand(){clearGameHand();++handSession;if(mv)mv.hand=null;if(airOn){airReset();airOn=false;store.set("air",false);airUI();$("kbVideo").srcObject=null;}handOn=false;if(tracker)tracker.stop();$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
+function stopHand(){if(lens.open){exitLens();return}clearGameHand();++handSession;if(mv)mv.hand=null;if(airOn){airReset();airOn=false;store.set("air",false);airUI();$("kbVideo").srcObject=null;}handOn=false;if(tracker)tracker.stop();$("hVideo").srcObject=null;$("hLabel").textContent="Camera off";$("hStatus").textContent="";handUI()}
 function handUI(){
  $("hStart").textContent=handOn?"Turn off camera":"Turn on camera";
  $("handBtn").setAttribute("aria-pressed",String(handOn));
@@ -2168,6 +2192,7 @@ function updMini(){
 }
 const GEST={"none":"No hand","hand":"Hand","pinch":"Pinch (A)","fist":"Fist (A)","open hand":"Open hand","peace":"Peace sign","pointing":"Pointing","thumbs up":"Thumbs up"};
 function onHand(st){
+ if(lens.open){lensFrame(st);return}
  try{handExtras(st)}catch{}
  try{if(airOn&&$("mstudio").open&&mv){airReset();air.classList.add("lost")}else airFrame(st)}catch{}
  const label=(UI_RU?{"none":"Нет руки","hand":"Рука","pinch":"Щипок","fist":"Кулак","open hand":"Ладонь","peace":"Мир","pointing":"Указатель","thumbs up":"Класс"}:GEST)[st.gesture]||st.gesture;
@@ -2442,7 +2467,7 @@ function listen(auto){
 $("micBtn").addEventListener("click",()=>listen(false));
 /* tools menu */
 const toolsClose=()=>{$("toolsMenu").hidden=true;$("toolsBtn").setAttribute("aria-expanded","false")};
-$("toolsBtn").addEventListener("click",e=>{e.stopPropagation();const h=!$("toolsMenu").hidden;$("toolsMenu").hidden=h;$("toolsBtn").setAttribute("aria-expanded",String(!h))});
+$("toolsBtn").addEventListener("click",e=>{e.stopPropagation();const h=!$("toolsMenu").hidden;if(!h){const menu=$("toolsMenu");menu.style.setProperty("--menuRoom",Math.max(92,$("form").getBoundingClientRect().top-25)+"px");menu.scrollTop=0;}$("toolsMenu").hidden=h;$("toolsBtn").setAttribute("aria-expanded",String(!h))});
 document.addEventListener("click",e=>{if(!e.target.closest("#toolsMenu,#toolsBtn"))toolsClose()});
 $("toolsMenu").addEventListener("click",e=>{if(e.target.closest("button"))setTimeout(toolsClose,0)});
 $("brainMenuBtn").addEventListener("click",()=>openBrain());
@@ -3109,6 +3134,7 @@ if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
 /* ================= Russian interface ================= */
 const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
 const RU={
+"Camera":"Камера","Camera keyboard":"Клавиатура с камерой","Type with two hands":"Печатай двумя руками","Typing gesture":"Жест набора","Finger tap":"Нажатие","Pinch":"Щипок","Hover":"Наведение","Keyboard tilt":"Наклон","Tap sensitivity":"Чувствительность нажатия","Calibrate":"Калибровка","Tap to type":"Нажми, чтобы написать",
 "Quality check: looks good":"Проверка пройдена","Choose Ultra 4.0":"Выбрать Ultra 4.0","Starting the hand tracker…":"Запускаю распознавание рук…","Asking for the camera…":"Запрашиваю доступ к камере…",
 "The camera was blocked. On iPhone: Settings → Apps → Safari → Camera → Allow, then try again.":"Нет доступа к камере. Проверь разрешения для сайта в Safari.",
 "No front camera was found.":"Фронтальная камера не найдена.","Another app is using the camera. Close it and try again.":"Камера занята другим приложением. Закрой его и повтори попытку.",
@@ -3264,13 +3290,159 @@ function airFrame(st){
 function airRelease(cancel=false){
  const was=airCur,now=performance.now();air.classList.remove("press");
  const target=was.target;
- if(!cancel&&!was.moved&&!was.grab&&target&&target.isConnected&&now-was.downAt>=55&&now-(was.lastTap||0)>190){
+ if(!cancel&&was.pressedKey&&target?.isConnected&&now-was.downAt>=35&&Math.hypot(was.x-was.start.x,was.y-was.start.y)<34&&now-(was.lastTap||0)>170){was.lastTap=now;airPress(target,was.x,was.y)}
+ else if(!cancel&&!was.pressedKey&&!was.moved&&!was.grab&&target&&target.isConnected&&now-was.downAt>=55&&now-(was.lastTap||0)>190){
   const el=airTarget(was.x,was.y);
   if(el&&(target===el||target.contains(el)||el.contains(target))){was.lastTap=now;airPress(target,was.x,was.y)}
  }
  if(was.grab)saveKB();
  Object.assign(airCur,{down:false,grab:null,pressedKey:false,scrollEl:null,target:null});
 }
+/* Camera keyboard. The chat composer remains the single source of truth. */
+const lens=$("lens"),board=$("lensBoard"),lensVideo=$("lensVideo"),fingers=createFingers();
+const tips=[...lens.querySelectorAll(".fingertip")];
+let calibration=null,aims=[],upper=false,numeric=false,lensSession=0,lastLetter=null;
+const mode=$("lensMode"),sense=$("lensSense"),tilt=$("lensAngle");
+mode.value=store.get("lensMode","tap")||"tap";
+sense.value=store.get("lensSense",5);
+tilt.value=store.get("lensAngle",16);
+board.style.setProperty("--tilt",tilt.value+"deg");
+function resetAim(){
+ calibration=null;fingers.reset();aims=[];lastLetter=null;
+ tips.forEach(el=>el.hidden=true);
+ board.querySelectorAll(".aim").forEach(el=>el.classList.remove("aim"));
+}
+function lensGuide(){
+ $("lensHint").textContent=board.hidden?L("Tap the message bar to open the keyboard","Нажми на строку сообщения, чтобы открыть клавиатуру"):
+ mode.value==="hold"?L("Hold over a key for 0.8 s. Move away to repeat.","Задержи палец на 0,8 с. Для повтора отведи его."):
+ mode.value==="pinch"?L("Aim, then pinch your thumb and index finger","Наведи палец и соедини его с большим"):
+ L("Aim, dip your index finger and lift it again","Наведи указательный палец, слегка согни вниз и верни");
+}
+function syncLens(){
+ const f=$("lensField");f.textContent=$("input").value;f.scrollLeft=f.scrollWidth;
+ $("lensSend").disabled=busy||!f.textContent.trim();
+}
+function renderLens(){
+ const ru=kbState.lang==="ru";
+ const letters=numeric?["1234567890","@#₽%&*-+=",":;()!?/.,","_\u0022'[]{}"]:
+ ru?["йцукенгшщз","фывапролдж","ячсмитьбю","ёхъэ,.?!"]:["qwertyuiop","asdfghjkl","zxcvbnm",",.?!'"];
+ const rows=letters.map(row=>Array.from(upper?row.toUpperCase():row));
+ rows.push(["Lang","Num","Shift","Space","Backspace"]);
+ const labels={Lang:ru?"EN":"RU",Num:numeric?"ABC":"123",Shift:upper?"⇧●":"⇧",Space:L("Space","Пробел"),Backspace:"⌫"};
+ board.innerHTML=rows.map(row=>'<div>'+row.map(k=>'<button type="button" class="'+(labels[k]?'special':'')+'" data-letter="'+esc(k)+'">'+esc(labels[k]||k)+'</button>').join("")+'</div>').join("");
+ aims=[];
+}
+function lensKey(b){
+ if(calibration||!b?.isConnected||board.hidden||!lens.open)return;
+ const key=b.dataset.letter;
+ b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),155);
+ if(key==="Lang"){kbState.lang=kbState.lang==="ru"?"en":"ru";numeric=false;saveKB();renderLens()}
+ else if(key==="Num"){numeric=!numeric;renderLens()}
+ else if(key==="Shift"){upper=!upper;renderLens()}
+ else{
+  const input=$("input"),chars=Array.from(input.value);
+  if(key==="Backspace")chars.pop();else chars.push(key==="Space"?" ":key);
+  input.value=chars.join("");grow();syncLens();
+  if(upper&&key.length===1){upper=false;renderLens()}
+ }
+}
+function lensFrame(st){
+ const hands=st.tracked?st.allLandmarks:[];
+ const count=$("lensCount").lastElementChild;
+ if(count.textContent!==String(hands.length))count.textContent=hands.length;
+ if(board.hidden||!$("lensSettings").hidden||!lensVideo.videoWidth)return;
+ const now=performance.now();
+ const tracks=fingers.frame(hands,now,mode.value,.38-Number(sense.value)*.032);
+ if(calibration){
+  const c=calibration,elapsed=now-c.start;
+  if(elapsed>850){
+   $("lensHint").textContent=L("Bend one finger twice, then straighten it","Дважды согни и выпрями один указательный палец");
+   for(const track of tracks)if(track)c.peak=Math.max(c.peak,track.travel);
+  }
+  if(elapsed>4000){
+   if(c.peak>.095){
+    sense.value=Math.max(1,Math.min(9,Math.round((.38-c.peak*.52)/.032)));
+    store.set("lensSense",sense.value);
+    $("lensHint").textContent=L("Calibrated · sensitivity ","Настроено · чувствительность ")+sense.value+"/9";
+   }else $("lensHint").textContent=L("No clear movement. Try again.","Движение не распознано. Повтори калибровку.");
+   resetAim();return;
+  }
+ }
+ board.querySelectorAll(".aim").forEach(el=>el.classList.remove("aim"));
+ tracks.forEach((s,i)=>{
+  const tip=tips[i];
+  if(!s){tip.hidden=true;aims[i]=null;return}
+  const {x,y}=project(s.tip,lens.clientWidth,lens.clientHeight,lensVideo.videoWidth,lensVideo.videoHeight);
+  const color=i?"#ffbb69":"#72faff";
+  tip.hidden=false;tip.style.left=x+"px";tip.style.top=y+"px";tip.style.setProperty("--focus",color);
+  let b=document.elementFromPoint(x,y)?.closest("[data-letter]");
+  if(!b&&x>0&&x<lens.clientWidth&&y>0&&y<lens.clientHeight){
+   for(const [dx,dy] of [[0,3],[0,-3],[2,0],[-2,0]]){
+    b=document.elementFromPoint(x+dx,y+dy)?.closest("[data-letter]");if(b)break;
+   }
+  }
+  const prev=aims[i];
+  if(prev?.key?.isConnected){
+   const r=prev.key.getBoundingClientRect();
+   if(x>=r.left-4&&x<=r.right+4&&y>=r.top-5&&y<=r.bottom+5)b=prev.key;
+  }
+  // Lock onto the last steady target before the finger bends across the row.
+  if(mode.value!=="hold"&&prev?.key&&(s.hit||s.down)&&now-prev.last<190)b=prev.key;
+  if(!b){tip.firstChild.textContent="";aims[i]=null;tip.classList.remove("active");return}
+  const aim=aims[i]=prev?.key===b?prev:{key:b,start:now,used:false};
+  aim.last=now;
+  tip.firstChild.textContent=b.textContent;
+  b.classList.add("aim");b.style.setProperty("--focus",color);
+  const hit=mode.value==="hold"?!aim.used&&now-aim.start>=800:s.hit&&now-aim.start>=70;
+  tip.classList.toggle("active",mode.value==="hold"?aim.used:s.down);
+  if(hit&&!calibration){
+   aim.used=true;
+   if(lastLetter?.key===b&&now-lastLetter.time<150)return;
+   lastLetter={key:b,time:now};lensKey(b);
+  }
+ });
+}
+async function openLens(){
+ if(lens.open||handLoading)return;
+ if($("input").disabled){toast(L("Start a real chat","Открой новый чат"));return}
+ toolsClose();closeKB();$("input").blur();
+ if(airOn)airStop();
+ const session=++lensSession;
+ lens.showModal();syncLens();resetAim();
+ $("lensHint").textContent=L("Starting front camera…","Запускаю фронтальную камеру…");
+ await startHand();
+ if(!lens.open||lensSession!==session)return;
+ if(!handOn){$("lensHint").textContent=$("hStatus").textContent||L("Camera unavailable","Камера недоступна");return}
+ tracker.addCanvas($("lensBones"));lensVideo.srcObject=tracker.video.srcObject;
+ try{await lensVideo.play();if(lens.open)lensGuide()}catch{if(lens.open)$("lensHint").textContent=L("Tap the video to play","Нажми на видео для запуска")}
+}
+function exitLens(){
+ if(!lens.open)return;
+ ++lensSession;lens.close();resetAim();tracker?.removeCanvas($("lensBones"));lensVideo.srcObject=null;
+ board.hidden=true;$("lensSettings").hidden=true;stopHand();
+}
+$("lensClose").onclick=exitLens;
+lens.oncancel=e=>{e.preventDefault();exitLens()};
+lensVideo.onclick=()=>lensVideo.play().then(lensGuide).catch(()=>{});
+$("lensButton").onclick=openLens;$("kbLens").onclick=openLens;
+$("lensField").onclick=()=>{
+ board.hidden=!board.hidden;$("lensSettings").hidden=true;resetAim();renderLens();
+ if(handOn)lensGuide();
+};
+$("lensTune").onclick=()=>{$("lensSettings").hidden=!$("lensSettings").hidden;resetAim()};
+mode.onchange=()=>{store.set("lensMode",mode.value);resetAim();lensGuide()};
+sense.oninput=()=>store.set("lensSense",sense.value);
+tilt.oninput=()=>{store.set("lensAngle",tilt.value);board.style.setProperty("--tilt",tilt.value+"deg")};
+$("lensCal").onclick=()=>{
+ $("lensSettings").hidden=true;resetAim();
+ $("lensHint").textContent=L("Hold fingers still above the keys","Держи пальцы неподвижно над клавишами");
+ board.hidden=false;renderLens();mode.value="tap";store.set("lensMode","tap");
+ calibration={start:performance.now(),peak:0};
+};
+board.onclick=e=>lensKey(e.target.closest("[data-letter]"));
+$("lensSend").onclick=()=>{if(!busy&&$("input").value.trim()){exitLens();send($("input").value)}};
+addEventListener("resize",()=>{if(lens.open)resetAim()});
+
 /* keyboard */
 const KB_EN=[["`","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","q","w","e","r","t","y","u","i","o","p","[","]","\\"],["Caps","a","s","d","f","g","h","j","k","l",";","'","Enter"],["Shift","z","x","c","v","b","n","m",",",".","/","Shift"],["Lang","Left","Space","Right","Send"]];
 const KB_RU=[["ё","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","й","ц","у","к","е","н","г","ш","щ","з","х","ъ","\\"],["Caps","ф","ы","в","а","п","р","о","л","д","ж","э","Enter"],["Shift","я","ч","с","м","и","т","ь","б","ю",".","Shift"],["Lang","Left","Space","Right","Send"]];
