@@ -1,0 +1,9 @@
+**
+!api/
+!api/server.js
+!api/reader.js
+!api/package.json
+!api/package-lock.json
+!v29/
+!v29/open.js
+!v29/package.json
