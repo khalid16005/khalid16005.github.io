@@ -1,7 +1,7 @@
 #lens{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;margin:0;background:#091325;color:white;isolation:isolate;--sky:#79f1ff;--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
 #lens video,#lens canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}
-#lens canvas{opacity:.55}
-#lens .shade{position:absolute;inset:0;background:linear-gradient(#071226a6,transparent 28%,transparent 55%,#07122699);pointer-events:none}
+#lens canvas{opacity:.24}
+#lens .shade{position:absolute;inset:0;background:linear-gradient(#071226a6,transparent 28%,transparent 55%,#07122625);pointer-events:none}
 #lens header,.lensPanel{position:absolute;left:var(--pad);right:var(--pad);margin:auto;max-width:740px}
 #lens header{top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
 #lens button,#lens select{touch-action:manipulation;color:white;font:600 14px system-ui;min-height:42px}
@@ -14,21 +14,33 @@
 #lensSettings{position:absolute;z-index:5;right:var(--pad);top:calc(60px + env(safe-area-inset-top));padding:16px;background:#10203af7;width:min(315px,94%);font-size:14px}
 #lensSettings input{width:100%;accent-color:var(--sky);height:34px}
 .lensPanel{bottom:calc(16px + env(safe-area-inset-bottom))}
-#lensCompose{background:#101f36e8;display:flex;gap:6px;align-items:center;padding:6px;border:1px solid #ffffff5c;border-radius:24px;box-shadow:0 5px 25px #06112440}
+#lensCompose{background:#101f36ad;display:flex;gap:6px;align-items:center;padding:6px;border:1px solid #ffffff5c;border-radius:24px;box-shadow:0 5px 25px #06112440}
 #lensField{flex:1;min-width:0;text-align:left;overflow:auto;white-space:pre;padding:10px;font-size:16px!important;scrollbar-width:none}
 #lensField:empty:before{content:attr(aria-label);color:#ccdcfa}
 #lensSend{background:var(--sky);color:#082239!important;width:44px;border-radius:50%;display:grid;place-items:center}
 #lensSend:disabled{opacity:.45}
-#lensBoard{margin:10px -6px 6px;padding:6px;border:1px solid #d5faff80;background:#0a1a34b8;border-radius:18px;transform:perspective(850px) rotateX(var(--tilt,16deg));transform-origin:bottom;box-shadow:0 5px #172f4dc9,0 16px 36px #07122666;animation:boardIn .24s ease-out}
-@keyframes boardIn{from{opacity:0;transform:perspective(850px) rotateX(42deg) translateY(20px)}}
+#lensBoard{margin:10px -6px 6px;padding:6px;border:1px solid #d5faff80;background:#07162e14;border-radius:18px;transform:perspective(1200px) rotateX(var(--tilt,7deg));transform-origin:bottom;box-shadow:0 5px #172f4dc9,0 16px 36px #07122666;animation:boardIn .24s ease-out}
+@keyframes boardIn{from{opacity:0;transform:perspective(1200px) rotateX(42deg) translateY(20px)}}
 #lensBoard>div{display:flex;gap:3px;margin:4px 0}
-#lensBoard button{position:relative;flex:1;min-width:0;height:clamp(38px,6.6dvh,62px);font-size:clamp(14px,4vw,21px);background:#243d5cda;box-shadow:inset 0 1px #ffffff42,0 2px #081529;border-radius:8px}
-#lensBoard .special{flex:2;background:#45648ada;font-size:14px}
+#lensBoard button{position:relative;flex:1;min-width:0;height:clamp(38px,6.6dvh,62px);font-size:clamp(14px,4vw,21px);background:rgba(9,24,49,var(--density,.45));text-shadow:0 1px 3px #000,0 0 6px #0009;box-shadow:inset 0 0 0 1px #ffffff59,0 2px #06112455;border-radius:8px}
+#lensBoard .special{flex:2;background:rgba(37,71,107,var(--density,.45));font-size:14px}
 #lensBoard [data-letter=Space]{flex:5}
-#lensBoard button.aim,#lensBoard button:active{background:var(--focus);color:#071325}
-#lensBoard button.flash{background:white;color:#071325;transform:translateY(2px)}
+#lensBoard button.aim,#lensBoard button:active{background:var(--focus,#79f1ff);color:#071325;text-shadow:none}
+#lensBoard button.flash{background:white;text-shadow:none;color:#071325;transform:translateY(2px)}
 .fingertip{position:absolute;pointer-events:none;width:24px;height:24px;transform:translate(-50%,-50%);border:3px solid var(--focus);border-radius:50%;box-shadow:0 0 0 2px #061126aa,0 0 14px var(--focus);z-index:3}
 .fingertip.active{background:var(--focus)}
 .fingertip b{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);color:#051526;background:var(--focus);border-radius:10px;padding:3px 8px;white-space:nowrap;font-size:18px}
 .fingertip b:empty{display:none}
 @media(max-height:520px){#lensBoard button{min-height:29px;height:8dvh}#lensBoard{margin:3px 0;padding:2px}#lensHint{top:54px;padding:3px 8px}.lensPanel{bottom:max(4px,env(safe-area-inset-bottom))}#lens header{top:4px}#lensCompose{padding:1px}}
+
+#lensSettings{max-height:calc(100dvh - 90px - env(safe-area-inset-top));overflow:auto}
+#lensSettings label{display:block}
+#delayLabel{display:block;color:var(--sky);font-variant-numeric:tabular-nums;margin:-3px 0 10px}
+#lensBoard button.aim::after{content:"";position:absolute;bottom:3px;left:8%;width:84%;height:4px;border-radius:4px;background:#08263e;transform-origin:left;transform:scaleX(var(--fill,0));transition:transform .06s linear}
+#lensBoard button{font-weight:650;font-size:clamp(17px,4.7vw,22px)}
+#lensBoard button.special{font-size:14px}
+#lensBoard button.flash{box-shadow:0 0 18px #b6ffff}
+#lensBoard button.flash::after{display:none}
+#lensTune{width:42px}
+.fingertip{width:18px;height:18px;border-width:2px}
+.fingertip b{bottom:25px}

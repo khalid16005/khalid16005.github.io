@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
-<meta name="description" content="Kestrel V27 · Ultra 4.0 local chat, gesture control and 3D Studio. Optional online tools.">
+<meta name="description" content="Kestrel V28 · Ultra 4.0 local chat, gesture control and 3D Studio. Optional online tools.">
 <meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Cpath fill='%23fff' d='M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z'/%3E%3C/svg%3E">
@@ -385,10 +385,10 @@ dialog.braindlg .st-head{border-color:#24305a}dialog.braindlg .ib{color:#9fb0dc}
 details.seen{margin:8px 0 0;font:13px Inter,sans-serif;color:var(--muted)}details.seen summary{cursor:pointer}details.seen div{white-space:pre-wrap;margin-top:6px;border-left:2px solid var(--line);padding-left:10px}
 /* flying keyboard + air cursor */
 .kb{position:fixed;left:0;top:0;width:560px;z-index:150;transform-origin:50% 50%;border-radius:18px;overflow:hidden;color:#fff;
- background:rgba(12,18,40,calc(var(--kbop,.82)*0.55));backdrop-filter:blur(6px);border:1px solid rgba(160,190,255,.45);box-shadow:0 18px 50px rgba(0,0,0,.35);opacity:var(--kbop,.82);touch-action:none;user-select:none;-webkit-user-select:none}
+ background:rgba(12,18,40,calc(var(--kbop,.82)*0.70));backdrop-filter:blur(6px);border:1px solid rgba(160,190,255,.45);box-shadow:0 18px 50px rgba(0,0,0,.35);text-shadow:0 1px 3px #000;touch-action:none;user-select:none;-webkit-user-select:none}
 .kb video,.kb canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);pointer-events:none}
-.kb video{opacity:.14}
-.kb canvas{opacity:.7}
+.kb video{opacity:.46}
+.kb canvas{opacity:.38}
 @media(max-width:700px){.kb{width:calc(100vw - 16px);backdrop-filter:none}.kbbar{gap:4px;padding:5px}.kbb{min-height:32px;padding:0 6px}.kbs input{width:42px}.kbkeys{gap:4px;padding:5px}.kbrow{gap:3px}.kbk{height:44px;font-size:17px}.kbk.fn{font-size:11px}}
 .kbbar{position:relative;display:flex;align-items:center;gap:6px;padding:7px 8px;background:rgba(29,78,216,.55);cursor:grab;flex-wrap:wrap}
 .kbbar b{font:600 13px Inter,sans-serif;margin-right:auto}
@@ -471,7 +471,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="solver.js" defer></script>
-<link rel="stylesheet" href="hand/keyboard.css?v=27">
+<link rel="stylesheet" href="hand/keyboard.css?v=28">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -542,7 +542,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
-   <button id="ultraStart" type="button" aria-label="Choose Ultra 4.0"><svg class="i"><use href="#i-spark"/></svg>Ultra 4.0 <span>V27</span></button>
+   <button id="ultraStart" type="button" aria-label="Choose Ultra 4.0"><svg class="i"><use href="#i-spark"/></svg>Ultra 4.0 <span>V28</span></button>
    <span class="moodbadge" id="moodBadge" hidden title="Your mood, seen by the camera"></span>
    <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
@@ -732,12 +732,15 @@ button:not(:disabled):active{transform:scale(.95)}
  <video id="lensVideo" muted autoplay playsinline></video><canvas id="lensBones"></canvas><div class="shade"></div>
  <header>
   <span id="lensCount"><svg class="i"><use href="#i-hand"/></svg><b>0</b></span>
-  <select id="lensMode" aria-label="Typing gesture"><option value="tap">Finger tap</option><option value="pinch">Pinch</option><option value="hold">Hover</option></select>
+  <select id="lensMode" aria-label="Typing gesture"><option value="auto">Auto</option><option value="tap">Finger tap</option><option value="pinch">Pinch</option><option value="hold">Hover</option></select>
   <button id="lensTune" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
   <button id="lensClose" aria-label="Close">×</button>
  </header>
  <div id="lensHint" role="status"></div>
  <div id="lensSettings" hidden>
+  <label>Transparency<input id="lensGlass" type="range" min="15" max="85" value="55"></label>
+  <label>Hover delay<input id="lensDelay" type="range" min="400" max="1200" step="50" value="650"></label>
+  <output id="delayLabel"></output>
   <label>Tap sensitivity<input id="lensSense" type="range" min="1" max="9" value="5"></label>
   <label>Keyboard tilt<input id="lensAngle" type="range" min="0" max="32" value="16"></label>
   <button id="lensCal">Calibrate</button>
@@ -857,7 +860,7 @@ button:not(:disabled):active{transform:scale(.95)}
 </dialog>
 
 <script type="module">
-import {project,createFingers} from "./hand/typing.js?v=27";
+import {project,createFingers} from "./hand/typing.js?v=28";
 import {followHands,bindOrbit,cameraPose} from "./hand/orbit.js?v=26";
 import {weights,gb,storageEstimate,corePrompt,instant,needsRepair,wantsRussian} from "./ultra4.js?v=26";
 {
@@ -973,7 +976,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="27";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="28";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1121,7 +1124,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brandName").textContent=cfg.name;document.title=cfg.name+" · V27";
+ $("brandName").textContent=cfg.name;document.title=cfg.name+" · V28";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
 }
 function updateSend(){
@@ -3134,7 +3137,7 @@ if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
 /* ================= Russian interface ================= */
 const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
 const RU={
-"Camera":"Камера","Camera keyboard":"Клавиатура с камерой","Type with two hands":"Печатай двумя руками","Typing gesture":"Жест набора","Finger tap":"Нажатие","Pinch":"Щипок","Hover":"Наведение","Keyboard tilt":"Наклон","Tap sensitivity":"Чувствительность нажатия","Calibrate":"Калибровка","Tap to type":"Нажми, чтобы написать",
+"Camera":"Камера","Auto":"Авто","Transparency":"Прозрачность","Hover delay":"Задержка наведения","Camera keyboard":"Клавиатура с камерой","Type with two hands":"Печатай двумя руками","Typing gesture":"Жест набора","Finger tap":"Нажатие","Pinch":"Щипок","Hover":"Наведение","Keyboard tilt":"Наклон","Tap sensitivity":"Чувствительность нажатия","Calibrate":"Калибровка","Tap to type":"Нажми, чтобы написать",
 "Quality check: looks good":"Проверка пройдена","Choose Ultra 4.0":"Выбрать Ultra 4.0","Starting the hand tracker…":"Запускаю распознавание рук…","Asking for the camera…":"Запрашиваю доступ к камере…",
 "The camera was blocked. On iPhone: Settings → Apps → Safari → Camera → Allow, then try again.":"Нет доступа к камере. Проверь разрешения для сайта в Safari.",
 "No front camera was found.":"Фронтальная камера не найдена.","Another app is using the camera. Close it and try again.":"Камера занята другим приложением. Закрой его и повтори попытку.",
@@ -3301,20 +3304,31 @@ function airRelease(cancel=false){
 /* Camera keyboard. The chat composer remains the single source of truth. */
 const lens=$("lens"),board=$("lensBoard"),lensVideo=$("lensVideo"),fingers=createFingers();
 const tips=[...lens.querySelectorAll(".fingertip")];
-let calibration=null,aims=[],upper=false,numeric=false,lensSession=0,lastLetter=null;
+let heldKeys=[],calibration=null,aims=[],upper=false,numeric=false,lensSession=0,lastLetter=null;
 const mode=$("lensMode"),sense=$("lensSense"),tilt=$("lensAngle");
-mode.value=store.get("lensMode","tap")||"tap";
+mode.value=store.get("lensMode","auto")||"auto";
 sense.value=store.get("lensSense",5);
-tilt.value=store.get("lensAngle",16);
+tilt.value=store.get("lensAngle",7);
 board.style.setProperty("--tilt",tilt.value+"deg");
+const glass=$("lensGlass"),delay=$("lensDelay");
+glass.value=store.get("lensGlass",55);
+delay.value=store.get("lensDelay",650);
+function displayPreferences(){
+ lens.style.setProperty("--density",String(1-glass.value/100));
+ $("delayLabel").textContent=delay.value+L(" ms"," мс");
+}
+displayPreferences();
+glass.oninput=()=>{displayPreferences();store.set("lensGlass",glass.value)};
+delay.oninput=()=>{displayPreferences();store.set("lensDelay",delay.value)};
 function resetAim(){
- calibration=null;fingers.reset();aims=[];lastLetter=null;
+ calibration=null;heldKeys=[];fingers.reset();aims=[];lastLetter=null;
  tips.forEach(el=>el.hidden=true);
  board.querySelectorAll(".aim").forEach(el=>el.classList.remove("aim"));
 }
 function lensGuide(){
  $("lensHint").textContent=board.hidden?L("Tap the message bar to open the keyboard","Нажми на строку сообщения, чтобы открыть клавиатуру"):
- mode.value==="hold"?L("Hold over a key for 0.8 s. Move away to repeat.","Задержи палец на 0,8 с. Для повтора отведи его."):
+ mode.value==="auto"?L("Tap or hold until the bar fills","Согни палец или дождись заполнения полоски"):
+ mode.value==="hold"?L("Hold until the bar fills. Move away to repeat.","Дождись заполнения полоски. Для повтора отведи палец."):
  mode.value==="pinch"?L("Aim, then pinch your thumb and index finger","Наведи палец и соедини его с большим"):
  L("Aim, dip your index finger and lift it again","Наведи указательный палец, слегка согни вниз и верни");
 }
@@ -3375,29 +3389,39 @@ function lensFrame(st){
   const {x,y}=project(s.tip,lens.clientWidth,lens.clientHeight,lensVideo.videoWidth,lensVideo.videoHeight);
   const color=i?"#ffbb69":"#72faff";
   tip.hidden=false;tip.style.left=x+"px";tip.style.top=y+"px";tip.style.setProperty("--focus",color);
-  let b=document.elementFromPoint(x,y)?.closest("[data-letter]");
+  // Keep the intended key as the fingertip dips, even if it crosses into the next row.
+  const prev=aims[i];
+  const dwell=mode.value==="hold"||mode.value==="auto";
+  const tapping=mode.value!=="hold";
+  const candidate=document.elementFromPoint(x,y)?.closest("[data-letter]");
+  let b=candidate;
+  if(prev?.key?.isConnected){
+   const r=prev.key.getBoundingClientRect();
+   const close=x>=r.left-5&&x<=r.right+5&&y>=r.top-6&&y<=r.bottom+6;
+   const dipping=s.hit||s.travel>(.38-Number(sense.value)*.032)*.42;
+   if(close||(tapping&&dipping&&now-prev.steady<225&&Math.abs(x-prev.x)<26&&Math.abs(y-prev.y)<75))b=prev.key;
+  }
   if(!b&&x>0&&x<lens.clientWidth&&y>0&&y<lens.clientHeight){
-   for(const [dx,dy] of [[0,3],[0,-3],[2,0],[-2,0]]){
+   for(const [dx,dy] of [[0,3],[0,-3],[2,0],[-2,0],[2,3],[-2,3],[2,-3],[-2,-3]]){
     b=document.elementFromPoint(x+dx,y+dy)?.closest("[data-letter]");if(b)break;
    }
   }
-  const prev=aims[i];
-  if(prev?.key?.isConnected){
-   const r=prev.key.getBoundingClientRect();
-   if(x>=r.left-4&&x<=r.right+4&&y>=r.top-5&&y<=r.bottom+5)b=prev.key;
-  }
-  // Lock onto the last steady target before the finger bends across the row.
-  if(mode.value!=="hold"&&prev?.key&&(s.hit||s.down)&&now-prev.last<190)b=prev.key;
-  if(!b){tip.firstChild.textContent="";aims[i]=null;tip.classList.remove("active");return}
-  const aim=aims[i]=prev?.key===b?prev:{key:b,start:now,used:false};
-  aim.last=now;
+  if(!b){heldKeys[i]=null;tip.firstChild.textContent="";aims[i]=null;tip.classList.remove("active");return}
+  const aim=aims[i]=prev?.key===b?prev:{key:b,start:now,used:false,steady:now,x,y};
+  if(!s.down&&s.travel<(.38-Number(sense.value)*.032)*.42){aim.steady=now;aim.x=x;aim.y=y}
   tip.firstChild.textContent=b.textContent;
   b.classList.add("aim");b.style.setProperty("--focus",color);
-  const hit=mode.value==="hold"?!aim.used&&now-aim.start>=800:s.hit&&now-aim.start>=70;
+  const elapsed=now-aim.start;
+  // A layout change must not retype the key under a resting finger.
+  if(heldKeys[i]!==b.dataset.letter)heldKeys[i]=null;
+  const progress=dwell&&!heldKeys[i]&&!aim.used&&!calibration?Math.min(1,elapsed/Number(delay.value)):0;
+  b.style.setProperty("--fill",progress);
+  const repeated=lastLetter?.key===b&&now-lastLetter.time<250;
+  const hit=progress>=1||tapping&&s.hit&&elapsed>=35;
   tip.classList.toggle("active",mode.value==="hold"?aim.used:s.down);
   if(hit&&!calibration){
-   aim.used=true;
-   if(lastLetter?.key===b&&now-lastLetter.time<150)return;
+   aim.used=true;heldKeys[i]=b.dataset.letter;
+   if(repeated)return;
    lastLetter={key:b,time:now};lensKey(b);
   }
  });
@@ -3429,7 +3453,7 @@ $("lensField").onclick=()=>{
  board.hidden=!board.hidden;$("lensSettings").hidden=true;resetAim();renderLens();
  if(handOn)lensGuide();
 };
-$("lensTune").onclick=()=>{$("lensSettings").hidden=!$("lensSettings").hidden;resetAim()};
+$("lensTune").onclick=()=>{$("lensSettings").hidden=!$("lensSettings").hidden;resetAim();if(handOn)lensGuide()};
 mode.onchange=()=>{store.set("lensMode",mode.value);resetAim();lensGuide()};
 sense.oninput=()=>store.set("lensSense",sense.value);
 tilt.oninput=()=>{store.set("lensAngle",tilt.value);board.style.setProperty("--tilt",tilt.value+"deg")};
@@ -3454,11 +3478,12 @@ const kbOpen=()=>!$("kb").hidden;
 const KEYLBL={Num:"123",Backspace:"⌫",Tab:"Tab",Caps:"Caps",Enter:"Enter",Shift:"Shift",Lang:"EN/RU",Left:"‹",Right:"›",Space:" ",Send:"Send"};
 function renderKB(){
  const source=kbState.lang==="ru"?KB_RU:KB_EN,up=kbShift!==kbCaps;
- const compact=isPhone||innerWidth<700,rows=compact?(kbNum?[source[0],["!","?","@",":",";","(",")","/","+"],["Num","Lang","Left","Space","Right","Send"]]:[...source.slice(1,-1),["Num",...source[source.length-1]]]):source;
+ const compact=isPhone||innerWidth<700,rows=compact?(kbNum?[source[0],["!","?","@",":",";","(",")","/","+"],["Num","Lang","Left","Space","Right","Send"]]:[source[1].slice(1),source[2].slice(1,-1),[...source[3].slice(1,-1),"Backspace"],["Shift","Caps","Tab","Enter"],["Num",...source[source.length-1]]]):source;
  $("kbKeys").innerHTML=rows.map(r=>'<div class="kbrow">'+r.map(k=>{
   const wide={Num:1.6,Backspace:2,Tab:1.5,"\\":1.5,Caps:1.8,Enter:2.2,Shift:2.4,Lang:1.6,Space:7,Send:1.8,Left:1,Right:1}[k]||1;
   let lab=KEYLBL[k]!=null?KEYLBL[k]:k;
   if(KEYLBL[k]==null){const sh=kbState.lang==="ru"?SHIFT_RU:SHIFT_EN;lab=kbShift&&sh[k]?sh[k]:up?k.toUpperCase():k}
+  if(compact&&k==="Send")lab="↑";
   if(k==="Lang")lab=kbState.lang==="ru"?"RU":"EN";if(k==="Num")lab=kbNum?"ABC":"123";
   return '<button type="button" class="kbk'+(KEYLBL[k]!=null?" fn":"")+((k==="Shift"&&kbShift)||(k==="Caps"&&kbCaps)?" on":"")+(k==="Send"?" send":"")+'" data-kb="'+esc(k)+'" style="flex:'+wide+'">'+esc(lab)+'</button>'}).join("")+'</div>').join("");
 }
