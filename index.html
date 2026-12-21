@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
-<meta name="description" content="Kestrel V29 · Ultra 5.0 local chat, gesture control and 3D Studio. Optional online tools.">
+<meta name="description" content="Kestrel V31 · Local-first AI workspace, chat, games, 3D and creative tools.">
 <meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Cpath fill='%23fff' d='M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./kestrel-v31.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kestrel">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -473,10 +475,11 @@ button:not(:disabled):active{transform:scale(.95)}
 <script src="solver.js" defer></script>
 <link rel="stylesheet" href="hand/keyboard.css?v=29">
 <link rel="stylesheet" href="./v29/style.css">
+<style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1d4ed8"/><path fill="#fff" d="M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z"/><circle cx="50" cy="44" r="3" fill="#1d4ed8"/></symbol>
+ <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#17254d"/><path fill="#a5b4fc" d="M9 22 46 39 50 55 31 50Z"/><path fill="#f3f5ff" d="M91 22 54 39 50 55 69 50Z"/><path fill="#818cf8" d="M31 50 50 55 69 50 50 83Z"/><path fill="#f3f5ff" d="M46 39 54 39 50 55Z"/></symbol>
  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
@@ -530,6 +533,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <button class="btn" id="mStudioBtn" type="button"><svg class="i"><use href="#i-cube"/></svg>Model Studio</button>
   <button class="btn" id="handSideBtn" type="button"><svg class="i"><use href="#i-hand"/></svg>Hand Control</button>
   <button class="btn" id="skillsBtn" type="button"><svg class="i"><use href="#i-brain"/></svg>Brain &amp; skills</button>
+  <button class="btn" id="v31Settings" type="button"><svg class="i"><use href="#i-spark"/></svg><span>Device & privacy</span></button>
   <div class="label">Chats</div>
   <input type="search" id="historySearch" placeholder="Поиск по чатам"><nav class="list" id="list"></nav>
   <div class="foot">
@@ -543,8 +547,8 @@ button:not(:disabled):active{transform:scale(.95)}
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
-   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.0"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.0 <span>V29</span></button>
-   <span class="moodbadge" id="moodBadge" hidden title="Your mood, seen by the camera"></span>
+   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.0"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.0 <span>V31</span></button>
+   <span class="moodbadge" id="moodBadge" hidden title="Experimental expression estimate; may be inaccurate"></span>
    <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
   </header>
@@ -876,6 +880,7 @@ button:not(:disabled):active{transform:scale(.95)}
 <p>/search · /wiki · /site · /research<br>Deep Research · до 4 запросов, 5 страниц, 90 секунд.</p>
 <button type="button" id="webCancel">Отмена · Cancel</button><button type="button" id="webSave" class="primary">Сохранить · Save</button>
 </dialog>
+<dialog id="v31Device" style="width:min(480px,calc(100% - 24px));padding:20px;border-radius:20px"><h2>Device & privacy</h2><p>Optimize Kestrel for your device.</p><p><label><input id="v31Saver" type="checkbox"> Battery & memory saver</label></p><p><label><input id="v31Cloud" type="checkbox"> Offer online AI for hard questions (ask first)</label></p><p id="v31DeviceInfo" style="white-space:pre-wrap"></p><p>Local models stay on this device. Online tools may send requests to providers. A PIN is not encryption. Safari can remove browser data.</p><button class="btn" id="v31DeviceClose" type="button">Done</button></dialog>
 <script type="module">
 import {factPlan,authorTopic} from "./v29/plan.js";
 import {recall} from "./v29/evidence.js";
@@ -925,7 +930,7 @@ const SUGGEST=["Explain black holes simply","Write a short story about a falcon"
 
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("kestrel:"+k);return v==null?d:JSON.parse(v)}catch{return d}},
- set(k,v){try{localStorage.setItem("kestrel:"+k,JSON.stringify(v))}catch{}}};
+ set(k,v){try{localStorage.setItem("kestrel:"+k,JSON.stringify(v));return true}catch{console.warn("Kestrel could not save",k);return false}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOGO='<svg class="logo" aria-hidden="true"><use href="#k"/></svg>';
 const ic=n=>'<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
@@ -1003,11 +1008,11 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="29";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="31";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
-const save=()=>{store.set("chats",chats.filter(c=>!c.temp).slice(0,60));if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
+const save=()=>{if(!store.set("chats",chats.filter(c=>!c.temp).slice(0,60)))toast(L("Storage full or unavailable. Export important chats before closing.","Хранилище недоступно. Экспортируй важные чаты."));if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const curChat=()=>cur==="demo"?DEMO_CHAT:chats.find(c=>c.id===cur)||null;
 
@@ -1090,11 +1095,11 @@ function msgHTML(m,i,n,chat){
  return '<div class="m a'+(m.streaming||m.checking||m.looking?" thinking":"")+'" id="m'+i+'">'+LOGO+'<div class="ans">'+h+'</div></div>';
 }
 let av=null;
-function stopAvatar(){if(!av)return;cancelAnimationFrame(av.raf);try{av.R.dispose();av.R.forceContextLoss()}catch{}av=null}
+function stopAvatar(){if(!av)return;cancelAnimationFrame(av.raf);try{freeScene(av.sc);av.R.dispose();av.R.forceContextLoss()}catch{}av=null}
 async function startAvatar(){
- if(av||!sk("avatar")||!$("avatarBox"))return;
+ if(av||!sk("avatar")||!$("avatarBox")||v31Saver()||document.hidden)return;
  try{await loadModelLibs()}catch{return}
- const box=$("avatarBox");if(!box||av)return;
+ const box=$("avatarBox");if(!box||av||v31Saver()||document.hidden)return;
  const c=document.createElement("canvas");c.width=c.height=isPhone?160:200;c.className="avcanvas";
  let R;try{R=new THREE.WebGLRenderer({canvas:c,antialias:!isPhone,alpha:true})}catch{return}
  R.setPixelRatio(isPhone?1.5:2);R.setSize(isPhone?110:130,isPhone?110:130,false);
@@ -1103,7 +1108,7 @@ async function startAvatar(){
  const cam=new THREE.PerspectiveCamera(30,1,0.1,50);cam.position.set(0,1.6,7.2);cam.lookAt(0,1.35,0);
  box.innerHTML="";box.appendChild(c);
  av={R,sc,cam,m,raf:0};
- const loop=now=>{if(!av)return;av.raf=requestAnimationFrame(loop);for(const f of m.userData.anims)f(now/1000,0.016);m.rotation.y=Math.sin(now/2000)*0.35;m.userData.talk&&m.userData.talk(speaking);R.render(sc,cam)};
+ const loop=now=>{if(!av)return;av.raf=requestAnimationFrame(loop);if(document.hidden)return;for(const f of (m.userData.anims||[]))f(now/1000,0.016);m.rotation.y=Math.sin(now/2000)*0.35;m.userData.talk&&m.userData.talk(speaking);R.render(sc,cam)};
  av.raf=requestAnimationFrame(loop);
  box.onclick=()=>{const ru=store.get("lang","auto")==="ru"||/^ru/i.test(navigator.language);const lines=ru?["Привет! Я Кестрел. Чем помочь?","Спроси меня что угодно!","Хочешь сделать игру или 3D-модель?"]:["Hi! I'm Kestrel. How can I help?","Ask me anything!","Want to make a game or a 3D model?"];speak(lines[Math.floor(Math.random()*lines.length)])};
 }
@@ -1138,9 +1143,9 @@ function updateLast(){
 }
 function renderSide(){
  const filter=$("historySearch").value.trim().toLowerCase();
- const items=[DEMO_CHAT,...[...chats].sort((a,b)=>b.updated-a.updated)].filter(c=>!filter||c.title.toLowerCase().includes(filter)||c.msgs.some(m=>m.content.toLowerCase().includes(filter)));
+ const items=[...[...chats].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updated-a.updated),DEMO_CHAT].filter(c=>!filter||c.title.toLowerCase().includes(filter)||c.msgs.some(m=>m.content.toLowerCase().includes(filter)));
  $("list").innerHTML=items.map(c=>'<div class="item'+(c.id===cur?" on":"")+'"><button type="button" class="open" data-open="'+esc(c.id)+'">'+esc(c.title)+(c.demo?'<span class="tag">Example</span>':"")+'</button>'+
-  (c.demo?"":'<button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="Delete chat">'+ic("x")+'</button>')+'</div>').join("");
+  (c.demo||c.temp?"":'<button type="button" class="v31-pin" aria-label="Toggle pinned chat" aria-pressed="'+String(!!c.pinned)+'" data-v31-pin="'+esc(c.id)+'" title="Pin chat">'+(c.pinned?"★":"☆")+'</button>')+(c.demo?"":'<button type="button" class="del" data-del="'+esc(c.id)+'" aria-label="Delete chat">'+ic("x")+'</button>')+'</div>').join("");
 }
 function renderStatus(){
  const m=MODELS.find(x=>x.id===cfg.model);
@@ -1154,7 +1159,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brandName").textContent=cfg.name;document.title=cfg.name+" · V29";
+ $("brandName").textContent=cfg.name;document.title=cfg.name+" · V31";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
 }
 function updateSend(){
@@ -1339,6 +1344,7 @@ async function load(){
 }
 async function autoStart(){
  if(cfg.model==="online"){if(orEnabled)startModel("online",true);return}
+ if(v31Saver())return;
  if(!cfg.model){resumeCachedUltra();return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
  try{const w=await getLib();if(await inCache(w,cfg.model))startModel(cfg.model,true)}catch{}
@@ -1381,7 +1387,7 @@ async function generate(chat){
  const question=chat.msgs[chat.msgs.length-2]?.content||"";
  let eng=engine;
  try{
-  if(!chat.temp&&!isUltra(cfg.model)&&sk("autobrain")&&orEnabled&&navigator.onLine!==false&&engine&&!engine.online&&(hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")){eng=onlineEng||(onlineEng=makeOnline());ai.via="DeepSeek"}
+  if(!chat.temp&&store.get("v31CloudAuto",false)&&sk("autobrain")&&orEnabled&&navigator.onLine!==false&&engine&&!engine.online&&(hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")&&confirm(L("Use the configured online AI? Recent chat text may be sent to the server.","Использовать онлайн-ИИ? Недавние сообщения могут быть отправлены серверу."))){eng=onlineEng||(onlineEng=makeOnline());ai.via="DeepSeek"}
   if(engine&&engine.online&&navigator.onLine===false&&cfg.lastLocal){ai.content="";const ok=await startModel(cfg.lastLocal,true);if(ok){eng=engine;ai.via=(MODELS.find(x=>x.id===cfg.lastLocal)||{}).name+" (offline)"}}
   let hist=chat.msgs.slice(0,-1).slice(-12).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}));
   const R=sk("smartskills")?routeSkills(question):{names:[],temp:0.7,think:false,double:false,extra:""};
@@ -1392,7 +1398,7 @@ async function generate(chat){
   const ultra=isUltra(cfg.model)&&!eng.online;
   const thinking=$("thinkBtn").getAttribute("aria-pressed")==="true";
   if(thinking){ai.status=L("Plan · identify constraints, solve, check","План · выделить условия, решить, проверить");R.double=true;updateLast()}
-  const outputLimit=isPhone?(thinking?800:550):(thinking?1100:900);
+  const outputLimit=isPhone?(thinking?(v31Saver()?600:800):(v31Saver()?360:550)):(thinking?1100:900);
   if(!eng.online&&!chat.temp&&sk("memory")&&(memory.length>=5||chat.msgs.length>=14)){
    ai.status=L("Finding related user messages…","Ищу связанные сообщения…");updateLast();
    run.context=await semanticContext(eng,question,chat.msgs.slice(0,-2),memory,()=>run.stopped);
@@ -1413,7 +1419,7 @@ async function generate(chat){
    }
    const stream=await eng.chat.completions.create({messages,stream:true,
     temperature:attempt?0.18:ultra&&R.temp<=0.7?Math.min(0.45,R.temp):R.temp,
-    ...(ultra?{max_tokens:outputLimit}:{}),
+    ...(!eng.online?{max_tokens:outputLimit}:{}),
     frequency_penalty:ultra?0.08:0.3,presence_penalty:ultra?0:0.1,...(eng.online?{}:{repetition_penalty:ultra?1.04:1.1}),
     extra_body:{enable_thinking:!attempt&&(thinking||(!ultra&&R.think))}});
    let last=0;
@@ -1437,7 +1443,7 @@ async function generate(chat){
  else if(!p.think&&/<think>/.test(ai.content))ai.content=p.answer;
  delete ai.streaming;
  if(!run.stopped&&!ai.failed&&!ai.looped&&eng&&splitThink(ai.content).answer.length>20&&!/Something went wrong/.test(ai.content)){
-  if(isUltra(cfg.model)){if(sk("doublecheck")||sk("selfimprove")&&hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")await ultraReview(eng,ai,question)}else if(sk("doublecheck")||ai.wantDouble)await doubleCheck(eng,ai,question);
+  if(isUltra(cfg.model)){if(sk("doublecheck")||!v31Saver()&&sk("selfimprove")&&hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")await ultraReview(eng,ai,question)}else if(sk("doublecheck")||ai.wantDouble)await doubleCheck(eng,ai,question);
  }
  if(run.first&&!run.stopped&&!ai.failed&&isUltra(cfg.model)){
   const elapsed=t=>Math.max(0.01,(t-run.started)/1000).toFixed(2);
@@ -1641,7 +1647,7 @@ function extractCode(txt){
 /* On phones, the AI brain and a 3D game don't both fit in Safari's memory.
    So the brain rests while a game runs, and wakes up (from the phone, offline) when needed. */
 let brainResting=false;
-const lowGfx=()=>store.get("lowGfx",false);
+const lowGfx=()=>v31Saver()||store.get("lowGfx",false);
 async function restBrain(){
  if(!isPhone||!engine||engine.online)return;
  try{await engine.unload()}catch{}
@@ -3243,7 +3249,7 @@ function initViewer(){
  if(mv)return mv;
  const T=THREE,canvas=$("mCanvas");
  const R=new T.WebGLRenderer({canvas,antialias:!isPhone,alpha:true,preserveDrawingBuffer:false});
- R.setPixelRatio(isPhone?Math.min(devicePixelRatio||1,1.35):Math.min(devicePixelRatio||1,2));
+ R.setPixelRatio(v31Saver()?1:isPhone?Math.min(devicePixelRatio||1,1.35):Math.min(devicePixelRatio||1,2));
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,0.05,200);
  const env=new T.Scene();const sky=new T.Mesh(new T.SphereGeometry(10,16,12),new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true}));
  const cols=[],pos=sky.geometry.attributes.position;for(let i=0;i<pos.count;i++){const y=pos.getY(i)/10;const c=new T.Color(0xbfd4ff).lerp(new T.Color(0x1a2450),Math.max(0,-y)).lerp(new T.Color(0xffffff),Math.max(0,y)*0.6);cols.push(c.r,c.g,c.b)}
@@ -3260,7 +3266,7 @@ function initViewer(){
  bindOrbit(canvas,mv);
  mv.minD=2;mv.maxD=20;
  let last=performance.now();
- const loop=now=>{if(!mv)return;mv.raf=requestAnimationFrame(loop);if(document.hidden||$("modelDlg").open)return;const dt=Math.min(0.05,(now-last)/1000);last=now;
+ const loop=now=>{if(!mv)return;mv.raf=requestAnimationFrame(loop);if(document.hidden||$("modelDlg").open||!$("mstudio").open)return;if(v31Saver()&&now-last<32)return;const dt=Math.min(0.05,(now-last)/1000);last=now;
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   if(canvas.width!==Math.floor(w*R.getPixelRatio())||canvas.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   if(mv.spin)mv.rotY+=dt*0.5;
@@ -3913,6 +3919,17 @@ if(/[?&]airtest\b/.test(location.search))window.__air={frame:airFrame,on:()=>{ai
 $("ultraHelpBtn").addEventListener("click",()=>{if(!busy){$("toolsMenu").hidden=true;send("/help")}});
 $("webCancel").onclick=()=>$("webDlg").close();
 $("mobileKB").onclick=()=>$("kbBtn").click();$("mobileImg").onclick=()=>$("attachBtn").click();
+
+function v31Saver(){return !!store.get("v31Saver",isPhone)}
+function v31ApplySaver(){document.documentElement.dataset.v31Saver=String(v31Saver());if(v31Saver()&&av){stopAvatar();const a=$("avatarBox");if(a)a.innerHTML=LOGO}if(mv)mv.R.setPixelRatio(v31Saver()?1:isPhone?Math.min(devicePixelRatio||1,1.35):Math.min(devicePixelRatio||1,2))}
+$("v31Settings").onclick=()=>{if(!$("lockScreen").hidden)return;closeNav();$("v31Saver").checked=v31Saver();$("v31Cloud").checked=!!store.get("v31CloudAuto",false);$("v31DeviceInfo").textContent=(isPhone?"Mobile device":"Desktop device")+"\nWebGPU: "+(navigator.gpu?"available (model support varies)":"unavailable")+"\nNetwork: "+(navigator.onLine?"online":"offline");$("v31Device").showModal()};
+$("v31DeviceClose").onclick=()=>$("v31Device").close();
+$("v31Saver").onchange=e=>{store.set("v31Saver",e.target.checked);v31ApplySaver()};
+$("v31Cloud").onchange=e=>store.set("v31CloudAuto",e.target.checked);
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-v31-pin]");if(!b||busy)return;const c=chats.find(x=>x.id===b.dataset.v31Pin&&!x.temp);if(c){c.pinned=!c.pinned;save();renderSide()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&av){stopAvatar();const a=$("avatarBox");if(a)a.innerHTML=LOGO}});
+v31ApplySaver();
+
 $("historySearch").placeholder=L("Search chats","Поиск по чатам");webUI();renderAll();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
