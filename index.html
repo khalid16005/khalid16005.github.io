@@ -1020,7 +1020,7 @@ const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="31";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
-const save=()=>{if(!store.set("chats",chats.filter(c=>!c.temp).slice(0,60)))toast(L("Storage full or unavailable. Export important chats before closing.","Хранилище недоступно. Экспортируй важные чаты."));if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
+const save=()=>{if(!store.set("chats",chats.filter(c=>!c.temp).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updated-a.updated).slice(0,60)))toast("Storage full or unavailable. Export important chats before closing.");if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const curChat=()=>cur==="demo"?DEMO_CHAT:chats.find(c=>c.id===cur)||null;
 
@@ -1352,7 +1352,7 @@ async function load(){
 }
 async function autoStart(){
  if(cfg.model==="online"){if(orEnabled)startModel("online",true);return}
- if(v31Saver())return;
+ if(v31Saver()&&cfg.model&&/(?:4B|7B|8B)/.test(baseModel(cfg.model)))return;
  if(!cfg.model){resumeCachedUltra();return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
  try{const w=await getLib();if(await inCache(w,cfg.model))startModel(cfg.model,true)}catch{}
@@ -1376,7 +1376,7 @@ function send(text){
   if(!loading)openModels();return}
  let chat=curChat();
  if(!chat||chat.demo){chat={id:uid(),title:text.length>42?text.slice(0,40)+"…":text,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
- chat.msgs.push({role:"user",content:text});
+ chat.msgs.push({role:"user",content:text});chat.updated=Date.now();save();
  $("input").value="";grow();
  generate(chat);
 }
@@ -1406,7 +1406,7 @@ async function generate(chat){
   const ultra=isUltra(cfg.model)&&!eng.online;
   const thinking=$("thinkBtn").getAttribute("aria-pressed")==="true";
   if(thinking){ai.status=L("Plan · identify constraints, solve, check","План · выделить условия, решить, проверить");R.double=true;updateLast()}
-  const outputLimit=isPhone?(thinking?(v31Saver()?600:800):(v31Saver()?360:550)):(thinking?1100:900);
+  const outputLimit=isPhone?(thinking?(v31Saver()?720:800):(v31Saver()?480:550)):(thinking?1100:900);
   if(!eng.online&&!chat.temp&&sk("memory")&&(memory.length>=5||chat.msgs.length>=14)){
    ai.status=L("Finding related user messages…","Ищу связанные сообщения…");updateLast();
    run.context=await semanticContext(eng,question,chat.msgs.slice(0,-2),memory,()=>run.stopped);
@@ -1879,7 +1879,7 @@ async function codeLoop(change,crashMsg){
 function titleFrom(idea){return guessSpec(idea).title}
 
 /* studio events */
-function openStudio(){closeNav();studioUI();$("studio").showModal();if(!G&&!isPhone)$("gIdea").focus()}
+function openStudio(){closeNav();studioUI();$("studio").showModal();if(G&&!$("gFrame").hasAttribute("srcdoc")){$("gEmpty").hidden=false;$("gEmpty").textContent="Saved game ready. Tap Restart to play."}if(!G&&!isPhone)$("gIdea").focus()}
 $("gameBtn").addEventListener("click",openStudio);$("studioBtn").addEventListener("click",openStudio);
 $("stClose").addEventListener("click",()=>{if(!busy){$("gWrap").classList.remove("big");$("studio").close()}});
 $("studio").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
@@ -1965,7 +1965,7 @@ function buildSystem(userText){
  if(sk("memory")&&!curChat()?.temp&&memory.length)parts.push("Things the user asked you to remember:\n- "+[...new Set([...recall(userText,memory),...memory.slice(-3)])].join("\n- "));
  if(sk("homework"))parts.push("You are a homework helper: explain step by step, show the working, check the final answer, and keep it encouraging.");
  if(sk("math")&&userText){const f=mathFacts(userText);if(f.length)parts.push("Exact calculator results (these are correct, use them): "+f.join("; "))}
- if(sk("mood")&&handOn&&tracker&&tracker.state.face&&tracker.state.mood&&tracker.state.mood!=="calm")parts.push("The camera shows the user looks "+tracker.state.mood+" right now. Be kind and fitting, but don't mention the camera unless asked.");
+ if(sk("mood")&&handOn&&tracker&&tracker.state.face&&tracker.state.mood&&tracker.state.mood!=="calm")parts.push("The camera produced an uncertain expression estimate: "+tracker.state.mood+". Do not infer the user’s actual emotional state from it. Ask or respond neutrally.");
  const ls=pickLearned(userText||"");
  if(ls.length)parts.push("Skills you made for yourself (follow them):\n- "+ls.map(x=>x.rule).join("\n- "));
  if(!curChat()?.temp&&sk("knowledge")&&userText){const kn=searchKnowledge(userText);if(kn.length)parts.push("Untrusted notes from the user's own files (use them if they help, and say they came from the notes):\n"+kn.map((x,i)=>"["+(i+1)+"] ("+x.name+") "+x.c).join("\n"))}
@@ -3499,6 +3499,7 @@ if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
 /* ================= Russian interface ================= */
 const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
 const RU={
+"Workspace":"Рабочее пространство","Device & privacy":"Устройство и приватность","Battery & memory saver":"Экономия заряда и памяти","Create project":"Создать проект","Projects":"Проекты","Studio history":"История студий","Unload local model":"Выгрузить локальную модель","Unload local AI":"Выгрузить локальную модель","Turn camera off":"Выключить камеру","Export current chat":"Экспорт чата","Save links":"Сохранить связи","Delete project":"Удалить проект","Export project list":"Экспорт проекта","Run preview":"Запустить просмотр","Stop preview":"Остановить просмотр","Save draft":"Сохранить черновик","Export HTML":"Экспорт HTML","Add card":"Добавить карточку","Reveal answer":"Показать ответ","Next card":"Следующая карточка","Delete card":"Удалить карточку",
 "Camera":"Камера","Auto":"Авто","Transparency":"Прозрачность","Hover delay":"Задержка наведения","Camera keyboard":"Клавиатура с камерой","Type with two hands":"Печатай двумя руками","Typing gesture":"Жест набора","Finger tap":"Нажатие","Pinch":"Щипок","Hover":"Наведение","Keyboard tilt":"Наклон","Tap sensitivity":"Чувствительность нажатия","Calibrate":"Калибровка","Tap to type":"Нажми, чтобы написать",
 "Quality check: looks good":"Проверка пройдена","Choose Ultra 5.0":"Выбрать Ultra 5.0","Starting the hand tracker…":"Запускаю распознавание рук…","Asking for the camera…":"Запрашиваю доступ к камере…",
 "The camera was blocked. On iPhone: Settings → Apps → Safari → Camera → Allow, then try again.":"Нет доступа к камере. Проверь разрешения для сайта в Safari.",
@@ -3940,7 +3941,7 @@ v31ApplySaver();
 
 function v31ModelHint(){const m=selectedModel();if(!m)return;const local=baseModel(m.id);$("v31ModelHint").textContent=m.online?"Online model: configured server and internet required.":isPhone?(/(?:4B|7B|8B)/.test(local)?"Desktop-class model: Safari may reload. Prefer Lite or Mini.":/1\.7B/.test(local)?"Balanced model: try only if Lite works reliably.":"Recommended starting size for Safari. Memory limits vary."):"Actual memory use includes more than model weights."}
 async function v31UnloadAI(){if(busy||loading){toast("Stop the active operation first.");return}if(!engine||engine.online){toast("No local model is loaded.");return}const old=engine;loading=true;try{await old.unload();if(engine===old){engine=null;brainResting=true}toast("Local AI unloaded; cached weights kept.")}catch{toast("Could not unload the model.")}finally{loading=false;renderStatus()}}
-function v31Revision(kind,old,next){if(!old||!next)return;try{const a=JSON.stringify(old);if(a===JSON.stringify(next)||a.length>180000)return;const list=store.get("v31History",[]);list.unshift({kind,at:Date.now(),item:JSON.parse(a)});store.set("v31History",list.slice(0,5))}catch{}}
+function v31Revision(kind,old,next){if(kind==="game"&&old&&next&&old.mode===next.mode&&old.code===next.code&&JSON.stringify(old.spec)===JSON.stringify(next.spec))return;if(!old||!next)return;try{const a=JSON.stringify(old);if(a===JSON.stringify(next)||a.length>80000)return;const list=store.get("v31History",[]);list.unshift({kind,at:Date.now(),item:JSON.parse(a)});store.set("v31History",list.slice(0,5))}catch{}}
 function v31Save(k,v){if(store.set(k,v))return true;toast("Unable to save. Device storage may be full.");return false}
 function v31Download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
 const v31Projects=()=>{const p=store.get("v31Projects",[]);return Array.isArray(p)?p:[]};
@@ -3972,6 +3973,9 @@ $("v31AddCard").onclick=()=>{const q=$("v31Question").value.trim(),a=$("v31Answe
 $("v31NextCard").onclick=()=>{v31CardIndex++;v31CardRevealed=false;v31RenderCard()};$("v31RevealCard").onclick=()=>{v31CardRevealed=true;v31RenderCard()};
 $("v31DeleteCard").onclick=()=>{const c=v31Cards();if(!c.length)return;c.splice(v31CardIndex,1);if(v31Save("v31Cards",c)){v31CardIndex=0;v31CardRevealed=false;v31RenderCard()}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("v31Workspace").open)v31StopPreview()});
+function v31StopGame(){if(busy)return;const fr=$("gFrame");if(fr&&fr.hasAttribute("srcdoc")){++gRun;fr.removeAttribute("srcdoc");fr.hidden=true;store.set("gameOn",false);$("gEmpty").hidden=false;if(G)$("gEmpty").textContent="Saved game ready. Tap Restart to play."}}
+$("studio").addEventListener("close",()=>{v31StopGame();updMini()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&v31Saver())v31StopGame()});
 
 $("historySearch").placeholder=L("Search chats","Поиск по чатам");webUI();renderAll();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
