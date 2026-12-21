@@ -1,7 +1,7 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v29";
-const CORE = ["./v29/intelligence.js", "./v29/answer.js", "./v29/open.js", "./v29/evidence.js", "./v29/plan.js", "./v29/files.js", "./v29/ui.js", "./v29/research.js", "./v29/files-worker.js", "./v29/style.css", "./", "./index.html", "./icon.png", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js", "./ultra4.js", "./hand/orbit.js", "./hand/typing.js", "./hand/keyboard.css"];
+const VERSION = "kestrel-site-v31";
+const CORE = ["./v29/intelligence.js", "./v29/answer.js", "./v29/open.js", "./v29/evidence.js", "./v29/plan.js", "./v29/files.js", "./v29/ui.js", "./v29/research.js", "./v29/files-worker.js", "./v29/style.css", "./", "./index.html", "./icon.png", "./kestrel-v31.svg", "./manifest.webmanifest", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js", "./ultra4.js", "./hand/orbit.js", "./hand/typing.js", "./hand/keyboard.css"];
 // Saved too when possible, so hand control works offline (about 23 MB).
 const EXTRA = ["./v29/pdf/pdf.min.mjs","./v29/pdf/pdf.worker.min.mjs","./hand/hand.js", "./hand/vision_bundle.mjs", "./hand/vision_wasm_internal.js", "./hand/vision_wasm_internal.wasm", "./hand/hand_landmarker.task", "./hand/face_landmarker.task", "./hand/see.js", "./hand/efficientnet_lite0.tflite", "./hand/efficientdet_lite0.tflite",
   "./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/lang/rus.traineddata.gz", "./ocr/lang/eng.traineddata.gz", "./export/USDZExporter.js", "./export/GLTFExporter.js", "./export/fflate.module.js"];
@@ -11,17 +11,25 @@ const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.c
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
     await c.addAll(CORE);
-    // Save the AI library right away, so offline mode works after the very first visit.
-    try { await c.add(new Request(LIB, { cache: "no-cache" })); } catch (err) {}
-    for (const f of EXTRA) { try { await c.add(new Request(f, { cache: "no-cache" })); } catch (err) {} }
+    // Large AI, vision, OCR and export assets are cached when first used, not during install.
+    // This lets Safari activate the download helper quickly and saves mobile data.
   }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
   e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith("kestrel-site-") && k !== VERSION).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then(async keys => {
+      const current = await caches.open(VERSION);
+      // Preserve already downloaded optional assets from older versions without re-downloading.
+      for (const key of keys.filter(k => k.startsWith("kestrel-site-") && k !== VERSION)) {
+        const previous = await caches.open(key);
+        for (const asset of [LIB, ...EXTRA]) {
+          try { const hit = await previous.match(asset, {ignoreSearch:true}); if(hit && !(await current.match(asset, {ignoreSearch:true}))) await current.put(asset, hit); } catch {}
+        }
+        await caches.delete(key);
+      }
+      await self.clients.claim();
+    })
   );
 });
 
@@ -40,7 +48,7 @@ self.addEventListener("fetch", e => {
       // Newest page when online, saved page when offline.
       e.respondWith(
         fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(res => {
-          if (res.ok) { const copy=res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); }
+          if (res.ok && url.pathname === new URL("./", location.href).pathname) { const copy=res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put("./index.html", copy)).catch(()=>{})); }
           return res;
         }).catch(() => caches.match("./index.html"))
       );
@@ -48,7 +56,7 @@ self.addEventListener("fetch", e => {
       // Newest file when online (cheap check with the server), saved copy when offline.
       e.respondWith(
         fetch(req.url, { cache: "no-cache" }).then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.url.split("?")[0], copy)); }
+          if (res.ok && !url.pathname.startsWith("/api/")) { const copy = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(req.url.split("?")[0], copy)).catch(()=>{})); }
           return res;
         }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match(req.url.split("?")[0])))
       );
@@ -60,7 +68,7 @@ self.addEventListener("fetch", e => {
   if (SAVE_HOSTS.includes(url.hostname)) {
     e.respondWith(
       caches.match(req).then(hit => hit || fetch(req).then(res => {
-        if (res.ok || res.type === "opaque") caches.open(VERSION).then(c => c.put(req, res.clone()));
+        if (res.ok || res.type === "opaque") { const copy=res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(req, copy)).catch(()=>{})); }
         return res;
       }))
     );
