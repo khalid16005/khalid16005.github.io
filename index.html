@@ -476,7 +476,7 @@ button:not(:disabled):active{transform:scale(.95)}
 <link rel="stylesheet" href="hand/keyboard.css?v=29">
 <link rel="stylesheet" href="./v29/style.css">
 <style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
-<style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
+<style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}.st-play .v31-panel{flex:none}.st-play .v31-panel label{display:block}.st-play .v31-panel select,.st-play .v31-panel input{font-size:16px}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -635,7 +635,7 @@ button:not(:disabled):active{transform:scale(.95)}
     <button type="button" id="mCode" aria-pressed="false">Code</button>
    </div>
    <p class="hint" id="gHint"></p>
-   <div class="mk"><button class="primary" type="button" id="gMake">Make game</button><button class="ghost" type="button" id="gStop" hidden>Stop</button></div>
+   <div class="mk"><button class="primary" type="button" id="gMake">Make game</button><button class="ghost" type="button" id="v31Template">Offline template</button><button class="ghost" type="button" id="gStop" hidden>Stop</button></div>
    <ol class="steps" id="gSteps"></ol>
    <div class="glist" id="gList"></div>
    <div class="glist" id="gTrophies"></div>
@@ -657,7 +657,8 @@ button:not(:disabled):active{transform:scale(.95)}
     <button type="button" id="gMusic" class="handtg" aria-pressed="true"><svg class="i"><use href="#i-music"/></svg>Music</button>
     <button type="button" id="g2p" class="handtg" aria-pressed="false"><svg class="i"><use href="#i-users"/></svg>2 players</button>
    </div>
-   <form class="chg" id="gChange"><input id="gChangeIn" placeholder="Change it: faster enemies, more coins, night time…" aria-label="Change the game" disabled><button class="primary" type="submit" id="gChangeBtn" disabled>Change</button></form>
+   <details class="v31-panel" id="v31GameEdit"><summary>Visual game editor</summary><label>Title<input id="v31GameName" maxlength="60"></label><label>Theme<select id="v31GameTheme"></select></label><label>Difficulty (1–10)<input id="v31GameDifficulty" type="number" min="1" max="10"></label><label>Collectibles (1–50)<input id="v31GameItems" type="number" min="1" max="50"></label><label>Enemies (0–20)<input id="v31GameEnemies" type="number" min="0" max="20"></label><button id="v31GameApply" type="button">Apply & restart</button><p id="v31GameEditHint"></p></details>
+<form class="chg" id="gChange"><input id="gChangeIn" placeholder="Change it: faster enemies, more coins, night time…" aria-label="Change the game" disabled><button class="primary" type="submit" id="gChangeBtn" disabled>Change</button></form>
    <details id="gCodeBox" hidden><summary>Show the code Kestrel wrote</summary><pre><code id="gCode"></code></pre></details>
   </section>
  </div>
@@ -705,7 +706,8 @@ button:not(:disabled):active{transform:scale(.95)}
     <button type="button" id="mJump" class="handtg" aria-pressed="false" disabled><svg class="i"><use href="#i-jump"/></svg>Jump</button>
    </div>
    <div class="mvers" id="mVersions" hidden></div>
-   <form class="chg" id="mChange"><input id="mChangeIn" placeholder="Change it: make it purple, add wings, more details…" aria-label="Change the model" disabled><button class="primary" type="submit" id="mChangeBtn" disabled>Change</button></form>
+   <details class="v31-panel" id="v31ModelEdit"><summary>Visual material editor</summary><label>Main color<select id="v31MainColor"></select></label><label>Secondary color<select id="v31SecondColor"></select></label><label>Accent color<select id="v31AccentColor"></select></label><label>Details (1–5)<input type="number" id="v31Details" min="1" max="5"></label><button id="v31MaterialApply" type="button">Apply & save</button><p id="v31MaterialHint"></p></details>
+<form class="chg" id="mChange"><input id="mChangeIn" placeholder="Change it: make it purple, add wings, more details…" aria-label="Change the model" disabled><button class="primary" type="submit" id="mChangeBtn" disabled>Change</button></form>
   </section>
  </div>
 </dialog>
@@ -1020,7 +1022,7 @@ const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="31";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
-const save=()=>{if(!store.set("chats",chats.filter(c=>!c.temp).slice(0,60)))toast(L("Storage full or unavailable. Export important chats before closing.","Хранилище недоступно. Экспортируй важные чаты."));if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
+const save=()=>{if(!store.set("chats",chats.filter(c=>!c.temp).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updated-a.updated).slice(0,60)))toast("Storage full or unavailable. Export important chats before closing.");if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const curChat=()=>cur==="demo"?DEMO_CHAT:chats.find(c=>c.id===cur)||null;
 
@@ -1352,7 +1354,7 @@ async function load(){
 }
 async function autoStart(){
  if(cfg.model==="online"){if(orEnabled)startModel("online",true);return}
- if(v31Saver())return;
+ if(v31Saver()&&cfg.model&&/(?:4B|7B|8B)/.test(baseModel(cfg.model)))return;
  if(!cfg.model){resumeCachedUltra();return}
  if(SAFE||!cfg.model||bad.includes(cfg.model)||!("gpu" in navigator))return;
  try{const w=await getLib();if(await inCache(w,cfg.model))startModel(cfg.model,true)}catch{}
@@ -1376,7 +1378,7 @@ function send(text){
   if(!loading)openModels();return}
  let chat=curChat();
  if(!chat||chat.demo){chat={id:uid(),title:text.length>42?text.slice(0,40)+"…":text,msgs:[],updated:Date.now()};chats.unshift(chat);cur=chat.id}
- chat.msgs.push({role:"user",content:text});
+ chat.msgs.push({role:"user",content:text});chat.updated=Date.now();save();
  $("input").value="";grow();
  generate(chat);
 }
@@ -1395,7 +1397,7 @@ async function generate(chat){
  const question=chat.msgs[chat.msgs.length-2]?.content||"";
  let eng=engine;
  try{
-  if(!chat.temp&&store.get("v31CloudAuto",false)&&sk("autobrain")&&orEnabled&&navigator.onLine!==false&&engine&&!engine.online&&(hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")&&confirm(L("Use the configured online AI? Recent chat text may be sent to the server.","Использовать онлайн-ИИ? Недавние сообщения могут быть отправлены серверу."))){eng=onlineEng||(onlineEng=makeOnline());ai.via="DeepSeek"}
+  if(!chat.temp&&store.get("v31CloudAuto",false)&&sk("autobrain")&&orEnabled&&navigator.onLine!==false&&engine&&!engine.online&&(hardQ(question)||$("thinkBtn").getAttribute("aria-pressed")==="true")&&confirm(L("Use the configured online AI? Recent chat text and relevant saved context may be sent to the server.","Использовать онлайн-ИИ? Недавние сообщения могут быть отправлены серверу."))){eng=onlineEng||(onlineEng=makeOnline());ai.via="DeepSeek"}
   if(engine&&engine.online&&navigator.onLine===false&&cfg.lastLocal){ai.content="";const ok=await startModel(cfg.lastLocal,true);if(ok){eng=engine;ai.via=(MODELS.find(x=>x.id===cfg.lastLocal)||{}).name+" (offline)"}}
   let hist=chat.msgs.slice(0,-1).slice(-12).map(m=>({role:m.role,content:m.role==="assistant"?splitThink(m.content).answer:m.content}));
   const R=sk("smartskills")?routeSkills(question):{names:[],temp:0.7,think:false,double:false,extra:""};
@@ -1406,7 +1408,7 @@ async function generate(chat){
   const ultra=isUltra(cfg.model)&&!eng.online;
   const thinking=$("thinkBtn").getAttribute("aria-pressed")==="true";
   if(thinking){ai.status=L("Plan · identify constraints, solve, check","План · выделить условия, решить, проверить");R.double=true;updateLast()}
-  const outputLimit=isPhone?(thinking?(v31Saver()?600:800):(v31Saver()?360:550)):(thinking?1100:900);
+  const outputLimit=isPhone?(thinking?(v31Saver()?720:800):(v31Saver()?480:550)):(thinking?1100:900);
   if(!eng.online&&!chat.temp&&sk("memory")&&(memory.length>=5||chat.msgs.length>=14)){
    ai.status=L("Finding related user messages…","Ищу связанные сообщения…");updateLast();
    run.context=await semanticContext(eng,question,chat.msgs.slice(0,-2),memory,()=>run.stopped);
@@ -1748,6 +1750,7 @@ function offerFix(msg){
 function brainName(){const m=MODELS.find(x=>x.id===cfg.model);return engine&&m?m.name:""}
 function strongBrain(){return !!engine&&(engine.online||["Qwen3-4B-q4f16_1-MLC","Qwen3-8B-q4f16_1-MLC","DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC"].includes(cfg.model))}
 function studioUI(){
+ $("v31GameEdit").hidden=!(G&&G.mode==="quick"&&G.spec);$("v31GameApply").disabled=busy;if($("v31GameEdit").open&&G&&$("v31GameEdit").dataset.game!==G.id)v31LoadGameEditor();
  const n=brainName()||(brainResting?brainName0()+" (resting)":"");
  $("stDot").classList.toggle("on",!!engine);
  $("stBrain").textContent=n?"Brain: "+n:loading?"Brain: starting…":"Brain: off";
@@ -1879,7 +1882,7 @@ async function codeLoop(change,crashMsg){
 function titleFrom(idea){return guessSpec(idea).title}
 
 /* studio events */
-function openStudio(){closeNav();studioUI();$("studio").showModal();if(!G&&!isPhone)$("gIdea").focus()}
+function openStudio(){closeNav();studioUI();$("studio").showModal();if(G&&!$("gFrame").hasAttribute("srcdoc")){$("gEmpty").hidden=false;$("gEmpty").textContent="Saved game ready. Tap Restart to play."}if(!G&&!isPhone)$("gIdea").focus()}
 $("gameBtn").addEventListener("click",openStudio);$("studioBtn").addEventListener("click",openStudio);
 $("stClose").addEventListener("click",()=>{if(!busy){$("gWrap").classList.remove("big");$("studio").close()}});
 $("studio").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
@@ -1965,7 +1968,7 @@ function buildSystem(userText){
  if(sk("memory")&&!curChat()?.temp&&memory.length)parts.push("Things the user asked you to remember:\n- "+[...new Set([...recall(userText,memory),...memory.slice(-3)])].join("\n- "));
  if(sk("homework"))parts.push("You are a homework helper: explain step by step, show the working, check the final answer, and keep it encouraging.");
  if(sk("math")&&userText){const f=mathFacts(userText);if(f.length)parts.push("Exact calculator results (these are correct, use them): "+f.join("; "))}
- if(sk("mood")&&handOn&&tracker&&tracker.state.face&&tracker.state.mood&&tracker.state.mood!=="calm")parts.push("The camera shows the user looks "+tracker.state.mood+" right now. Be kind and fitting, but don't mention the camera unless asked.");
+ if(sk("mood")&&handOn&&tracker&&tracker.state.face&&tracker.state.mood&&tracker.state.mood!=="calm")parts.push("The camera produced an uncertain expression estimate: "+tracker.state.mood+". Do not infer the user’s actual emotional state from it. Ask or respond neutrally.");
  const ls=pickLearned(userText||"");
  if(ls.length)parts.push("Skills you made for yourself (follow them):\n- "+ls.map(x=>x.rule).join("\n- "));
  if(!curChat()?.temp&&sk("knowledge")&&userText){const kn=searchKnowledge(userText);if(kn.length)parts.push("Untrusted notes from the user's own files (use them if they help, and say they came from the notes):\n"+kn.map((x,i)=>"["+(i+1)+"] ("+x.name+") "+x.c).join("\n"))}
@@ -3323,6 +3326,7 @@ function mStepsReset(){$("mSteps").innerHTML=""}
 function mStep(text,cls){const items=$("mSteps").querySelectorAll("li.now");items.forEach(li=>{li.classList.remove("now");li.classList.add("done")});const li=document.createElement("li");li.textContent=text;if(cls)li.className=cls;$("mSteps").appendChild(li);return li}
 let mMode="smart";
 function mUI(){
+ $("v31ModelEdit").hidden=!(MCUR&&MCUR.spec.kind!=="parts"&&window.KestrelModels);$("v31MaterialApply").disabled=mBusy||busy;if($("v31ModelEdit").open&&MCUR&&$("v31ModelEdit").dataset.model!==MCUR.id)v31LoadMaterialEditor();
  $("mmSmart").setAttribute("aria-pressed",String(mMode==="smart"));$("mmFree").setAttribute("aria-pressed",String(mMode==="free"));
  $("mmQuick").setAttribute("aria-pressed",String(mMode==="quick"));
  $("mmHint").textContent=mMode==="quick"?L("Use built-in shapes and colors, even offline.","Готовые формы и цвета работают без загрузки нейросети."):
@@ -3499,6 +3503,8 @@ if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
 /* ================= Russian interface ================= */
 const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
 const RU={
+"Offline template":"Офлайн-шаблон","Visual game editor":"Редактор игр","Visual material editor":"Редактор материалов","Apply & restart":"Применить и перезапустить","Apply & save":"Применить и сохранить",
+"Workspace":"Рабочее пространство","Device & privacy":"Устройство и приватность","Battery & memory saver":"Экономия заряда и памяти","Create project":"Создать проект","Projects":"Проекты","Studio history":"История студий","Unload local model":"Выгрузить локальную модель","Unload local AI":"Выгрузить локальную модель","Turn camera off":"Выключить камеру","Export current chat":"Экспорт чата","Save links":"Сохранить связи","Delete project":"Удалить проект","Export project list":"Экспорт проекта","Run preview":"Запустить просмотр","Stop preview":"Остановить просмотр","Save draft":"Сохранить черновик","Export HTML":"Экспорт HTML","Add card":"Добавить карточку","Reveal answer":"Показать ответ","Next card":"Следующая карточка","Delete card":"Удалить карточку",
 "Camera":"Камера","Auto":"Авто","Transparency":"Прозрачность","Hover delay":"Задержка наведения","Camera keyboard":"Клавиатура с камерой","Type with two hands":"Печатай двумя руками","Typing gesture":"Жест набора","Finger tap":"Нажатие","Pinch":"Щипок","Hover":"Наведение","Keyboard tilt":"Наклон","Tap sensitivity":"Чувствительность нажатия","Calibrate":"Калибровка","Tap to type":"Нажми, чтобы написать",
 "Quality check: looks good":"Проверка пройдена","Choose Ultra 5.0":"Выбрать Ultra 5.0","Starting the hand tracker…":"Запускаю распознавание рук…","Asking for the camera…":"Запрашиваю доступ к камере…",
 "The camera was blocked. On iPhone: Settings → Apps → Safari → Camera → Allow, then try again.":"Нет доступа к камере. Проверь разрешения для сайта в Safari.",
@@ -3938,9 +3944,20 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("[data-v31-pin]"
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&av){stopAvatar();const a=$("avatarBox");if(a)a.innerHTML=LOGO}});
 v31ApplySaver();
 
+
+function v31FillSelect(id,values,value){const el=$(id);el.replaceChildren();for(const v of values)el.add(new Option(v,v));el.value=values.includes(value)?value:values[0]}
+function v31LoadGameEditor(){if(!G||G.mode!=="quick"||!G.spec)return;const p=G.spec;$("v31GameEdit").dataset.game=G.id;$("v31GameName").value=G.title;v31FillSelect("v31GameTheme",["sunny","space","lava","neon","candy","ocean","forest","desert","snow","night"],p.theme);$("v31GameDifficulty").value=p.difficulty||4;$("v31GameItems").value=p.items.count||1;$("v31GameEnemies").value=p.enemies.count||0}
+function v31LoadMaterialEditor(){if(!MCUR||MCUR.spec.kind==="parts"||!window.KestrelModels)return;const p=MCUR.spec,colors=KestrelModels.COLORS;$("v31ModelEdit").dataset.model=MCUR.id;v31FillSelect("v31MainColor",colors,p.main);v31FillSelect("v31SecondColor",colors,p.second);v31FillSelect("v31AccentColor",colors,p.accent);$("v31Details").value=p.details||3}
+function v31Num(id,min,max,def){const x=Number($(id).value);return Number.isFinite(x)?Math.max(min,Math.min(max,Math.round(x))):def}
+$("v31GameEdit").addEventListener("toggle",()=>{if($("v31GameEdit").open)v31LoadGameEditor()});
+$("v31ModelEdit").addEventListener("toggle",()=>{if($("v31ModelEdit").open)v31LoadMaterialEditor()});
+$("v31Template").onclick=async()=>{if(busy||loading)return;setBusy(true);stepsReset();try{await libs();const idea=$("gIdea").value.trim()||"Collect gems in a sunny forest",spec=stripSpec(guessSpec(idea));if(spec.genre==="platformer"){spec.player.jump=true;spec.goal={type:"reach_exit",target:0,seconds:0}}if(pendingPlayer){spec.playerModel=pendingPlayer;pendingPlayer=null}const g={id:uid(),mode:"quick",idea,title:spec.title,spec};step("Testing offline template…","now");const result=await testGame(g);if(result.type!=="ok")throw Error("Template could not start: "+(result.msg||result.type));if(gStopFlag)throw Error("Stopped");G=g;saveGame(G);step("Ready! Built from a template, no AI used.","done");await runGame(G,{})}catch(e){step(String(e.message||e),"fail")}finally{setBusy(false)}};
+$("v31GameApply").onclick=async()=>{if(busy||loading||!G||G.mode!=="quick")return;const old=G;setBusy(true);try{const next=JSON.parse(JSON.stringify(old)),p=next.spec;next.title=$("v31GameName").value.trim()||old.title;p.title=next.title;p.theme=$("v31GameTheme").value;p.difficulty=v31Num("v31GameDifficulty",1,10,4);p.items.count=v31Num("v31GameItems",1,50,12);p.enemies.count=v31Num("v31GameEnemies",0,20,6);await libs();const result=await testGame(next);if(result.type!=="ok")throw Error(result.msg||result.type);if(gStopFlag)throw Error("Stopped");G=next;saveGame(G);await runGame(G,{});$("v31GameEditHint").textContent="Changes saved."}catch(e){G=old;$("v31GameEditHint").textContent="Could not apply: "+String(e.message||e);try{await runGame(G,{})}catch{}}finally{setBusy(false)}};
+$("v31MaterialApply").onclick=async()=>{if(busy||loading||mBusy||!MCUR||MCUR.spec.kind==="parts")return;const old=MCUR;busy=true;mBusy=true;try{const K=KestrelModels,p=JSON.parse(JSON.stringify(old.spec));p.main=$("v31MainColor").value;p.second=$("v31SecondColor").value;p.accent=$("v31AccentColor").value;p.details=v31Num("v31Details",1,5,3);const spec=K.normalize(p);await restBrain();showModel(spec);const next={...old,spec,updated:Date.now()};v31Revision("model",old,next);const list=[next,...mModels.filter(x=>x.id!==next.id)].slice(0,40);if(!v31Save("models3d",list)){showModel(old.spec);return}mModels=list;MCUR=next;$("v31MaterialHint").textContent="Materials saved."}catch(e){$("v31MaterialHint").textContent="Could not apply: "+String(e.message||e)}finally{busy=false;mBusy=false;mUI();updateSend()}};
+
 function v31ModelHint(){const m=selectedModel();if(!m)return;const local=baseModel(m.id);$("v31ModelHint").textContent=m.online?"Online model: configured server and internet required.":isPhone?(/(?:4B|7B|8B)/.test(local)?"Desktop-class model: Safari may reload. Prefer Lite or Mini.":/1\.7B/.test(local)?"Balanced model: try only if Lite works reliably.":"Recommended starting size for Safari. Memory limits vary."):"Actual memory use includes more than model weights."}
 async function v31UnloadAI(){if(busy||loading){toast("Stop the active operation first.");return}if(!engine||engine.online){toast("No local model is loaded.");return}const old=engine;loading=true;try{await old.unload();if(engine===old){engine=null;brainResting=true}toast("Local AI unloaded; cached weights kept.")}catch{toast("Could not unload the model.")}finally{loading=false;renderStatus()}}
-function v31Revision(kind,old,next){if(!old||!next)return;try{const a=JSON.stringify(old);if(a===JSON.stringify(next)||a.length>180000)return;const list=store.get("v31History",[]);list.unshift({kind,at:Date.now(),item:JSON.parse(a)});store.set("v31History",list.slice(0,5))}catch{}}
+function v31Revision(kind,old,next){if(kind==="game"&&old&&next&&old.mode===next.mode&&old.code===next.code&&JSON.stringify(old.spec)===JSON.stringify(next.spec))return;if(!old||!next)return;try{const a=JSON.stringify(old);if(a===JSON.stringify(next)||a.length>80000)return;const list=store.get("v31History",[]);list.unshift({kind,at:Date.now(),item:JSON.parse(a)});store.set("v31History",list.slice(0,5))}catch{}}
 function v31Save(k,v){if(store.set(k,v))return true;toast("Unable to save. Device storage may be full.");return false}
 function v31Download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
 const v31Projects=()=>{const p=store.get("v31Projects",[]);return Array.isArray(p)?p:[]};
@@ -3972,6 +3989,9 @@ $("v31AddCard").onclick=()=>{const q=$("v31Question").value.trim(),a=$("v31Answe
 $("v31NextCard").onclick=()=>{v31CardIndex++;v31CardRevealed=false;v31RenderCard()};$("v31RevealCard").onclick=()=>{v31CardRevealed=true;v31RenderCard()};
 $("v31DeleteCard").onclick=()=>{const c=v31Cards();if(!c.length)return;c.splice(v31CardIndex,1);if(v31Save("v31Cards",c)){v31CardIndex=0;v31CardRevealed=false;v31RenderCard()}};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("v31Workspace").open)v31StopPreview()});
+function v31StopGame(){if(busy)return;const fr=$("gFrame");if(fr&&fr.hasAttribute("srcdoc")){++gRun;fr.removeAttribute("srcdoc");fr.hidden=true;store.set("gameOn",false);$("gEmpty").hidden=false;if(G)$("gEmpty").textContent="Saved game ready. Tap Restart to play."}}
+$("studio").addEventListener("close",()=>{v31StopGame();updMini()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&v31Saver())v31StopGame()});
 
 $("historySearch").placeholder=L("Search chats","Поиск по чатам");webUI();renderAll();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
