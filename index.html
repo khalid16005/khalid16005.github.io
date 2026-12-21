@@ -1235,6 +1235,7 @@ function requirements(){
  $("latency").hidden=!stats;
  if(stats)$("latency").textContent=UI_RU?"Последний ответ · до начала текста "+stats.first+" с · всего "+stats.total+" с":
     "Last reply · first text "+stats.first+" s · total "+stats.total+" s";
+ $("loadBtn").textContent=m.native?"Start Kestrel Core":m.online?"Start online AI":"Download / start";
  if(m.native){desc.textContent="Built-in CPU model; no WebGPU or model download.";return}
  if(m.online){desc.textContent=L("Online · Kestrel API required.","Онлайн · нужен сервер Kestrel.");return}
  const rec=webllm?.prebuiltAppConfig.model_list.find(x=>x.model_id===(MIRROR[m.id]?.id||realId(m.id,gpuInfo?.f16)));
@@ -1282,7 +1283,7 @@ function openModels(preferred){
    const key=baseModel(m.id);
    if(!cached.has(key))cached.set(key,await inCache(w,m.id));
    const el=document.querySelector('[data-size="'+m.id+'"]');
-   if(el&&cached.get(key))el.innerHTML=gb(m.bytes,UI_RU)+"<em>"+L("Saved","В кэше")+"</em>";
+   if(el&&cached.get(key))el.innerHTML=esc(m.bytes?gb(m.bytes,UI_RU):m.ram?"~"+(m.ram/1024).toFixed(1)+" GB GPU":"Runtime size unknown")+"<em>"+L("Saved","В кэше")+"</em>";
   }
   requirements();
  }).catch(()=>{});
@@ -1399,6 +1400,11 @@ async function startModel(id,quiet){
 }
 async function load(){
  const id=document.querySelector('input[name=model]:checked')?.value;if(!id)return;
+ const model=MODELS.find(m=>m.id===id);if(!model)return;
+ if(busy||loading)return;
+ const risk=v33Risk(model);if((risk==="WebGPU unavailable"&&(!navigator.gpu||v33GPU?.ok===false))||risk==="GPU feature missing"){toast("This model cannot run with the detected GPU configuration. Choose Kestrel Core or online AI.");return}
+ const n=model.params||v33Param(baseModel(id)),actualMobile=isPhone&&!model.native&&!model.online;
+ if(risk==="High risk"||actualMobile&&(n>=4||(model.ram||0)>2300)){if(!confirm("This model may exhaust browser memory and reload Safari. For a safer start, choose Ultra 5.5 or Kestrel Core. Start this large model anyway?"))return}
  $("prog").hidden=false;$("progFill").style.width="0%";$("ptext").textContent="Starting…";
  if(loading||busy){$("ptext").textContent=L("Wait for the current operation to finish.","Дождись завершения текущей операции.");return}
  $("loadBtn").disabled=true;
@@ -1424,7 +1430,7 @@ function send(text){
  if(skillCommand(text))return;
  if(!curChat()?.temp&&learnCommand(text))return;
  if(imageCommand(text))return;
- if(factCommand(text))return;
+ if((cfg.model!==CORE33_ID||/^\/(?:search|research|site|wiki)\b/i.test(text))&&factCommand(text))return;
  if(!engine&&text.includes("=")){const solution=solveQ(text);if(solution?.solutions.length){localReply(text,solution.solutions.join("\n"),"Kestrel Solver");return}}
  if(!curChat()?.temp)detectCorrection(text);
  if(cfg.model===CORE33_ID){localReply(text,"Kestrel Core is a compact original intent-and-tool model. It can calculate, summarize supplied text, retrieve matching saved notes and make simple plans. For open-ended questions choose Ultra 5.5 or another language model.","Kestrel Core");return}
@@ -4068,12 +4074,12 @@ const v33CacheCandidates=new Set();
 function v33Record(id,key){try{if(typeof id!=="string"||!id||id.length>180)return;const data=store.get("v33ModelHistory",{}),entry={...(Object.prototype.hasOwnProperty.call(data,id)?data[id]:{})};entry[key]=(Number(entry[key])||0)+1;entry.updated=Date.now();const entries=Object.entries({...data,[id]:entry}).sort((a,b)=>b[1].updated-a[1].updated).slice(0,250);store.set("v33ModelHistory",Object.fromEntries(entries))}catch{}}
 function v33Param(id){const m=String(id).match(/(?:^|[-_])(\d+(?:\.\d+)?)B(?:[-_]|$)/i);return m?Number(m[1]):0}
 function v33Catalog(w){const list=w?.prebuiltAppConfig?.model_list;if(!Array.isArray(list))return;const existing=new Map(MODELS.map(m=>[m.id,m]));for(const rec of list){const id=String(rec.model_id||"");if(!/^[A-Za-z0-9._-]{1,160}$/.test(id)||/embed|rerank|whisper|vision|llava|clip|audio|diffusion|bge|snowflake|nomic/i.test(id)||rec.model_type===1||rec.model_type==="embedding")continue;let m=existing.get(id);const ram=Number(rec.vram_required_MB)||0,params=v33Param(id);if(m){m.ram=ram;m.params=params||v33Param(baseModel(m.id));continue}m={id,name:id.replace(/-MLC$/,""),info:"WebLLM text model · "+(rec.low_resource_required?"low-resource build":"runtime catalog"),dynamic:true,params,ram,bytes:0,size:"Check download",requiresF16:Array.isArray(rec.required_features)&&rec.required_features.includes("shader-f16")};MODELS.push(m);existing.set(id,m)}for(const m of MODELS){if(m.online||m.native)continue;const rec=list.find(x=>x.model_id===baseModel(m.id));if(rec){m.ram=Number(rec.vram_required_MB)||m.ram||0;m.params=v33Param(baseModel(m.id));}if(m.id===cfg.model||m.id===cfg.lastLocal||m.id===ULTRA55_ID)v33CacheCandidates.add(m.id)}}
-function v33Target(){const selected=$("v33Browser")?.value||store.get("v33Browser","auto");if(selected!=="auto")return selected;return /iPhone|iPad/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"iphone":isPhone?"mobile":navigator.gpu?"desktop":"limited"}
+function v33Target(){const selected=$("modelDlg")?.open?$("v33Browser").value:store.get("v33Browser","auto");if(selected!=="auto")return selected;return /iPhone|iPad/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"iphone":isPhone?"mobile":navigator.gpu?"desktop":"limited"}
 function v33Risk(m){if(m.native)return "No GPU needed";if(m.online)return "Network-dependent";const target=v33Target(),n=m.params||v33Param(baseModel(m.id));if(target==="limited"||v33GPU?.ok===false)return "WebGPU unavailable";if(v33GPU?.ok&&v33GPU.f16===false&&m.requiresF16&&!webllm?.prebuiltAppConfig?.model_list.some(x=>x.model_id===realId(m.id,false)&&!x.required_features?.includes("shader-f16")))return "GPU feature missing";if(bad.includes(m.id))return "High risk";const mb=m.ram||0;if(target==="iphone"||target==="mobile"){if(mb>2300||n>=4)return "High risk";if(mb>1300||n>=1.5)return "Moderate risk";if(n>0&&n<=1||mb>0&&mb<=1300)return "Lower risk";return "Untested"}return mb>12000||n>=20?"High risk":mb>5500||n>=7?"Moderate risk":"Untested";}
 function v33Tier(m){if(m.native)return "Specialist · original";if(m.online)return "Cloud · varies by chosen model";const n=m.params||v33Param(baseModel(m.id));return n>=20?"Large":n>=7?"Advanced-size":n>=3?"Mid-size":n>=1.5?"Compact":n>0?"Micro":"Unclassified";}
 function v33Score(m){if(m.native)return v33Target()==="limited"||v33GPU?.ok===false?100:60;if(m.online)return orEnabled&&navigator.onLine?50:0;const r=v33Risk(m);if(r==="WebGPU unavailable"||r==="GPU feature missing")return -100;if(r==="High risk")return -10;if(m.id===ULTRA55_ID)return 90;return r==="Lower risk"?75:r==="Moderate risk"?35:45;}
 function v33BrowserName(){const ua=navigator.userAgent;return /CriOS/.test(ua)?"Chrome on iOS":/FxiOS/.test(ua)?"Firefox on iOS":/EdgiOS|Edg\//.test(ua)?"Edge":/Safari/.test(ua)&&!/Chrome|Chromium|Android/.test(ua)?"Safari":/Firefox/.test(ua)?"Firefox":/Chrome|Chromium/.test(ua)?"Chrome / Chromium":"Browser";}
-function v33Stats(m){const d=store.get("v33ModelHistory",{})[m.id]||{},n=(d.ready||0)+(d.failed||0)+(d.interrupted||0),r=(d.replyReady||0)+(d.replyFailed||0)+(d.replyInterrupted||0);return "Start: "+(n>=3?Math.round((d.ready||0)/n*100)+"% ("+(d.ready||0)+"/"+n+")":n?(d.ready||0)+"/"+n+" · insufficient sample":"not measured")+" · Replies: "+(r>=3?Math.round((d.replyReady||0)/r*100)+"% ("+(d.replyReady||0)+"/"+r+")":r?(d.replyReady||0)+"/"+r+" · insufficient sample":"not measured")+(d.interrupted||d.replyInterrupted?" · unclean interruptions "+((d.interrupted||0)+(d.replyInterrupted||0)):"");}
+function v33Stats(m){const history=store.get("v33ModelHistory",{});const d=Object.prototype.hasOwnProperty.call(history,m.id)?history[m.id]:{},n=(d.ready||0)+(d.failed||0)+(d.interrupted||0),r=(d.replyReady||0)+(d.replyFailed||0)+(d.replyInterrupted||0);return "Start: "+(n>=3?Math.round((d.ready||0)/n*100)+"% ("+(d.ready||0)+"/"+n+")":n?(d.ready||0)+"/"+n+" · insufficient sample":"not measured")+" · Replies: "+(r>=3?Math.round((d.replyReady||0)/r*100)+"% ("+(d.replyReady||0)+"/"+r+")":r?(d.replyReady||0)+"/"+r+" · insufficient sample":"not measured")+(d.interrupted||d.replyInterrupted?" · observed interruptions "+((d.interrupted||0)+(d.replyInterrupted||0)):"");}
 function v33RenderModels(pick){const host=$("models"),q=$("v33Search").value.trim().toLowerCase(),sort=$("v33Sort").value,legacy=new Set([ULTRA_ID,ULTRA_LITE_ID,ULTRA_MAX_ID,"Qwen3-0.6B-q4f16_1-MLC"]);const all=MODELS.filter(m=>!legacy.has(m.id)||m.id===cfg.model||m.id===pick);let items=all.filter(m=>!q||(m.name+" "+m.id+" "+m.info).toLowerCase().includes(q)||m.id===pick);items.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="size"?(a.native?-1:a.online?Infinity:a.ram||a.bytes/1e6||1e9)-(b.native?-1:b.online?Infinity:b.ram||b.bytes/1e6||1e9):sort==="recommended"?v33Score(b)-v33Score(a):((b.online?-1:b.native?-2:b.params||v33Param(baseModel(b.id)))-(a.online?-1:a.native?-2:a.params||v33Param(baseModel(a.id))))||a.name.localeCompare(b.name));host.innerHTML=items.map(m=>'<label class="model"><input type="radio" name="model" value="'+esc(m.id)+'"'+(m.id===pick?" checked":"")+'><span><b>'+esc(m.name)+'</b><small>'+esc(m.info)+'</small><span class="v33-meta"><span class="v33-strong">'+esc(v33Tier(m))+'</span> · <span class="v33-risk">'+esc(v33Risk(m))+'</span><br>'+esc(v33Stats(m))+'</span></span><span class="size" data-size="'+esc(m.id)+'">'+esc(m.native?"Built-in":m.online?"Online":m.ram?"~"+(m.ram/1024).toFixed(1)+" GB GPU":m.bytes?gb(m.bytes,UI_RU):"Unknown")+'</span></label>').join("");$("v33Count").textContent=items.length+" of "+all.length+" model builds · "+(webllm?"runtime catalog loaded":"loading installed catalog…");$("v33BrowserInfo").textContent=v33BrowserName()+" · "+v33Target()+" target · "+(v33GPU?v33GPU.ok?"WebGPU ready":"WebGPU unavailable":navigator.gpu?"WebGPU API detected; checking":"No WebGPU API")+" · Safari does not expose free RAM.";if(!selectedModel()&&items.length)host.querySelector("input").checked=true;requirements();v31ModelHint()}
 $("v33ModelsBtn").onclick=()=>{if(!$("lockScreen").hidden)return;closeNav();openModels()};
 $("v33Browser").onchange=e=>{store.set("v33Browser",e.target.value);v33RenderModels(selectedModel()?.id)};
