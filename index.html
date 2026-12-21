@@ -476,6 +476,7 @@ button:not(:disabled):active{transform:scale(.95)}
 <link rel="stylesheet" href="hand/keyboard.css?v=29">
 <link rel="stylesheet" href="./v29/style.css">
 <style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
+<style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -533,6 +534,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <button class="btn" id="mStudioBtn" type="button"><svg class="i"><use href="#i-cube"/></svg>Model Studio</button>
   <button class="btn" id="handSideBtn" type="button"><svg class="i"><use href="#i-hand"/></svg>Hand Control</button>
   <button class="btn" id="skillsBtn" type="button"><svg class="i"><use href="#i-brain"/></svg>Brain &amp; skills</button>
+  <button class="btn" id="v31WorkspaceBtn" type="button"><svg class="i"><use href="#i-spark"/></svg><span>Workspace</span></button>
   <button class="btn" id="v31Settings" type="button"><svg class="i"><use href="#i-spark"/></svg><span>Device & privacy</span></button>
   <div class="label">Chats</div>
   <input type="search" id="historySearch" placeholder="Поиск по чатам"><nav class="list" id="list"></nav>
@@ -609,7 +611,7 @@ button:not(:disabled):active{transform:scale(.95)}
  <p class="ptext" id="ver" style="opacity:.7"></p>
  <section id="loader">
  <div class="prog" id="prog" hidden><i id="progFill"></i></div>
- <div class="ptext" id="ptext"></div>
+ <div class="ptext" id="ptext"></div><p class="hint" id="v31ModelHint"></p><button class="ghost" type="button" id="v31Unload">Unload local model</button>
  <div class="acts2">
   <button class="ghost" type="button" id="modelCancel">Cancel</button>
   <button class="primary" type="button" id="loadBtn">Download and start</button>
@@ -881,6 +883,12 @@ button:not(:disabled):active{transform:scale(.95)}
 <button type="button" id="webCancel">Отмена · Cancel</button><button type="button" id="webSave" class="primary">Сохранить · Save</button>
 </dialog>
 <dialog id="v31Device" style="width:min(480px,calc(100% - 24px));padding:20px;border-radius:20px"><h2>Device & privacy</h2><p>Optimize Kestrel for your device.</p><p><label><input id="v31Saver" type="checkbox"> Battery & memory saver</label></p><p><label><input id="v31Cloud" type="checkbox"> Offer online AI for hard questions (ask first)</label></p><p id="v31DeviceInfo" style="white-space:pre-wrap"></p><p>Local models stay on this device. Online tools may send requests to providers. A PIN is not encryption. Safari can remove browser data.</p><button class="btn" id="v31DeviceClose" type="button">Done</button></dialog>
+<dialog id="v31Workspace" aria-label="Kestrel Workspace"><div class="v31-head"><h2>Workspace</h2><button id="v31Close" type="button">Close</button></div><p>All your tools and creations, on this device.</p><div class="v31-grid" id="v31Quick"><button data-v31-go="newBtn">New chat</button><button data-v31-go="studioBtn">Game Studio</button><button data-v31-go="mStudioBtn">3D Studio</button><button data-v31-go="imagesBtn">Images</button><button data-v31-go="toolboxBtn">Tools & notes</button><button data-v31-go="skillsBtn">Brain</button><button data-v31-go="statusBtn">AI models</button><button data-v31-go="v31Settings">Device & privacy</button></div>
+<section class="v31-panel"><h3>Projects</h3><input id="v31ProjectName" maxlength="80" placeholder="New project name" aria-label="Project name"><button id="v31CreateProject" type="button">Create project</button><label for="v31ProjectSelect">Select project</label><select id="v31ProjectSelect"></select><div id="v31ProjectList"></div><div class="v31-actions"><button id="v31SaveProject">Save links</button><button id="v31DeleteProject">Delete project</button><button id="v31ExportProject">Export project list</button><button id="v31ExportChat">Export current chat</button></div><p>Links saved chats, games and models. Deleting a project keeps its items. Temporary chats are excluded.</p></section>
+<section class="v31-panel"><h3>Studio history</h3><div id="v31History" class="v31-actions"></div><p>Restore previous saved versions as separate copies.</p></section>
+<section class="v31-panel"><h3>Code Studio · HTML playground</h3><p>Write or paste HTML, CSS and JavaScript. The sandboxed preview cannot access Kestrel storage; external resource loading is restricted.</p><textarea id="v31Code" aria-label="HTML code" spellcheck="false"></textarea><div class="v31-actions"><button id="v31RunCode">Run preview</button><button id="v31SaveCode">Save draft</button><button id="v31ExportCode">Export HTML</button><button id="v31StopCode">Stop preview</button></div><iframe id="v31CodeFrame" title="Isolated HTML preview" sandbox="allow-scripts" hidden></iframe></section>
+<section class="v31-panel"><h3>Study Studio · Flashcards</h3><input id="v31Question" maxlength="500" placeholder="Question" aria-label="Question"><textarea id="v31Answer" maxlength="2000" rows="2" placeholder="Answer" aria-label="Answer"></textarea><div class="v31-actions"><button id="v31AddCard">Add card</button><button id="v31RevealCard">Reveal answer</button><button id="v31NextCard">Next card</button><button id="v31DeleteCard">Delete card</button></div><p id="v31CardText" style="white-space:pre-wrap" aria-live="polite"></p></section>
+<section class="v31-panel"><h3>Device</h3><div class="v31-actions"><button id="v31FreeAI">Unload local AI</button><button id="v31CameraOff">Turn camera off</button></div><p>Install Kestrel using Safari → Share → Add to Home Screen. Local storage can be cleared by Safari; keep backups of important work.</p></section></dialog>
 <script type="module">
 import {factPlan,authorTopic} from "./v29/plan.js";
 import {recall} from "./v29/evidence.js";
@@ -1203,7 +1211,7 @@ async function scanDevice(){
  requirements();
 }
 $("scan").onclick=scanDevice;
-$("models").onchange=requirements;
+$("models").onchange=()=>{requirements();v31ModelHint()};
 $("ultraStart").onclick=()=>openModels(isUltra(cfg.model)?cfg.model:recommended());
 function openModels(preferred){
  $("ver").textContent="Kestrel version "+APP_VERSION;
@@ -1230,7 +1238,7 @@ function openModels(preferred){
   }
   requirements();
  }).catch(()=>{});
- $("modelDlg").showModal();$("modelDlg").scrollTop=0;
+ $("modelDlg").showModal();$("modelDlg").scrollTop=0;v31ModelHint();
 }
 let loadToken=0,gpuInfo=null,gpuCheck=null;
 const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
@@ -1765,7 +1773,7 @@ function renderGames(){
  if(!games.length){$("gList").innerHTML="";return}
  $("gList").innerHTML="<h4>My games</h4>"+games.map(g=>'<div class="gitem"><button type="button" class="gt" data-gplay="'+esc(g.id)+'">'+esc(g.title)+'<small>'+(g.mode==="code"?"Code":"Quick")+'</small></button><button type="button" class="del" data-gdel="'+esc(g.id)+'" aria-label="Delete game">'+ic("x")+'</button></div>').join("");
 }
-function saveGame(g){g.updated=Date.now();games=[g,...games.filter(x=>x.id!==g.id)].slice(0,30);store.set("games",games)}
+function saveGame(g){v31Revision("game",games.find(x=>x.id===g.id),g);g.updated=Date.now();games=[g,...games.filter(x=>x.id!==g.id)].slice(0,30);store.set("games",games)}
 function setBusy(v){busy=v;gStopFlag=false;studioUI();updateSend()}
 
 /* Compact structured game plans fit tiny local models. The engine executes data, not generated code. */
@@ -3354,7 +3362,7 @@ async function makeModel(idea,change){
     mStep("Generated "+spec.parts.length+" geometry parts. "+f.notes.join("; "),"done");
     await restBrain();mStep("Building the 3D model","now");showModel(spec);
     MCUR={id:change?MCUR.id:uid(),name:spec.name,idea:change?MCUR.idea+". "+change:idea,spec,updated:Date.now()};
-    mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
+    v31Revision("model",mModels.find(x=>x.id===MCUR.id),MCUR);mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
     mStep("Ready! Drag to spin it","done");return;
    }
 
@@ -3399,7 +3407,7 @@ async function makeModel(idea,change){
   mStep("Building the 3D model","now");
   showModel(spec);
   MCUR={id:change?MCUR.id:uid(),name:spec.name,idea:change?MCUR.idea+". "+change:idea,spec,updated:Date.now()};
-  mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
+  v31Revision("model",mModels.find(x=>x.id===MCUR.id),MCUR);mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
   mStep("Ready! Drag to spin it","now");
  }catch(e){mStep("Something went wrong: "+(e&&e.message||e),"fail")}
  finally{mBusy=false;busy=false;mUI();if(MCUR)$("msBody").scrollTop=0;updateSend()}
@@ -3929,6 +3937,41 @@ $("v31Cloud").onchange=e=>store.set("v31CloudAuto",e.target.checked);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-v31-pin]");if(!b||busy)return;const c=chats.find(x=>x.id===b.dataset.v31Pin&&!x.temp);if(c){c.pinned=!c.pinned;save();renderSide()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&av){stopAvatar();const a=$("avatarBox");if(a)a.innerHTML=LOGO}});
 v31ApplySaver();
+
+function v31ModelHint(){const m=selectedModel();if(!m)return;const local=baseModel(m.id);$("v31ModelHint").textContent=m.online?"Online model: configured server and internet required.":isPhone?(/(?:4B|7B|8B)/.test(local)?"Desktop-class model: Safari may reload. Prefer Lite or Mini.":/1\.7B/.test(local)?"Balanced model: try only if Lite works reliably.":"Recommended starting size for Safari. Memory limits vary."):"Actual memory use includes more than model weights."}
+async function v31UnloadAI(){if(busy||loading){toast("Stop the active operation first.");return}if(!engine||engine.online){toast("No local model is loaded.");return}const old=engine;loading=true;try{await old.unload();if(engine===old){engine=null;brainResting=true}toast("Local AI unloaded; cached weights kept.")}catch{toast("Could not unload the model.")}finally{loading=false;renderStatus()}}
+function v31Revision(kind,old,next){if(!old||!next)return;try{const a=JSON.stringify(old);if(a===JSON.stringify(next)||a.length>180000)return;const list=store.get("v31History",[]);list.unshift({kind,at:Date.now(),item:JSON.parse(a)});store.set("v31History",list.slice(0,5))}catch{}}
+function v31Save(k,v){if(store.set(k,v))return true;toast("Unable to save. Device storage may be full.");return false}
+function v31Download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
+const v31Projects=()=>{const p=store.get("v31Projects",[]);return Array.isArray(p)?p:[]};
+function v31RenderProjects(id){const p=v31Projects(),sel=$("v31ProjectSelect");sel.replaceChildren();if(!p.length){sel.add(new Option("No projects yet",""));$("v31ProjectList").textContent="Create a project to organize your work.";return}for(const x of p)sel.add(new Option(x.name,x.id));sel.value=p.some(x=>x.id===id)?id:p[0].id;v31ProjectItems()}
+function v31ProjectItems(){const p=v31Projects().find(x=>x.id===$("v31ProjectSelect").value),root=$("v31ProjectList");root.replaceChildren();if(!p)return;for(const [kind,items] of [["chat",chats.filter(x=>!x.temp&&!x.demo)],["game",games],["model",mModels]]){const h=document.createElement("p");h.textContent=kind==="chat"?"Chats":kind==="game"?"Games":"3D models";root.append(h);for(const item of items){const label=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=kind+":"+item.id;c.checked=(p.links||[]).includes(c.value);label.append(c,document.createTextNode(item.title||item.name||"Untitled"));root.append(label)}}}
+function v31RenderHistory(){const el=$("v31History");el.replaceChildren();const list=store.get("v31History",[]);if(!Array.isArray(list)||!list.length){el.textContent="No previous versions yet.";return}for(const h of list){const b=document.createElement("button");b.type="button";b.textContent="Restore "+(h.item.name||h.item.title||h.kind)+" · "+new Date(h.at).toLocaleDateString();b.onclick=()=>{if(busy||loading)return toast("Stop the active operation first.");if(!confirm("Restore this previous version as a separate copy?"))return;const copy=JSON.parse(JSON.stringify(h.item));copy.id=uid();copy.updated=Date.now();if(h.kind==="game"){copy.title=(copy.title||"Game")+" (restored)";const next=[copy,...games].slice(0,30);if(!v31Save("games",next))return;games=next}else if(h.kind==="model"){copy.name=(copy.name||"Model")+" (restored)";const next=[copy,...mModels].slice(0,40);if(!v31Save("models3d",next))return;mModels=next}v31ProjectItems();toast("Restored as a separate copy.")};el.append(b)}}
+let v31CardIndex=0,v31CardRevealed=false;
+function v31Cards(){const c=store.get("v31Cards",[]);return Array.isArray(c)?c:[]}
+function v31RenderCard(){const cards=v31Cards();if(!cards.length){$("v31CardText").textContent="No cards yet.";return}v31CardIndex=(v31CardIndex+cards.length)%cards.length;const c=cards[v31CardIndex];$("v31CardText").textContent=(v31CardIndex+1)+" / "+cards.length+"\n"+c.q+(v31CardRevealed?"\n\n"+c.a:"\n\nTap Reveal answer.")}
+const v31CodeDefault="<!doctype html>\n<html><head><style>body{font-family:system-ui;padding:20px;background:#eef2ff;color:#17254d}</style></head><body><h1>Hello, Kestrel!</h1><p>Make something here.</p></body></html>";
+function v31Open(){if(!$("lockScreen").hidden||$("v31Workspace").open)return;closeNav();v31RenderProjects();v31RenderHistory();v31RenderCard();$("v31Code").value=store.get("v31Code",v31CodeDefault);$("v31Workspace").showModal()}
+$("v31WorkspaceBtn").onclick=v31Open;$("v31Close").onclick=()=>$("v31Workspace").close();
+function v31StopPreview(){$("v31CodeFrame").removeAttribute("srcdoc");$("v31CodeFrame").hidden=true}
+$("v31Workspace").addEventListener("close",v31StopPreview);
+$("v31Quick").addEventListener("click",e=>{const b=e.target.closest("[data-v31-go]");if(!b)return;if(busy||loading){toast("Finish or stop the active operation first.");return}$("v31Workspace").close();$(b.dataset.v31Go)?.click()});
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")&&$("lockScreen").hidden){e.preventDefault();v31Open()}});
+$("v31CreateProject").onclick=()=>{const name=$("v31ProjectName").value.trim(),list=v31Projects();if(!name||list.length>=40)return toast("Enter a name (maximum 40 projects).");const p={id:uid(),name,links:[]};if(v31Save("v31Projects",[p,...list])){$("v31ProjectName").value="";v31RenderProjects(p.id)}};
+$("v31ProjectSelect").onchange=v31ProjectItems;
+$("v31SaveProject").onclick=()=>{const list=v31Projects(),p=list.find(x=>x.id===$("v31ProjectSelect").value);if(!p)return;p.links=[...$("v31ProjectList").querySelectorAll("input:checked")].map(x=>x.value);if(v31Save("v31Projects",list))toast("Project saved.")};
+$("v31DeleteProject").onclick=()=>{const id=$("v31ProjectSelect").value;if(!id||!confirm("Delete this project list? Your chats and creations will stay."))return;if(v31Save("v31Projects",v31Projects().filter(x=>x.id!==id)))v31RenderProjects()};
+$("v31ExportProject").onclick=()=>{const p=v31Projects().find(x=>x.id===$("v31ProjectSelect").value);if(!p)return;const items=(p.links||[]).map(link=>{const n=link.indexOf(":"),kind=link.slice(0,n),id=link.slice(n+1),x=(kind==="chat"?chats:kind==="game"?games:mModels).find(v=>v.id===id&&!v.temp);return x?{kind,id,name:x.title||x.name}:null}).filter(Boolean);v31Download("kestrel-project.json",JSON.stringify({name:p.name,items},null,2),"application/json")};
+$("v31ExportChat").onclick=()=>{const c=curChat();if(!c||c.demo||c.temp)return toast("Open a saved chat first.");const content="# "+c.title+"\n\n"+c.msgs.map(m=>"## "+(m.role==="user"?"You":"Kestrel")+"\n\n"+(m.role==="assistant"?splitThink(m.content).answer:m.content)).join("\n\n");v31Download("kestrel-chat.md",content,"text/markdown")};
+$("v31CameraOff").onclick=()=>{releaseCamera();toast("Camera stopped.")};$("v31FreeAI").onclick=v31UnloadAI;$("v31Unload").onclick=v31UnloadAI;
+$("v31SaveCode").onclick=()=>{const code=$("v31Code").value;if(code.length>100000)return toast("Draft is too large.");if(v31Save("v31Code",code))toast("Draft saved locally.")};
+$("v31ExportCode").onclick=()=>v31Download("kestrel-page.html",$("v31Code").value,"text/html");
+$("v31RunCode").onclick=()=>{const code=$("v31Code").value;if(code.length>100000)return toast("Preview is too large.");const f=$("v31CodeFrame");f.hidden=false;f.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; frame-src \'none\'">'+code};
+$("v31StopCode").onclick=v31StopPreview;
+$("v31AddCard").onclick=()=>{const q=$("v31Question").value.trim(),a=$("v31Answer").value.trim(),cards=v31Cards();if(!q||!a||cards.length>=150)return toast("Enter a question and answer (maximum 150 cards).");if(v31Save("v31Cards",[...cards,{q,a}])){v31CardIndex=cards.length;v31CardRevealed=false;$("v31Question").value="";$("v31Answer").value="";v31RenderCard()}};
+$("v31NextCard").onclick=()=>{v31CardIndex++;v31CardRevealed=false;v31RenderCard()};$("v31RevealCard").onclick=()=>{v31CardRevealed=true;v31RenderCard()};
+$("v31DeleteCard").onclick=()=>{const c=v31Cards();if(!c.length)return;c.splice(v31CardIndex,1);if(v31Save("v31Cards",c)){v31CardIndex=0;v31CardRevealed=false;v31RenderCard()}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("v31Workspace").open)v31StopPreview()});
 
 $("historySearch").placeholder=L("Search chats","Поиск по чатам");webUI();renderAll();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
