@@ -3281,6 +3281,9 @@ function shotModel(spec,w=560,h=415){
   cam.position.set(s.center.x+Math.sin(0.55)*d,s.center.y+d*0.24,s.center.z+Math.cos(0.55)*d);cam.lookAt(s.center);R.render(sc,cam);const out=c.toDataURL("image/jpeg",0.86);freeScene(sc);return out}
  finally{R.dispose();R.forceContextLoss()}
 }
+// A phone can run out of 3D windows for a moment. The model is still saved, only its small picture is skipped.
+const safeShot=spec=>{try{return shotModel(spec)}catch(e){console.warn("thumbnail",e);return ""}};
+const no3D=(e,ru)=>/webgl/i.test(String(e&&e.message||e))?(ru?"сейчас браузер не даёт рисовать в 3D. Закрой другие вкладки, обнови страницу и попробуй ещё раз.":"this browser can't draw in 3D right now. Close other tabs, reload the page and try again."):(e&&e.message||e);
 const noShape=(x,ru)=>ru?"Пока не умею лепить «"+String(x).slice(0,60)+"». Умею животных, героев, машины, здания и предметы: дракон, рыцарь, космонавт, дельфин, танк, замок, гитара…":"I can't build “"+String(x).slice(0,60)+"” yet. I can do animals, heroes, vehicles, buildings and objects: dragon, knight, astronaut, dolphin, tank, castle, guitar…";
 function makeModel37(idea,ru){
  const K=KestrelModels;if(!K.hits(idea).kind)return null;const spec=K.critic(K.guess(idea),idea).spec;spec.name=Brain.nameOf(spec,ru)||spec.name;
@@ -3319,7 +3322,7 @@ async function makeAll(text,jobs){
     const idea=job.idea||K_pick(ru?["огненный дракон","робот-лев","золотой рыцарь"]:["a fire dragon","a robot lion","a gold knight"]),m=makeModel37(idea,ru);
     if(!m){said.push(noShape(idea,ru));continue}
     if(job.name){m.name=job.name;store.set("models3d",mModels)}
-    ai.cards.push({type:"model",id:m.id,title:m.name,sub:modelLine(m.spec,ru),thumb:shotModel(m.spec),ru});if(jobs[0].do!=="all")said.push(say("Here is your 3D model. Spin it, dance it or put it in a game.","Вот твоя 3D-модель. Её можно крутить, танцевать и взять в игру."));
+    ai.cards.push({type:"model",id:m.id,title:m.name,sub:modelLine(m.spec,ru),thumb:safeShot(m.spec),ru});if(jobs[0].do!=="all")said.push(say("Here is your 3D model. Spin it, dance it or put it in a game.","Вот твоя 3D-модель. Её можно крутить, танцевать и взять в игру."));
    }
    if(job.do==="game"){
     status(say("Inventing the game…","Придумываю игру…"));await wait();
@@ -3336,7 +3339,7 @@ async function makeAll(text,jobs){
    ai.content=said.join("\n\n");chat.updated=Date.now();if(curChat()===chat)updateLast();await wait();
   }
   ai.content=said.join("\n\n")||say("Done.","Готово.");if(makeStop)ai.content+=say("\n\nStopped.","\n\nОстановлено.");
- }catch(e){ai.content=(said.length?said.join("\n\n")+"\n\n":"")+say("That didn't work: ","Не получилось: ")+(e&&e.message||e)}
+ }catch(e){ai.content=(said.length?said.join("\n\n")+"\n\n":"")+say("That didn't work: ","Не получилось: ")+no3D(e,ru)}
  finally{try{window.KestrelArt&&KestrelArt.free()}catch{}delete ai.streaming;delete ai.status;busy=false;chat.updated=Date.now();save();renderSide();if(curChat()===chat)renderMain();updateSend()}
 }
 const FINISH_NAMES={robot:["metal","металл"],ice:["ice","лёд"],lava:["lava","лава"],ghostly:["ghost light","призрачный свет"],candy:["candy","конфета"],wood:["wood","дерево"],stone:["stone","камень"],galaxy:["galaxy","галактика"],zombie:["zombie skin","кожа зомби"]};
@@ -3353,7 +3356,7 @@ function cardsHTML(m,i){
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-do]");if(!b||busy||loading)return;const [i,k]=(b.dataset.card||b.dataset.art||"").split(":").map(Number),chat=curChat(),m=chat?.msgs[i];if(!m)return;
  if(b.dataset.art){const im=m.images[k],style=b.dataset.do==="style"?b.dataset.style:im.art.style,seed=b.dataset.do==="style"?im.art.seed:undefined;busy=true;updateSend();b.disabled=true;
-  try{const a=await paintArt(im.art.text,{style,seed,shape:im.art.shape,say:t=>{const s=$("m"+i)?.querySelectorAll(".imgf figcaption span")[k];if(s)s.textContent=t}});m.images[k]=a.im;chat.updated=Date.now()}catch(err){toast(String(err.message||err))}
+  try{const a=await paintArt(im.art.text,{style,seed,shape:im.art.shape,say:t=>{const s=$("m"+i)?.querySelectorAll(".imgf figcaption span")[k];if(s)s.textContent=t}});m.images[k]=a.im;chat.updated=Date.now()}catch(err){toast(String(no3D(err,UI_RU)))}
   finally{busy=false;save();const main=$("main"),y=main.scrollTop;renderMain();main.scrollTop=y;updateSend()}return}
  const c=m.cards[k];
  if(c.type==="help"){if(b.dataset.do==="models")openModels();else if(b.dataset.do==="can")send(c.ru?"Что ты умеешь?":"What can you do?");else{const old=webMode;webMode="on";netPass=true;try{if(!factCommand(c.q))toast(c.ru?"Уточни вопрос":"Please make the question clearer")}finally{netPass=false;webMode=old}}return}
