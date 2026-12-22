@@ -44,7 +44,7 @@ try {
         .catch(() => {});
     });
     await p.goto((process.env.SITE || "http://127.0.0.1:8200/") + "?safe=1");
-    await p.waitForFunction(() => document.title.includes("V29"));
+    await p.waitForFunction(() => document.title.includes("V35"));
     const send = async (q) => {
       await p.fill("#input", q);
       await p.click("#sendBtn");

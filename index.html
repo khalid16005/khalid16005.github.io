@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
-<meta name="description" content="Kestrel V34 · Focused AI and Camera Keyboard.">
+<meta name="description" content="Kestrel V35 · Focused AI and AR Keyboard.">
 <meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Cpath fill='%23fff' d='M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z'/%3E%3C/svg%3E">
@@ -473,7 +473,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="solver.js" defer></script>
-<link rel="stylesheet" href="hand/keyboard.css?v=29">
+<link rel="stylesheet" href="hand/keyboard.css?v=35">
 <link rel="stylesheet" href="./v29/style.css">
 <style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
 <style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}.st-play .v31-panel{flex:none}.st-play .v31-panel label{display:block}.st-play .v31-panel select,.st-play .v31-panel input{font-size:16px}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
@@ -512,36 +512,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(max-width:700px){#modelDlg{width:calc(100% - 10px);padding:13px;border-radius:18px}#modelDlg .model{gap:7px}.ans{font-size:15.5px}#side .btn{min-height:46px}.top .ib{min-width:42px;min-height:42px}.pill{min-height:40px}}
 @media(prefers-reduced-motion:reduce){#modelDlg *,#side *, .studio .gitem{animation:none!important;transition:none!important}}
 </style>
-<style>
-#lens{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#111426;color:#f9f7ff;overflow:hidden;font-family:system-ui,sans-serif}
-#lens #lensVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#lens #lensBones{display:none!important}
-#lens .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#100d29ad,transparent 30%,transparent 55%,#16112cbb)}
-#lens header{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #c9c0ff50;border-radius:20px;background:#28213cd9;backdrop-filter:blur(14px)}
-.v34-lens-brand{font-size:11px;font-weight:800;letter-spacing:1px;flex:1}.v34-lens-brand strong{color:#d5c7ff}
-#lens header button,#lens header select{border:1px solid #b8a9ff50;border-radius:12px;color:#fff;background:#4a3e65;padding:8px;min-height:36px;font-size:12px}
-.v34-lens-status{position:absolute;z-index:3;top:calc(max(12px,env(safe-area-inset-top)) + 68px);left:12px;right:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:9px;font-weight:700;letter-spacing:.7px}
-.v34-lens-status span{background:#211b38db;border:1px solid #c7b9ff66;border-radius:20px;padding:6px 9px}
-#lens #lensHint{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 110px);left:14px;right:14px;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 5px #000;z-index:3}
-#lens .lensPanel{position:absolute;left:8px;right:8px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;z-index:3;max-width:680px;margin:auto}
-#lens #lensCompose{display:flex;gap:8px;padding:8px;background:#30264ddd;border:1px solid #c8b7ff99;border-radius:18px;box-shadow:0 8px 30px #120d3255;backdrop-filter:blur(12px)}
-#lens #lensField{flex:1;text-align:left;min-height:38px;overflow:auto;white-space:pre;color:white;font-size:17px}
-#lens #lensField:empty:before{content:"Type with your fingers…";color:#d0c7ed}
-#lens #lensBoard{padding:10px 6px;border:1px solid #d6c6ffb0;border-radius:22px;background:linear-gradient(150deg,#7766aaac,#2a2147d4);box-shadow:0 12px 0 #251b43b0,0 20px 36px #0008;backdrop-filter:blur(10px);transform:perspective(850px) rotateX(var(--tilt,7deg));transform-origin:bottom}
-#lens #lensBoard[hidden]{display:none}
-#lens #lensBoard>div{display:flex;justify-content:center;gap:4px;margin:5px 0}
-#lens #lensBoard button{flex:1 1 0;min-width:0;max-width:64px;height:clamp(34px,6.3vh,52px);padding:0;border:1px solid #e1d6ff80;border-radius:9px;color:white;background:linear-gradient(#b3a5db66,#67598f99);box-shadow:0 3px 0 #211a46, inset 0 1px 1px #fff3;font-size:16px;font-weight:600;touch-action:manipulation}
-#lens #lensBoard button.special{font-size:11px;max-width:none}
-#lens #lensBoard button[data-letter="Space"]{flex:3}
-#lens #lensBoard button.aim{border-color:white;background:#9c80ffb3;box-shadow:0 0 13px #b29aff}
-#lens #lensBoard button.flash{transform:translateY(3px);background:#d4c2ff;color:#241744;box-shadow:0 0 18px #e4d7ff}
-#lens .fingertip{position:absolute;z-index:8;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #b09bff77,0 0 15px #e6deff;transform:translate(-50%,-50%);pointer-events:none}
-#lens .fingertip b{display:none}
-#lens .fingertip.active{background:#bd9dff;box-shadow:0 0 0 7px #bd9dff66,0 0 20px #fff}
-#lens #lensSettings{position:absolute;z-index:9;top:calc(max(12px,env(safe-area-inset-top)) + 140px);left:12px;right:12px;padding:16px;border:1px solid #c6b7ff88;border-radius:18px;background:#211a38f5;color:#fff}
-#lens #lensSettings label{display:block;margin:10px 0}#lens #lensSettings input{width:100%}#lens #lensSettings small{display:block;color:#ddd1f5;margin-top:10px}
-@media(max-height:500px){#lens .lensPanel{bottom:8px;gap:5px}#lens #lensBoard button{height:28px}#lens #lensBoard>div{margin:2px 0}.v34-lens-status{display:none}#lens #lensHint{display:none}}
-</style></head>
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#17254d"/><path fill="#a5b4fc" d="M9 22 46 39 50 55 31 50Z"/><path fill="#f3f5ff" d="M91 22 54 39 50 55 69 50Z"/><path fill="#818cf8" d="M31 50 50 55 69 50 50 83Z"/><path fill="#f3f5ff" d="M46 39 54 39 50 55Z"/></symbol>
@@ -614,7 +585,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
-   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.5"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.5 <span>V34</span></button>
+   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.5"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.5 <span>V35</span></button>
    <span class="moodbadge" id="moodBadge" hidden title="Experimental expression estimate; may be inaccurate"></span>
    <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
@@ -630,7 +601,7 @@ button:not(:disabled):active{transform:scale(.95)}
      <button type="button" class="pill" id="webBtn" aria-label="Интернет"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="webLabel">Интернет</span></button>
      <button type="button" class="pill" id="deepBtn" aria-label="Deep Research" title="Deep Research"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg><span>Research</span></button>
      <button class="pill" id="micBtn" type="button" aria-label="Speak instead of typing" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg></button>
-     <button class="pill" id="kbBtn" type="button" aria-label="Flying keyboard" aria-pressed="false"><svg class="i"><use href="#i-keyboard"/></svg></button>
+     <button class="pill" id="kbBtn" type="button" aria-label="AR Keyboard" aria-pressed="false"><svg class="i"><use href="#i-keyboard"/></svg></button>
      <button class="pill" id="attachBtn" type="button" aria-label="Add a picture"><svg class="i"><use href="#i-image"/></svg></button>
      <input type="file" id="attachInput" accept="image/*" multiple hidden>
      <button class="pill" id="toolsBtn" type="button" aria-label="More tools" aria-expanded="false"><svg class="i"><use href="#i-plus"/></svg></button>
@@ -640,7 +611,7 @@ button:not(:disabled):active{transform:scale(.95)}
       <button type="button" id="tempBtn"><b>Временный чат · Temporary chat</b></button>
       <button type="button" class="k-mobile" id="mobileImg">Фото · Image</button>
       <button type="button" class="k-mobile" id="mobileKB">Клавиатура · Keyboard</button>
-      <button type="button" id="lensButton"><svg class="i"><use href="#i-keyboard"/></svg><span><b>Camera keyboard</b><small>Type with two hands</small></span></button>
+      <button type="button" id="lensButton"><svg class="i"><use href="#i-keyboard"/></svg><span><b>AR Keyboard</b><small>Project keys onto a table</small></span></button>
       <button type="button" id="photoBtn"><svg class="i"><use href="#i-camera"/></svg><span><b>Photo of a task</b><small>Take a photo, Kestrel reads and solves it</small></span></button>
       <button type="button" id="gameBtn"><svg class="i"><use href="#i-game"/></svg><span><b>Game Studio</b><small>Make 3D games</small></span></button>
       <button type="button" id="modelBtn"><svg class="i"><use href="#i-cube"/></svg><span><b>Model Studio</b><small>Make 3D models</small></span></button>
@@ -662,7 +633,7 @@ button:not(:disabled):active{transform:scale(.95)}
 </div>
 
 <dialog id="modelDlg">
- <div class="v33-heading"><div><span class="v33-kicker">KESTREL / V34</span><h3>Model Library</h3><p>Choose intelligence for your device.</p></div><span class="v33-symbol">AI</span></div>
+ <div class="v33-heading"><div><span class="v33-kicker">KESTREL / V35</span><h3>Model Library</h3><p>Choose intelligence for your device.</p></div><span class="v33-symbol">AI</span></div>
  <section id="deviceInfo" aria-live="polite">
   <header><span>Site storage</span><button type="button" id="scan">Refresh</button></header>
   <div id="storageLine"></div>
@@ -810,28 +781,22 @@ button:not(:disabled):active{transform:scale(.95)}
 </dialog>
 <div class="toast" id="toast" hidden></div>
 <div class="aircur" id="airCursor" hidden></div>
-<dialog id="lens" aria-label="Kestrel camera keyboard">
- <video id="lensVideo" muted autoplay playsinline></video><canvas id="lensBones" hidden></canvas><div class="shade"></div>
- <header>
-  <span class="v34-lens-brand">KESTREL <strong>AR</strong></span><span id="lensCount"><svg class="i"><use href="#i-hand"/></svg><b>0</b></span>
-  <select id="lensMode" aria-label="Typing gesture"><option value="auto">Auto</option><option value="tap">Finger tap</option><option value="pinch">Pinch</option><option value="hold">Hover</option></select>
-  <button id="lensTune" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
-  <button id="lensClose" aria-label="Close">×</button>
- </header>
- <div class="v34-lens-status"><span>◉ LIVE CAMERA</span><span>SCREEN LOCK</span><span>FINGERTIP AI</span></div><div id="lensHint" role="status"></div>
- <div id="lensSettings" hidden>
-  <label>Transparency<input id="lensGlass" type="range" min="15" max="85" value="55"></label>
-  <label>Hover delay<input id="lensDelay" type="range" min="400" max="1200" step="50" value="650"></label>
-  <output id="delayLabel"></output>
-  <label>Tap sensitivity<input id="lensSense" type="range" min="1" max="9" value="5"></label>
-  <label>Keyboard tilt<input id="lensAngle" type="range" min="0" max="32" value="16"></label>
-  <button id="lensCal">Calibrate</button><button id="v34TouchKeyboard" type="button">Standard keyboard</button><small>Screen-locked camera overlay. True room anchoring requires spatial tracking support.</small>
+<dialog id="lens" aria-label="AR Keyboard">
+ <video id="arVideo" autoplay muted playsinline></video>
+ <div id="arBoard" hidden></div><div id="arDots"></div><div id="arHandles"></div>
+ <header><span id="arState">AR Keyboard</span><button id="arReset">Place</button><button id="arTune" aria-label="Adjust keyboard">⚙</button><button id="lensClose" aria-label="Close">×</button></header>
+ <section id="arGuide"><span id="arHint" role="status"></span><button id="arNext" hidden></button></section>
+ <div id="arOptions" hidden>
+ <label>Size<input type="range" id="arScale" min="60" max="125"></label>
+ <label>Angle<input type="range" id="arAngle" min="-30" max="30"></label>
+ <label>Sensitivity<input type="range" id="arSense" min="1" max="9"></label>
+ <label><input id="arSuggest" type="checkbox"> Suggestions</label>
+ <label><input id="arCorrect" type="checkbox"> Autocorrect on space</label>
+ <button id="arMotion">Enable motion assist</button>
+ <button id="arCal">Calibrate taps</button>
+ <button id="v34TouchKeyboard">Standard keyboard</button>
  </div>
- <div class="lensPanel">
-  <div id="lensCompose"><button id="lensField" aria-label="Tap to type"></button><button id="lensSend" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div>
-  <div id="lensBoard" hidden></div>
- </div>
- <div class="fingertip" hidden><b></b></div><div class="fingertip" hidden><b></b></div>
+ <footer><div id="arWords"></div><div id="arCompose"><span id="arText" dir="auto"></span><button id="arSend" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div></footer>
 </dialog>
 <div class="kb" id="kb" hidden aria-label="Flying keyboard">
  <video id="kbVideo" playsinline muted autoplay></video><canvas id="kbCanvas"></canvas>
@@ -965,7 +930,7 @@ import {filePages,excerpts,putFiles,filesFor,clearFiles} from "./v29/files.js";
 import {semanticContext,planLocalResearch} from "./v29/intelligence.js";
 import {researchAnswer} from "./v29/answer.js";
 import {answerHTML,sources,actions,exportAnswer,serverOrigin} from "./v29/ui.js";
-import {project,createFingers} from "./hand/typing.js?v=29";
+
 import {followHands,bindOrbit,cameraPose} from "./hand/orbit.js?v=26";
 import {weights,gb,storageEstimate,corePrompt,instant,needsRepair,wantsRussian} from "./ultra4.js?v=29";
 {
@@ -1088,7 +1053,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="34";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="35";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1241,7 +1206,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brandName").textContent=cfg.name;document.title=cfg.name+" · V34";
+ $("brandName").textContent=cfg.name;document.title=cfg.name+" · V35";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
  if($("brainDlg")?.open)u55RefreshStatus();
 }
@@ -1356,7 +1321,7 @@ async function inCache(w,id){
  }catch{return false}
 }
 async function startModel(id,quiet){
- if(loading)return false;
+ if(loading||$("lens").open)return false;
  if(id===CORE33_ID){if(busy)return false;loading=true;try{if(engine)await engine.unload();engine=null;cfg.model=CORE33_ID;brainResting=false;notice="";store.set("cfg",cfg);store.set("starting",null);v33Record(id,"ready");renderStatus();if($("modelDlg").open)$("modelDlg").close();if(pending){const p=pending;pending=null;loading=false;send(p)}return true}finally{loading=false;renderStatus()}}
  if(!busy&&engine&&!engine.online&&id!=="online"&&MODELS.some(m=>m.id===id)&&baseModel(id)===baseModel(cfg.model)){
   cfg.model=id;cfg.lastLocal=id;brainResting=false;notice="";store.set("cfg",cfg);store.set("starting",null);bad=bad.filter(x=>x!==id);store.set("bad",bad);renderStatus();
@@ -2694,7 +2659,7 @@ function updMini(){
 }
 const GEST={"none":"No hand","hand":"Hand","pinch":"Pinch (A)","fist":"Fist (A)","open hand":"Open hand","peace":"Peace sign","pointing":"Pointing","thumbs up":"Thumbs up"};
 function onHand(st){
- if(lens.open){lensFrame(st);return}
+ if(lens.open)return;
  try{handExtras(st)}catch{}
  try{if(airOn&&$("mstudio").open&&mv){airReset();air.classList.add("lost")}else airFrame(st)}catch{}
  const label=(UI_RU?{"none":"Нет руки","hand":"Рука","pinch":"Щипок","fist":"Кулак","open hand":"Ладонь","peace":"Мир","pointing":"Указатель","thumbs up":"Класс"}:GEST)[st.gesture]||st.gesture;
@@ -3836,172 +3801,32 @@ function airRelease(cancel=false){
  Object.assign(airCur,{down:false,grab:null,pressedKey:false,scrollEl:null,target:null});
 }
 /* Camera keyboard. The chat composer remains the single source of truth. */
-const lens=$("lens"),board=$("lensBoard"),lensVideo=$("lensVideo"),fingers=createFingers();
-const tips=[...lens.querySelectorAll(".fingertip")];
-let heldKeys=[],calibration=null,aims=[],upper=false,numeric=false,lensSession=0,lastLetter=null;
-const mode=$("lensMode"),sense=$("lensSense"),tilt=$("lensAngle");
-mode.value=store.get("lensMode34","tap")||"tap";
-sense.value=store.get("lensSense",5);
-tilt.value=store.get("lensAngle",7);
-board.style.setProperty("--tilt",tilt.value+"deg");
-const glass=$("lensGlass"),delay=$("lensDelay");
-glass.value=store.get("lensGlass",55);
-delay.value=store.get("lensDelay",650);
-function displayPreferences(){
- lens.style.setProperty("--density",String(1-glass.value/100));
- $("delayLabel").textContent=delay.value+L(" ms"," мс");
-}
-displayPreferences();
-glass.oninput=()=>{displayPreferences();store.set("lensGlass",glass.value)};
-delay.oninput=()=>{displayPreferences();store.set("lensDelay",delay.value)};
-function resetAim(){
- calibration=null;heldKeys=[];fingers.reset();aims=[];lastLetter=null;
- tips.forEach(el=>el.hidden=true);
- board.querySelectorAll(".aim").forEach(el=>el.classList.remove("aim"));
-}
-function lensGuide(){
- $("lensHint").textContent=board.hidden?L("Tap the message bar to open the keyboard","Нажми на строку сообщения, чтобы открыть клавиатуру"):
- mode.value==="auto"?L("Tap or hold until the bar fills","Согни палец или дождись заполнения полоски"):
- mode.value==="hold"?L("Hold until the bar fills. Move away to repeat.","Дождись заполнения полоски. Для повтора отведи палец."):
- mode.value==="pinch"?L("Aim, then pinch your thumb and index finger","Наведи палец и соедини его с большим"):
- L("Aim, dip your index finger and lift it again","Наведи указательный палец, слегка согни вниз и верни");
-}
-function syncLens(){
- const f=$("lensField");f.textContent=$("input").value;f.scrollLeft=f.scrollWidth;
- $("lensSend").disabled=busy||!f.textContent.trim();
-}
-function renderLens(){
- const ru=kbState.lang==="ru";
- const letters=numeric?["1234567890","@#₽%&*-+=",":;()!?/.,","_\u0022'[]{}"]:
- ru?["йцукенгшщз","фывапролдж","ячсмитьбю","ёхъэ,.?!"]:["qwertyuiop","asdfghjkl","zxcvbnm",",.?!'"];
- const rows=letters.map(row=>Array.from(upper?row.toUpperCase():row));
- rows.push(["Lang","Num","Shift","Space","Backspace"]);
- const labels={Lang:ru?"EN":"RU",Num:numeric?"ABC":"123",Shift:upper?"⇧●":"⇧",Space:L("Space","Пробел"),Backspace:"⌫"};
- board.innerHTML=rows.map(row=>'<div>'+row.map(k=>'<button type="button" class="'+(labels[k]?'special':'')+'" data-letter="'+esc(k)+'">'+esc(labels[k]||k)+'</button>').join("")+'</div>').join("");
- aims=[];
-}
-function lensKey(b){
- if(calibration||!b?.isConnected||board.hidden||!lens.open)return;
- const key=b.dataset.letter;
- b.classList.add("flash");setTimeout(()=>b.classList.remove("flash"),155);
- if(key==="Lang"){kbState.lang=kbState.lang==="ru"?"en":"ru";numeric=false;saveKB();renderLens()}
- else if(key==="Num"){numeric=!numeric;renderLens()}
- else if(key==="Shift"){upper=!upper;renderLens()}
- else{
-  const input=$("input"),chars=Array.from(input.value);
-  if(key==="Backspace")chars.pop();else chars.push(key==="Space"?" ":key);
-  input.value=chars.join("");grow();syncLens();
-  if(upper&&key.length===1){upper=false;renderLens()}
- }
-}
-function lensFrame(st){
- const hands=st.tracked?st.allLandmarks:[];
- const count=$("lensCount").lastElementChild;
- if(count.textContent!==String(hands.length))count.textContent=hands.length;
- if(board.hidden||!$("lensSettings").hidden||!lensVideo.videoWidth)return;
- const now=performance.now();
- const tracks=fingers.frame(hands,now,mode.value,.38-Number(sense.value)*.032);
- if(calibration){
-  const c=calibration,elapsed=now-c.start;
-  if(elapsed>850){
-   $("lensHint").textContent=L("Bend one finger twice, then straighten it","Дважды согни и выпрями один указательный палец");
-   for(const track of tracks)if(track)c.peak=Math.max(c.peak,track.travel);
-  }
-  if(elapsed>4000){
-   if(c.peak>.095){
-    sense.value=Math.max(1,Math.min(9,Math.round((.38-c.peak*.52)/.032)));
-    store.set("lensSense",sense.value);
-    $("lensHint").textContent=L("Calibrated · sensitivity ","Настроено · чувствительность ")+sense.value+"/9";
-   }else $("lensHint").textContent=L("No clear movement. Try again.","Движение не распознано. Повтори калибровку.");
-   resetAim();return;
-  }
- }
- board.querySelectorAll(".aim").forEach(el=>el.classList.remove("aim"));
- tracks.forEach((s,i)=>{
-  const tip=tips[i];
-  if(!s){tip.hidden=true;aims[i]=null;return}
-  const {x,y}=project(s.tip,lens.clientWidth,lens.clientHeight,lensVideo.videoWidth,lensVideo.videoHeight);
-  const color=i?"#b8a4ff":"#e0dbff";
-  tip.hidden=false;tip.style.left=x+"px";tip.style.top=y+"px";tip.style.setProperty("--focus",color);
-  // Keep the intended key as the fingertip dips, even if it crosses into the next row.
-  const prev=aims[i];
-  const dwell=mode.value==="hold"||mode.value==="auto";
-  const tapping=mode.value!=="hold";
-  const candidate=document.elementFromPoint(x,y)?.closest("[data-letter]");
-  let b=candidate;
-  if(prev?.key?.isConnected){
-   const r=prev.key.getBoundingClientRect();
-   const close=x>=r.left-5&&x<=r.right+5&&y>=r.top-6&&y<=r.bottom+6;
-   const dipping=s.hit||s.travel>(.38-Number(sense.value)*.032)*.42;
-   if(close||(tapping&&dipping&&now-prev.steady<225&&Math.abs(x-prev.x)<26&&Math.abs(y-prev.y)<75))b=prev.key;
-  }
-  if(!b&&x>0&&x<lens.clientWidth&&y>0&&y<lens.clientHeight){
-   for(const [dx,dy] of [[0,3],[0,-3],[2,0],[-2,0],[2,3],[-2,3],[2,-3],[-2,-3]]){
-    b=document.elementFromPoint(x+dx,y+dy)?.closest("[data-letter]");if(b)break;
-   }
-  }
-  if(!b){heldKeys[i]=null;tip.firstChild.textContent="";aims[i]=null;tip.classList.remove("active");return}
-  const aim=aims[i]=prev?.key===b?prev:{key:b,start:now,used:false,steady:now,x,y};
-  if(!s.down&&aim.used&&mode.value!=="hold"&&mode.value!=="auto"&&now-(aim.pressedAt||0)>240){aim.used=false;heldKeys[i]=null;}
-  if(!s.down&&s.travel<(.38-Number(sense.value)*.032)*.42){aim.steady=now;aim.x=x;aim.y=y}
-  tip.firstChild.textContent="";
-  b.classList.add("aim");b.style.setProperty("--focus",color);
-  const elapsed=now-aim.start;
-  // A layout change must not retype the key under a resting finger.
-  if(heldKeys[i]!==b.dataset.letter)heldKeys[i]=null;
-  const progress=dwell&&!heldKeys[i]&&!aim.used&&!calibration?Math.min(1,elapsed/Number(delay.value)):0;
-  b.style.setProperty("--fill",progress);
-  const repeated=lastLetter?.key===b&&now-lastLetter.time<250;
-  const hit=progress>=1||tapping&&s.hit&&elapsed>=90&&!aim.used;
-  tip.classList.toggle("active",mode.value==="hold"?aim.used:s.down);
-  if(hit&&!calibration){
-   aim.used=true;aim.pressedAt=now;heldKeys[i]=b.dataset.letter;
-   if(repeated)return;
-   lastLetter={key:b,time:now};lensKey(b);
-  }
- });
+const lens=$("lens");
+let arSession=null;
+function exitLens(){
+ arSession?.abort();arSession=null;
+ if(lens.open)lens.close();
 }
 async function openLens(){
  if(lens.open||handLoading)return;
- if($("input").disabled){toast(L("Start a real chat","Открой новый чат"));return}
+ if(busy||loading||$("input").disabled){toast(L("Finish your current task first","Сначала заверши текущую задачу"));return}
  toolsClose();closeKB();$("input").blur();
- if(airOn)airStop();
- const session=++lensSession;
- lens.showModal();board.hidden=false;renderLens();syncLens();resetAim();
- $("lensHint").textContent=L("Starting front camera…","Запускаю фронтальную камеру…");
- await startHand();
- if(!lens.open||lensSession!==session)return;
- if(!handOn){$("lensHint").textContent=$("hStatus").textContent||L("Camera unavailable","Камера недоступна");return}
- lensVideo.srcObject=tracker.video.srcObject;
- try{await lensVideo.play();if(lens.open)lensGuide()}catch{if(lens.open)$("lensHint").textContent=L("Tap the video to play","Нажми на видео для запуска")}
-}
-function exitLens(){
- if(!lens.open)return;
- ++lensSession;lens.close();resetAim();tracker?.removeCanvas($("lensBones"));lensVideo.srcObject=null;
- board.hidden=true;$("lensSettings").hidden=true;stopHand();
+ if(handOn||airOn)stopHand();
+ if(av)stopAvatar();
+ tracker?.close();tracker=null;
+ const session=arSession=new AbortController();
+ lens.showModal();
+ $("arHint").textContent="Opening AR Keyboard…";
+ try{
+ await restBrain();
+ const {mount}=await import("./hand/ar.js");
+ if(session.signal.aborted)return;
+ await mount({signal:session.signal,store,input:$("input"),lang:kbState.lang,rows:[KB_EN,KB_RU],shift:[SHIFT_EN,SHIFT_RU],saveLang:v=>{kbState.lang=v;saveKB()},sendMessage:()=>{exitLens();send($("input").value)}});
+ }catch(e){if(!session.signal.aborted)$("arHint").textContent="AR Keyboard · "+e.message}
 }
 $("lensClose").onclick=exitLens;
 lens.oncancel=e=>{e.preventDefault();exitLens()};
-lensVideo.onclick=()=>lensVideo.play().then(lensGuide).catch(()=>{});
 $("lensButton").onclick=openLens;$("kbLens").onclick=openLens;
-$("lensField").onclick=()=>{
- board.hidden=!board.hidden;$("lensSettings").hidden=true;resetAim();renderLens();
- if(handOn)lensGuide();
-};
-$("lensTune").onclick=()=>{$("lensSettings").hidden=!$("lensSettings").hidden;resetAim();if(handOn)lensGuide()};
-mode.onchange=()=>{store.set("lensMode34",mode.value);resetAim();lensGuide()};
-sense.oninput=()=>store.set("lensSense",sense.value);
-tilt.oninput=()=>{store.set("lensAngle",tilt.value);board.style.setProperty("--tilt",tilt.value+"deg")};
-$("lensCal").onclick=()=>{
- $("lensSettings").hidden=true;resetAim();
- $("lensHint").textContent=L("Hold fingers still above the keys","Держи пальцы неподвижно над клавишами");
- board.hidden=false;renderLens();mode.value="tap";store.set("lensMode","tap");
- calibration={start:performance.now(),peak:0};
-};
-board.onclick=e=>lensKey(e.target.closest("[data-letter]"));
-$("lensSend").onclick=()=>{if(!busy&&$("input").value.trim()){exitLens();send($("input").value)}};
-addEventListener("resize",()=>{if(lens.open)resetAim()});
-
 /* keyboard */
 const KB_EN=[["`","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","q","w","e","r","t","y","u","i","o","p","[","]","\\"],["Caps","a","s","d","f","g","h","j","k","l",";","'","Enter"],["Shift","z","x","c","v","b","n","m",",",".","/","Shift"],["Lang","Left","Space","Right","Send"]];
 const KB_RU=[["ё","1","2","3","4","5","6","7","8","9","0","-","=","Backspace"],["Tab","й","ц","у","к","е","н","г","ш","щ","з","х","ъ","\\"],["Caps","ф","ы","в","а","п","р","о","л","д","ж","э","Enter"],["Shift","я","ч","с","м","и","т","ь","б","ю",".","Shift"],["Lang","Left","Space","Right","Send"]];

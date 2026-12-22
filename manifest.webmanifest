@@ -3,7 +3,7 @@
   "name": "Kestrel — AI Workspace",
   "short_name": "Kestrel",
   "description": "Local-first AI model library, original Kestrel Core and creative workspace",
-  "start_url": "./?v=33",
+  "start_url": "./?v=35",
   "scope": "./",
   "display": "standalone",
   "background_color": "#17254d",
