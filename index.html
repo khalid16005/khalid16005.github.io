@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
-<meta name="description" content="Kestrel V35 · Focused AI and AR Keyboard.">
+<meta name="description" content="Kestrel V36 · Focused AI and AR Keyboard.">
 <meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Cpath fill='%23fff' d='M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z'/%3E%3C/svg%3E">
@@ -473,7 +473,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="solver.js" defer></script>
-<link rel="stylesheet" href="hand/keyboard.css?v=35">
+<link rel="stylesheet" href="hand/keyboard.css?v=36">
 <link rel="stylesheet" href="./v29/style.css">
 <style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
 <style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}.st-play .v31-panel{flex:none}.st-play .v31-panel label{display:block}.st-play .v31-panel select,.st-play .v31-panel input{font-size:16px}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
@@ -585,7 +585,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
-   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.5"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.5 <span>V35</span></button>
+   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.5"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.5 <span>V36</span></button>
    <span class="moodbadge" id="moodBadge" hidden title="Experimental expression estimate; may be inaccurate"></span>
    <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
@@ -633,7 +633,7 @@ button:not(:disabled):active{transform:scale(.95)}
 </div>
 
 <dialog id="modelDlg">
- <div class="v33-heading"><div><span class="v33-kicker">KESTREL / V35</span><h3>Model Library</h3><p>Choose intelligence for your device.</p></div><span class="v33-symbol">AI</span></div>
+ <div class="v33-heading"><div><span class="v33-kicker">KESTREL / V36</span><h3>Model Library</h3><p>Choose intelligence for your device.</p></div><span class="v33-symbol">AI</span></div>
  <section id="deviceInfo" aria-live="polite">
   <header><span>Site storage</span><button type="button" id="scan">Refresh</button></header>
   <div id="storageLine"></div>
@@ -783,8 +783,13 @@ button:not(:disabled):active{transform:scale(.95)}
 <div class="aircur" id="airCursor" hidden></div>
 <dialog id="lens" aria-label="AR Keyboard">
  <video id="arVideo" autoplay muted playsinline></video>
- <div id="arBoard" hidden></div><div id="arDots"></div><div id="arHandles"></div>
- <header><span id="arState">AR Keyboard</span><button id="arReset">Place</button><button id="arTune" aria-label="Adjust keyboard">⚙</button><button id="lensClose" aria-label="Close">×</button></header>
+ <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+ <mask id="arCut" maskUnits="userSpaceOnUse" x="0" y="0">
+ <rect fill="white"/>
+ <g stroke="black" stroke-linecap="round" stroke-linejoin="round"><path/><path/></g>
+ </mask></defs></svg>
+ <div id="arPlane"><div id="arBoard" hidden></div></div><div id="arDots"></div><div id="arHandles"></div>
+ <header><span id="arState">AR Keyboard</span><span id="arHands" aria-label="Hands detected"><svg class="i"><use href="#i-hand"/></svg><b id="arCount">–</b></span><button hidden id="arFixed">Fixed</button><button id="arReset">Place</button><button id="arTune" aria-label="Adjust keyboard">⚙</button><button id="lensClose" aria-label="Close">×</button></header>
  <section id="arGuide"><span id="arHint" role="status"></span><button id="arNext" hidden></button></section>
  <div id="arOptions" hidden>
  <label>Size<input type="range" id="arScale" min="60" max="125"></label>
@@ -1053,7 +1058,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="35";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="36";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1206,7 +1211,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brandName").textContent=cfg.name;document.title=cfg.name+" · V35";
+ $("brandName").textContent=cfg.name;document.title=cfg.name+" · V36";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
  if($("brainDlg")?.open)u55RefreshStatus();
 }

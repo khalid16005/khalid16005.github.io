@@ -250,3 +250,85 @@
     max-width: 420px;
   }
 }
+#arPlane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#arPlane.masked {
+  mask: url(#arCut);
+  -webkit-mask: url(#arCut);
+}
+#arBoard {
+  pointer-events: auto;
+  background: #29190926;
+  outline: 4px solid white;
+  box-shadow: 0 0 0 6px #21170d50;
+}
+#arBoard button {
+  border: 3px solid white;
+  text-shadow:
+    0 2px 4px #251508,
+    0 0 7px #241709;
+  font-weight: 650;
+  box-shadow:
+    0 0 0 1.8px #2c20167a,
+    inset 0 0 0 1.2px #31221766;
+}
+#arBoard button.aim {
+  background: #fff6;
+  box-shadow: 0 0 10px 4px white;
+}
+#arDots i {
+  box-shadow:
+    0 0 0 2px #122234ad,
+    0 0 6px white;
+}
+#arHands {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--glass);
+  padding: 0 10px;
+  border-radius: 22px;
+  height: 38px;
+}
+#arHands svg {
+  width: 16px;
+  height: 16px;
+}
+@media (orientation: portrait) {
+  #arBoard button {
+    font-size: 42px;
+  }
+  #arBoard button.wide,
+  #arBoard button:has(small) {
+    font-size: 31px;
+  }
+  #arBoard small {
+    font-size: 24px;
+  }
+}
+@media (max-width: 500px) {
+  #lens header {
+    gap: 4px;
+  }
+  #lens header button,
+  #arState {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #arState {
+    line-height: 16px;
+    padding-block: 10px;
+  }
+  #arHands {
+    padding: 0 7px;
+  }
+}
+#arGuide button {
+  flex: none;
+}
+#arHint {
+  min-width: 0;
+}

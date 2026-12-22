@@ -18,7 +18,7 @@ p.on("console", (m) => {
   if (m.type() === "error") console.log(m.text().slice(0, 160));
 });
 try {
-  if (process.env.NO_WORKER)
+  if (process.env.NO_WORKER || !process.env.REAL)
     await p.addInitScript(() => {
       window.Worker = undefined;
     });
@@ -72,11 +72,34 @@ try {
   await p.click("#arNext");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await p.evaluate(() => (window.obscured = true));
-  await p.waitForFunction(() => arState.textContent.includes("paused"));
+  await p.waitForFunction(() => arState.textContent.includes("Table lost"));
+  if (!process.env.REAL) {
+    await p.evaluate(
+      () =>
+        (window.simulated = [
+          Array.from({ length: 21 }, (_, i) => ({
+            x: 0.5 + (i % 4) * 0.04,
+            y: 0.55 + Math.floor(i / 4) * 0.04,
+            z: 0,
+          })),
+        ]),
+    );
+    await p.waitForFunction(
+      () =>
+        document.querySelectorAll("#arDots i:not([hidden])").length === 5 &&
+        document.querySelector("#arCut path").hasAttribute("d"),
+    );
+    assert.equal(await p.inputValue("#input"), "");
+    if (process.env.SHOT) await p.screenshot({ path: "../loss.png" });
+    await p.evaluate(() => (window.simulated = []));
+  }
   await p.evaluate(() => (window.obscured = false));
   await p.waitForFunction(() => arState.textContent.includes("Anchored"));
+  await p.evaluate(() => (window.obscured = true));
+  await p.waitForFunction(() => arNext.textContent === "Use fixed");
+  await p.click("#arNext");
+  await p.waitForFunction(() => arState.textContent === "Fixed");
   const key = async (k) => {
-    await p.waitForFunction(() => arState.textContent.includes("Anchored"));
     await p
       .locator('#arBoard [data-key="' + k + '"]')
       .first()
@@ -124,6 +147,16 @@ try {
   );
   await p.evaluate(() => document.querySelector("#lensButton").click());
   await p.waitForFunction(() => arNext.textContent === "Anchor");
+  await p.setViewportSize({ width: 390, height: 770 });
+  await p.waitForTimeout(300);
+  if (process.env.SHOT) await p.screenshot({ path: "../portrait.png" });
+  assert.ok(
+    await p.evaluate(
+      () =>
+        arBoard.getBoundingClientRect().width > 350 &&
+        lensClose.getBoundingClientRect().right <= 390,
+    ),
+  );
   await p.evaluate(() =>
     media.getVideoTracks()[0].dispatchEvent(new Event("ended")),
   );

@@ -6,19 +6,19 @@ const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
 const initial = () =>
   innerWidth < innerHeight
     ? [
-        [0.1, 0.42],
-        [0.9, 0.42],
-        [0.96, 0.6],
-        [0.04, 0.6],
+        [0.065, 0.43],
+        [0.935, 0.43],
+        [0.968, 0.68],
+        [0.032, 0.68],
       ]
     : [
-        [0.12, 0.35],
-        [0.88, 0.35],
-        [0.95, 0.76],
-        [0.05, 0.76],
+        [0.085, 0.31],
+        [0.915, 0.31],
+        [0.97, 0.78],
+        [0.03, 0.78],
       ];
 
-async function createDetector(delegate) {
+export async function createDetector(delegate) {
   const { HandLandmarker, FilesetResolver } =
     await import("./vision_bundle.mjs");
   const path = new URL(".", import.meta.url).href;
@@ -27,8 +27,9 @@ async function createDetector(delegate) {
     baseOptions: { modelAssetPath: path + "hand_landmarker.task", delegate },
     runningMode: "VIDEO",
     numHands: 2,
-    minHandDetectionConfidence: 0.55,
-    minTrackingConfidence: 0.55,
+    minHandDetectionConfidence: 0.43,
+    minHandPresenceConfidence: 0.45,
+    minTrackingConfidence: 0.44,
   });
 }
 
@@ -92,6 +93,12 @@ export async function mount({
       delegate = "CPU";
     probe.getExtension("WEBGL_lose_context")?.loseContext();
   }
+  let fixed = false,
+    misses = 0,
+    inference = null,
+    waiting = false,
+    sentAt = 0,
+    highlighted = new Set();
   let target = null,
     lastDraw = 0,
     pendingAt = 0;
@@ -110,7 +117,49 @@ export async function mount({
     next.textContent = action;
     next.onclick = fn;
   }
+  function highlight(next) {
+    for (const el of highlighted) if (!next.has(el)) el.classList.remove("aim");
+    for (const el of next) if (!highlighted.has(el)) el.classList.add("aim");
+    highlighted = next;
+  }
+  // Cut the projected layer around the palm and five finger chains.
+  // Keep the video as a single native layer, without copying its pixels.
+  const masks = [...root.querySelectorAll("#arCut path")];
+  function occlude(hands) {
+    $("arPlane").classList.toggle("masked", hands.length > 0);
+    masks.forEach((path, i) => {
+      const hand = hands[i];
+      if (!hand) {
+        if (path.hasAttribute("d")) path.removeAttribute("d");
+        return;
+      }
+      const p = hand.map((point) => {
+        const [x, y] = cover(
+          point,
+          width,
+          height,
+          video.videoWidth,
+          video.videoHeight,
+        );
+        return [Math.round(x * width), Math.round(y * height)];
+      });
+      const distance = (a, b) =>
+        Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]);
+      const size = Math.max(distance(0, 9), distance(5, 17), distance(5, 8));
+      const line = (indices) =>
+        "M" + indices.map((j) => p[j].join(",")).join("L");
+      let d = line([0, 1, 2, 5, 9, 13, 17]) + "Z";
+      for (const j of [1, 5, 9, 13, 17])
+        d += line([j, j + 1, j + 2, j + 3, j + 2, j + 1, j]);
+      path.setAttribute("d", d);
+      path.setAttribute("stroke-width", Math.max(7, Math.round(size * 0.24)));
+    });
+  }
   function resetHands() {
+    occlude([]);
+    highlight(new Set());
+    $("arCount").textContent = "–";
+
     track = fingers();
     aims = [];
     dots.forEach((d) => (d.hidden = true));
@@ -124,12 +173,16 @@ export async function mount({
     stream = null;
     video.pause();
     video.srcObject = null;
+    inference?.terminate();
+    inference = null;
+    waiting = false;
     detector?.close();
     detector = null;
     canvas.width = canvas.height = 1;
     resetHands();
     pending = false;
     locked = false;
+    $("arFixed").hidden = true;
     board.hidden = true;
     $("arHandles").hidden = true;
   }
@@ -215,6 +268,13 @@ export async function mount({
       r[3],
       ["Lang", "Space"],
     ]);
+    {
+      const scale = 1178 / Math.max(...keys.map((k) => k.x + k.w));
+      for (const k of keys) {
+        k.x *= scale;
+        k.w *= scale;
+      }
+    }
     board.replaceChildren();
     for (const k of keys) {
       const b = (k.el = document.createElement("button"));
@@ -262,10 +322,17 @@ export async function mount({
     worker = local = null;
     pending = locked = false;
     stable = 0;
+    fixed = false;
+    misses = 0;
+    $("arFixed").hidden = false;
     phase = "place";
     target = null;
     width = root.clientWidth;
     height = root.clientHeight;
+    for (const node of [$("arCut"), $("arCut").querySelector("rect")]) {
+      node.setAttribute("width", width);
+      node.setAttribute("height", height);
+    }
     options.hidden = true;
     board.hidden = false;
     board.style.opacity = 1;
@@ -274,7 +341,7 @@ export async function mount({
     project();
     info(
       "01  ·  Surface",
-      "Aim at a textured table. Drag corners or move the frame. Keep hands clear.",
+      "Drag corners onto the table. Anchor with hands clear, or choose Fixed for a steady phone.",
       "Anchor",
       anchor,
     );
@@ -402,7 +469,7 @@ export async function mount({
   function typing() {
     resetHands();
     phase = "typing";
-    info("AR  ·  Anchored");
+    info(fixed ? "Fixed" : "Anchored");
   }
   function calibrate() {
     if (!locked || !detector) return;
@@ -421,19 +488,39 @@ export async function mount({
     if (locked) calibrate();
     else place();
   });
+  function useFixed() {
+    if (!stream) return;
+    worker?.terminate();
+    worker = local = null;
+    target = null;
+    pending = false;
+    misses = 0;
+    fixed = locked = true;
+    $("arFixed").hidden = true;
+    $("arHandles").hidden = true;
+    options.hidden = true;
+    if (phase === "typing" || phase === "lostTyping") typing();
+    else if (detector) calibrate();
+    else {
+      phase = "anchor";
+      info("Fixed", "Loading hand tracking…");
+    }
+  }
+  on($("arFixed"), "click", useFixed);
   function pauseTracking() {
+    if (fixed || phase === "lost" || phase === "lostTyping") return;
+    phase = phase === "typing" ? "lostTyping" : "lost";
     locked = false;
     stable = 0;
     target = null;
-    resetHands();
-    board.style.opacity = 0.32;
+    aims = [];
+    $("arFixed").hidden = true;
     info(
-      "Tracking paused",
-      "Return to the original view or place again.",
-      "Place",
-      place,
+      "Table lost",
+      "Keep phone still to use the current position.",
+      "Use fixed",
+      useFixed,
     );
-    return;
   }
   function result({ quad, count }) {
     pending = false;
@@ -441,21 +528,26 @@ export async function mount({
       place();
       info(
         "Low texture",
-        "Try a patterned mat, brighter light or add flat paper markers.",
+        "Use Fixed with a steady phone, or add a patterned mat and anchor again.",
         "Anchor",
         anchor,
       );
       return;
     }
     const now = performance.now();
-    if (!quad) return pauseTracking();
+    if (!quad) {
+      stable = 0;
+      if (++misses >= 3) pauseTracking();
+      return;
+    }
+    misses = 0;
     lastGood = now;
     lastRoll = roll;
     target = quad;
     if (!locked && ++stable >= 2) {
       locked = true;
       board.style.opacity = 1;
-      if (phase === "typing") typing();
+      if (phase === "typing" || phase === "lostTyping") typing();
       else if (detector) calibrate();
       else info("Surface anchored", "Loading local finger tracking…");
     }
@@ -497,6 +589,7 @@ export async function mount({
   }
   function anchor() {
     if (phase !== "place" || video.readyState < 2) return;
+    $("arFixed").hidden = true;
     phase = "anchor";
     $("arHandles").hidden = true;
     options.hidden = true;
@@ -528,7 +621,10 @@ export async function mount({
   function hands(landmarks, now) {
     const threshold = 0.245 - sense.value * 0.021;
     const points = track(landmarks, now, threshold);
-    dots.forEach((d) => (d.hidden = true));
+    occlude(landmarks);
+    const count = String(landmarks.length);
+    if ($("arCount").textContent !== count) $("arCount").textContent = count;
+    const hover = new Set();
     const present = new Set();
     for (const { point, id, travel, hit, down } of points) {
       present.add(id);
@@ -540,11 +636,16 @@ export async function mount({
         video.videoHeight,
       );
       const dot = dots[id];
-      dot.hidden = false;
+      if (dot.hidden) dot.hidden = false;
       dot.style.transform =
         "translate3d(" + pos[0] * width + "px," + pos[1] * height + "px,0)";
       const key = lookup(keys, inverse, pos),
         old = aims[id];
+      if (key && id % 5 === 1) hover.add(keys.find((k) => k.key === key).el);
+      if (!locked || misses >= 2) {
+        aims[id] = null;
+        continue;
+      }
       if (phase === "calibrate" && id % 5 === 1 && key) {
         calibration.peak = Math.max(calibration.peak, travel);
         if (calibration.peak > 0.085 && travel < calibration.peak * 0.32) {
@@ -580,9 +681,84 @@ export async function mount({
           : null;
       if (down) aims[id] = null;
     }
+    highlight(hover);
+    dots.forEach((d, i) => {
+      if (!present.has(i) && !d.hidden) d.hidden = true;
+    });
     aims.forEach((_, i) => {
       if (!present.has(i)) aims[i] = null;
     });
+  }
+  function background(id) {
+    if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap)
+      return loadModel(id);
+    let w;
+    try {
+      w = new Worker(new URL("./inference.js", import.meta.url));
+    } catch {
+      return loadModel(id);
+    }
+    inference = w;
+    const timeout = setTimeout(fallback, 18000);
+    function fallback() {
+      clearTimeout(timeout);
+      if (inference !== w || id !== attempt) return;
+      w.terminate();
+      inference = null;
+      waiting = false;
+      detector = null;
+      resetHands();
+      loadModel(id);
+    }
+    w.onerror = (e) => {
+      e.preventDefault();
+      fallback();
+    };
+    w.onmessage = ({ data }) => {
+      if (inference !== w || id !== attempt) return;
+      if (data.failed) return fallback();
+      if (data.ready) {
+        clearTimeout(timeout);
+        detector = {
+          close() {
+            w.terminate();
+            clearTimeout(timeout);
+          },
+          fallback,
+        };
+        if (locked && phase !== "typing") calibrate();
+        return;
+      }
+      waiting = false;
+      const latency = performance.now() - data.time;
+      interval = clamp(latency * 1.1, 34, 90);
+      if (latency < 240 && options.hidden) hands(data.landmarks, data.time);
+      else resetHands();
+      tune(latency);
+    };
+    signal.addEventListener("abort", () => clearTimeout(timeout), {
+      once: true,
+    });
+  }
+  async function submit(now) {
+    const w = inference;
+    waiting = true;
+    sentAt = now;
+    try {
+      const image = await createImageBitmap(video);
+      if (w !== inference) {
+        image.close();
+        return;
+      }
+      try {
+        w.postMessage({ image, time: now }, [image]);
+      } catch (e) {
+        image.close();
+        throw e;
+      }
+    } catch {
+      if (w === inference) detector.fallback();
+    }
   }
   async function loadModel(id) {
     try {
@@ -628,28 +804,36 @@ export async function mount({
     }
     staleAt = now;
     lastVideo = video.currentTime;
-    if (phase === "place" || !options.hidden) return;
-    if (locked && now - lastGood > 750) pauseTracking();
-    if (pending && now - pendingAt > 2500) {
-      place();
-      info(
-        "Tracker interrupted",
-        "Place the keyboard again.",
-        "Anchor",
-        anchor,
-      );
-      return;
-    }
-    if (!pending && now - lastFlow > (worker ? 65 : 120)) {
-      lastFlow = now;
-      try {
-        sample();
-      } catch {
-        error("Could not read the camera frame.");
+    if (!options.hidden) return;
+    if (!fixed && phase !== "place") {
+      if (locked && now - lastGood > 750) pauseTracking();
+      if (pending && now - pendingAt > 2500) {
+        place();
+        info(
+          "Tracker interrupted",
+          "Place the keyboard again.",
+          "Anchor",
+          anchor,
+        );
         return;
       }
+      if (!pending && now - lastFlow > (locked ? (worker ? 90 : 160) : 220)) {
+        lastFlow = now;
+        try {
+          sample();
+        } catch {
+          error("Could not read the camera frame.");
+          return;
+        }
+      }
     }
-    if (!locked || !detector || now - lastInfer < interval) return;
+    if (waiting && now - sentAt > 1800) detector?.fallback?.();
+    if (!detector || waiting || now - lastInfer < interval) return;
+    if (inference) {
+      lastInfer = now;
+      submit(now);
+      return;
+    }
     lastInfer = now;
     const t = performance.now();
     let prediction;
@@ -668,8 +852,11 @@ export async function mount({
     hands(prediction.landmarks || [], now);
     const cost = performance.now() - t;
     interval = clamp(interval * 0.85 + cost * 1.65 * 0.15, 34, 105);
+    tune(cost);
+  }
+  function tune(cost) {
     slow = cost > 44 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow >= 6 && cost > 120 && delegate === "GPU") {
+    if (!inference && slow >= 6 && cost > 120 && delegate === "GPU") {
       detector.close();
       detector = null;
       delegate = "CPU";
@@ -681,8 +868,7 @@ export async function mount({
       stream
         .getVideoTracks()[0]
         .applyConstraints?.({
-          width: { ideal: 640 },
-          height: { ideal: 480 },
+          // Preserve calibrated framing when throttling.
           frameRate: { ideal: 20 },
         })
         .catch(() => {});
@@ -691,6 +877,7 @@ export async function mount({
   on(window, "resize", () => {
     if (stream) {
       corners = initial();
+      render();
       place();
     }
   });
@@ -708,8 +895,8 @@ export async function mount({
       const media = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: "environment" },
-          width: { ideal: 960 },
-          height: { ideal: 720 },
+          width: { ideal: 640 },
+          height: { ideal: 480 },
           frameRate: { ideal: 30, max: 30 },
         },
         audio: false,
@@ -733,7 +920,7 @@ export async function mount({
       place();
       staleAt = performance.now();
       frame = requestAnimationFrame(tick);
-      loadModel(id);
+      background(id);
     } catch (e) {
       if (id === attempt)
         error(
