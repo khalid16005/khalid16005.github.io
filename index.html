@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
 <meta name="description" content="Kestrel: makes games, pictures and 3D models by himself, on your device.">
-<meta name="theme-color" content="#f1f3f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="./v37/logo.svg">
+<link rel="icon" type="image/svg+xml" href="./kestrel-v31.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kestrel">
 <style>
@@ -513,7 +513,7 @@ button:not(:disabled):active{transform:scale(.95)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#17222f"/><g><path fill="#c8501e" d="M0 100V84c9-12 24-17 40-13 14 4 22 15 24 29z"/><path fill="#17222f" d="M14 86l5-5 3 7zM29 80l6-3 1 8zM22 95l6-4 2 7zM40 91l6-3 1 8z"/><path fill="#9db2c6" d="M17 83C8 50 21 19 51 17c18-1 30 10 33 26 1 5-2 9-6 11-5 13-15 20-23 24-1 8 1 14 4 22H40c-5-9-13-14-23-17z"/><path fill="#fbf1de" d="M49 60c10 4 21 2 29-6-3 12-13 21-23 24-1 8 1 14 4 22H42c-5-12-4-29 7-40z"/><path fill="#17222f" d="M57 51c5 9 4 20-3 30-5-7-6-18-3-28z"/><circle cx="60" cy="39" r="10.5" fill="#ffc531"/><circle cx="60.6" cy="39" r="6.8" fill="#10161e"/><circle cx="63" cy="36.4" r="2.1" fill="#fff"/><path fill="#ffc531" d="M75 38c6-1 11 1 13 6-5 4-11 4-15 1z"/><path fill="#46586b" d="M84 41c9 1 14 8 12 18-1 5-4 7-7 4 1-5-1-7-5-8-5-1-8-3-8-7 1-4 4-7 8-7z"/></g></symbol>
+ <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#17254d"/><path fill="#a5b4fc" d="M9 22 46 39 50 55 31 50Z"/><path fill="#f3f5ff" d="M91 22 54 39 50 55 69 50Z"/><path fill="#818cf8" d="M31 50 50 55 69 50 50 83Z"/><path fill="#f3f5ff" d="M46 39 54 39 50 55Z"/></symbol>
  <symbol id="i-auto" viewBox="0 0 24 24"><path class="d" d="M12 3l2 5.500L19.500 10.500 14 12.500 12 18l-2-5.500L4.500 10.500 10 8.500z"/><path d="M12 3l2 5.500 5.500 2-5.500 2L12 18l-2-5.500-5.500-2 5.500-2zM19 16v5M16.500 18.500h5M5 17v3M3.500 18.500h3"/></symbol>
  <symbol id="i-brush" viewBox="0 0 24 24"><path class="d" d="M4 20c0-3.500 1.500-5.500 4-5.500S11 17 9.500 19 5.500 20.500 4 20z"/><path d="M4 20c0-3.500 1.500-5.500 4-5.500S11 17 9.500 19 5.500 20.500 4 20zM9.500 14.500L18 4.500a1.800 1.800 0 0 1 2.700 2.400L11 16"/></symbol>
  <symbol id="i-study" viewBox="0 0 24 24"><path class="d" d="M12 7c-2-1.700-5-2.300-8.500-2v13c3.500-.3 6.500.3 8.500 2z"/><path d="M12 7c-2-1.700-5-2.300-8.500-2v13c3.500-.3 6.500.3 8.500 2 2-1.700 5-2.300 8.500-2V5C17 4.700 14 5.300 12 7zM12 7v13M6.500 9c1 0 2 .2 3 .6M6.500 12.500c1 0 2 .2 3 .6"/></symbol>
@@ -914,7 +914,7 @@ button:not(:disabled):active{transform:scale(.95)}
    <label class="f" for="sUiLang">Interface language</label>
    <select id="sUiLang"><option value="auto">Automatic</option><option value="en">English</option><option value="ru">Русский</option></select>
    <label class="f" for="sSkin">Theme</label>
-   <select id="sSkin"><option value="kestrel">Kestrel</option><option value="night">Night</option><option value="neon">Neon</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="candy">Candy</option></select>
+   <select id="sSkin"><option value="kestrel">Kestrel blue</option><option value="night">Night</option><option value="neon">Neon</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="candy">Candy</option></select>
    <label class="f" for="sMode">Light or dark</label>
    <select id="sMode"><option value="auto">Same as my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
 
@@ -1205,7 +1205,7 @@ async function startAvatar(){
  let R;try{R=new THREE.WebGLRenderer({canvas:c,antialias:!isPhone,alpha:true})}catch{return}
  R.setPixelRatio(isPhone?1.5:2);R.setSize(isPhone?110:130,isPhone?110:130,false);
  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8899cc,1.0));const d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(2,4,5);sc.add(d);
- const m=KestrelModels.build({kind:"falcon",main:"orange",second:"white",accent:"yellow",style:"cute",details:4});sc.add(m);
+ const m=KestrelModels.build({kind:"falcon",main:"blue",second:"white",accent:"yellow",style:"cute",details:4});sc.add(m);
  const cam=new THREE.PerspectiveCamera(30,1,0.1,50);cam.position.set(0,1.6,7.2);cam.lookAt(0,1.35,0);
  box.innerHTML="";box.appendChild(c);
  av={R,sc,cam,m,raf:0};
@@ -3275,8 +3275,8 @@ async function paintArt(idea,o={}){
  return {im:{src,ar:+ar.toFixed(3),kind:"art",caption:idea,credit:KestrelArt.describe(sc,UI_RU),art:{text:idea,seed:sc.seed,style:sc.style,shape:sc.shape}},sc};
 }
 function shotModel(spec,w=560,h=415){
- const c=document.createElement("canvas"),R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setSize(w,h,false);R.setClearColor(0x22303d,1);
- try{const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x566a80,0.95));const k=new THREE.DirectionalLight(0xfff2dd,1.05);k.position.set(4,6,5);sc.add(k);const b=new THREE.DirectionalLight(0xff9a63,0.55);b.position.set(-5,3,-4);sc.add(b);
+ const c=document.createElement("canvas"),R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setSize(w,h,false);R.setClearColor(0x141c38,1);
+ try{const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x566a80,0.95));const k=new THREE.DirectionalLight(0xfff2dd,1.05);k.position.set(4,6,5);sc.add(k);const b=new THREE.DirectionalLight(0x86a8ff,0.55);b.position.set(-5,3,-4);sc.add(b);
   const m=KestrelModels.build(spec);sc.add(m);const s=new THREE.Box3().setFromObject(m).getBoundingSphere(new THREE.Sphere()),cam=new THREE.PerspectiveCamera(32,w/h,0.05,200),d=s.radius/Math.sin(THREE.MathUtils.degToRad(16))*0.92;
   cam.position.set(s.center.x+Math.sin(0.55)*d,s.center.y+d*0.24,s.center.z+Math.cos(0.55)*d);cam.lookAt(s.center);R.render(sc,cam);const out=c.toDataURL("image/jpeg",0.86);freeScene(sc);return out}
  finally{R.dispose();R.forceContextLoss()}
@@ -3339,7 +3339,8 @@ async function makeAll(text,jobs){
  }catch(e){ai.content=(said.length?said.join("\n\n")+"\n\n":"")+say("That didn't work: ","Не получилось: ")+(e&&e.message||e)}
  finally{try{window.KestrelArt&&KestrelArt.free()}catch{}delete ai.streaming;delete ai.status;busy=false;chat.updated=Date.now();save();renderSide();if(curChat()===chat)renderMain();updateSend()}
 }
-function modelLine(s,ru){const c={red:"красный",orange:"оранжевый",yellow:"жёлтый",green:"зелёный",blue:"синий",purple:"фиолетовый",pink:"розовый",brown:"коричневый",white:"белый",gray:"серый",black:"чёрный",gold:"золотой",silver:"серебряный",cyan:"голубой",navy:"тёмно-синий",teal:"бирюзовый",cream:"кремовый",lime:"салатовый",tan:"бежевый",darkgreen:"тёмно-зелёный"};return (ru?"Цвета: ":"Colors: ")+[...new Set([s.main,s.second,s.accent])].filter(Boolean).slice(0,3).map(x=>ru?c[x]||x:x).join(", ")}
+const FINISH_NAMES={robot:["metal","металл"],ice:["ice","лёд"],lava:["lava","лава"],ghostly:["ghost light","призрачный свет"],candy:["candy","конфета"],wood:["wood","дерево"],stone:["stone","камень"],galaxy:["galaxy","галактика"],zombie:["zombie skin","кожа зомби"]};
+function modelLine(s,ru){if(FINISH_NAMES[s.finish])return (ru?"Материал: ":"Material: ")+FINISH_NAMES[s.finish][ru?1:0];const c={red:"красный",orange:"оранжевый",yellow:"жёлтый",green:"зелёный",blue:"синий",purple:"фиолетовый",pink:"розовый",brown:"коричневый",white:"белый",gray:"серый",black:"чёрный",gold:"золотой",silver:"серебряный",cyan:"голубой",navy:"тёмно-синий",teal:"бирюзовый",cream:"кремовый",lime:"салатовый",tan:"бежевый",darkgreen:"тёмно-зелёный"};return (ru?"Цвета: ":"Colors: ")+[...new Set([s.main,s.second,s.accent])].filter(Boolean).slice(0,3).map(x=>ru?c[x]||x:x).join(", ")}
 const HOW={tower:["Tap a free spot to build a tower","Нажми на свободное место, чтобы поставить башню"],survivor:["Move, your hero shoots by himself","Двигайся, герой стреляет сам"],football:["Run into the ball and kick with A","Беги к мячу и бей кнопкой A"],flappy:["Tap to flap","Нажимай, чтобы взлетать"],breakout:["Slide the paddle","Двигай платформу"],clicker:["Tap to earn, then buy upgrades","Нажимай, зарабатывай, улучшай"],catcher:["Catch the good, dodge the bad","Лови хорошее, уклоняйся от плохого"],platformer:["Jump up to the flag","Допрыгай до флага"],maze:["Find the way out","Найди выход"]};
 const gameHow=(g,ru)=>(HOW[g]||["Use the joystick or arrows","Управляй джойстиком или стрелками"])[ru?1:0];
 function cardsHTML(m,i){

@@ -15,7 +15,7 @@
   .kb-bar .dot{width:18px;height:18px;border-radius:6px}
   .kb-side{position:fixed;right:10px;top:54px;z-index:7;display:grid;gap:8px}
   .kb-side button{background:rgba(18,26,44,.88);color:#fff;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;min-width:52px;min-height:44px;font:700 14px system-ui;padding:0 12px}
-  .kb-side button.go{background:#c8501e;border-color:#ff9a5c}
+  .kb-side button.go{background:#1d4ed8;border-color:#86a8ff}
   .kb-pop{position:fixed;z-index:8;transform:translate(-50%,-100%);background:rgba(12,18,34,.95);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:8px;display:flex;gap:7px;box-shadow:0 14px 36px rgba(0,0,0,.45)}
   .kb-pop button{background:#26345a;color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 13px;font:600 13px system-ui}.kb-pop button:disabled{opacity:.45}.kb-pop .sell{background:#5a2630}
   .kb-msg{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%);z-index:7;font:800 clamp(24px,7vw,42px)/1.1 system-ui;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px rgba(0,0,0,.5);pointer-events:none;text-align:center;animation:kbm 1.8s ease both}

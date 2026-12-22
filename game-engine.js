@@ -18,7 +18,7 @@
   .k-card h1{margin:0 0 8px;font-size:26px;line-height:1.1}
   .k-card p{margin:0 0 14px;color:#c9d4ff}
   .k-card small{display:block;color:#93a3d8;margin-top:12px;font-size:12px}
-  .k-card button{background:#c8501e;color:#fff;border:0;border-radius:12px;font:600 16px system-ui;padding:12px 26px;cursor:pointer}
+  .k-card button{background:#1d4ed8;color:#fff;border:0;border-radius:12px;font:600 16px system-ui;padding:12px 26px;cursor:pointer}
   .k-joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(10,16,40,.28);border:2px solid rgba(255,255,255,.55);box-shadow:0 2px 12px rgba(0,0,0,.25);z-index:6;touch-action:none}
   .k-knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .k-btn{position:fixed;right:28px;bottom:40px;width:78px;height:78px;border-radius:50%;background:rgba(29,78,216,.75);border:2px solid rgba(255,255,255,.45);color:#fff;font:700 24px system-ui;z-index:6;touch-action:none}

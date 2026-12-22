@@ -1,11 +1,11 @@
-/* Kestrel V37 look. The colors come from the bird itself: slate head, rust back, cream chest, yellow eye ring. */
+/* Kestrel V37 look. Kestrel blue: the same blues as V36. */
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(fonts/onest-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(fonts/onest-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(fonts/unbounded-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(fonts/unbounded-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-:root{--ui:Onest,system-ui,sans-serif;--head:Unbounded,Onest,system-ui,sans-serif;--c-auto:#b7471a;--c-game:#b7471a;--c-art:#0f7378;--c-model:#4658b8;--c-study:#38713a;--c-brain:#8b3f77;--c-file:#52657a}
+:root{--ui:Onest,system-ui,sans-serif;--head:Unbounded,Onest,system-ui,sans-serif;--c-auto:#1d4ed8;--c-game:#1d4ed8;--c-art:#0369a1;--c-model:#4f46e5;--c-study:#0e7490;--c-brain:#6d3fd1;--c-file:#4a5b8c}
 :root[data-theme=dark]{--dark:1}
-:root:not([data-skin]){--bg:light-dark(#f1f3f4,#10161d);--side:light-dark(#e6eaec,#0c1117);--card:light-dark(#ffffff,#19212b);--ink:light-dark(#17222f,#edf1f4);--muted:light-dark(#52606f,#a3b0bd);--line:light-dark(#d5dce1,#2b3743);--ub:light-dark(#dde5ea,#26323f);--hover:light-dark(#dfe5e8,#212b36);--acc:#b9481a;--acc2:light-dark(#a53d13,#ff9a63);--code:#0d141c;--shadow:0 1px 2px rgba(23,34,47,.07),0 10px 30px rgba(23,34,47,.09)}
+:root:not([data-skin]){--bg:light-dark(#f6f8fe,#0b1020);--side:light-dark(#eaf0fd,#0e1530);--card:light-dark(#ffffff,#141c38);--ink:light-dark(#0d1430,#e7ecff);--muted:light-dark(#5a6488,#97a2c8);--line:light-dark(#d9e1f7,#24305a);--ub:light-dark(#dfe8ff,#1c2a57);--hover:light-dark(#dde6fb,#1a2447);--acc:#1d4ed8;--acc2:light-dark(#1d4ed8,#86a8ff);--code:#0a1022;--shadow:0 1px 2px rgba(13,20,48,.06),0 8px 28px rgba(13,20,48,.08)}
 body,.ans,.ans h3,.ans h4,.acts button,.via,details.th,.code header,.hello p,.k-actions,.k-sources,.k-edit,#kfiles,.k-table,.kbk,.kbb,.imgload,.imgerr,.imgf figcaption,details.seen{font-family:var(--ui)}
 .ans{font-size:16.5px;line-height:1.6}
 .brand,dialog h3,dialog h2,.bcore h4,.lockbox h3,.hello h1,.v33-heading h3{font-family:var(--head)!important;letter-spacing:-.02em}
@@ -122,9 +122,9 @@ dialog{border-radius:24px}
 #v31DeviceClose{display:block;margin-left:auto;width:auto;background:var(--acc);color:#fff;border-radius:14px;padding:0 22px;min-height:46px;font-weight:600}
 #v31SelLabel{display:block;margin-top:10px}
 #netDlg p{color:var(--muted);margin:6px 0 14px}#netDlg .acts2{flex-wrap:wrap}
-#brainDlg,#brainDlg .bwrap{background:#10161d!important}
-#brainDlg .bcore,#brainDlg .bsec,.u55-bar,.u55-tools,#brainDlg .bcard,#brainDlg .bstats div,.u55-health{background:#19212b!important;border-color:#2f3c49!important}
-.u55-bar button{background:#ff9a63!important;color:#1a0d05!important}.u55-bar b{color:#ffb58c!important;letter-spacing:.02em!important;font-size:14px!important}
+#brainDlg,#brainDlg .bwrap{background:#0b1020!important}
+#brainDlg .bcore,#brainDlg .bsec,.u55-bar,.u55-tools,#brainDlg .bcard,#brainDlg .bstats div,.u55-health{background:#141c38!important;border-color:#24305a!important}
+.u55-bar button{background:#1d4ed8!important;color:#fff!important}.u55-bar b{color:#a5b4fc!important;letter-spacing:.02em!important;font-size:14px!important}
 @media(max-width:420px){.tgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tgrid button{font-size:12px}}
 
 #webDlg label:not(.k-check){display:grid;gap:7px;margin:14px 0;font-weight:600;font-size:14px}
