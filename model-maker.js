@@ -28,6 +28,18 @@
   const FRONT = { car: "x", airplane: "x", spaceship: "x", animal: "x", boat: "x", rocket: "y", sword: "y", planet: "z", robot: "z", character: "z", house: "z", tree: "z", castle: "z", flower: "z", mushroom: "z",
     snowman: "z", ghost: "z", slime: "z", helicopter: "x", train: "x", tank: "x", crystal: "z", cake: "z", parts: "z", fish: "x", pizza: "z", guitar: "z", chair: "z", falcon: "z" };
 
+  /* V37: more kinds can be added from other files, and any model can get a finish (robot, ice, lava...) */
+  const EXT = {}, SOLO = { animal: 1, fish: 1, falcon: 1, car: 1, airplane: 1, helicopter: 1, train: 1, tank: 1, boat: 1, spaceship: 1 };
+  const FINISHES = ["robot", "ice", "lava", "ghostly", "candy", "wood", "stone", "galaxy", "zombie"];
+  const FINISH_WORDS = [[/robot|cyber|mecha|робот|кибер|механич/, "robot"], [/\bic[ey]\b|frozen|frost|ледян|изо льда|замёрз|замерз/, "ice"], [/lava|flaming|\bfiery\b|\bfire\b|лавов|огненн|из лавы/, "lava"], [/ghostly|призрачн/, "ghostly"],
+    [/candy|конфетн|из конфет/, "candy"], [/wooden|деревянн|из дерева/, "wood"], [/\bstone\b|каменн|из камня/, "stone"], [/galaxy|cosmic|галактич|космическ(?!.{0,3} кораб)/, "galaxy"], [/zombie|зомби/, "zombie"]];
+  const HERO_GEAR = { zombie: [], ninja: ["scarf"], astronaut: ["helmet", "jetpack"], wizard: ["top_hat"], knight: ["helmet"], pirate: ["cap"], princess: ["crown"], superhero: ["scarf"] };
+  function register(kind, o) {
+    if (!KINDS.includes(kind)) KINDS.push(kind);
+    EXT[kind] = o; FRONT[kind] = o.front || "z"; if (o.solo) SOLO[kind] = 1;
+    if (o.words) KIND_WORDS.unshift([o.words, kind]);
+  }
+
   function normalize(s) {
     s = s || {};
     const one = (v, list, d) => list.includes(v) ? v : d;
@@ -37,55 +49,66 @@
     return {
       name: String(s.name || kind[0].toUpperCase() + kind.slice(1)).slice(0, 40),
       kind, species: one(s.species, SPECIES, "cat"), style: one(s.style, STYLES, "cute"),
-      main: col(s.main, "blue"), second: col(s.second, "white"), accent: col(s.accent, "yellow"),
-      details: Math.max(1, Math.min(5, Math.round(Number(s.details) || 3))),
+      finish: one(s.finish, FINISHES, null), main: col(s.main, "blue"), second: col(s.second, "white"), accent: col(s.accent, "yellow"),
+      scene: !!s.scene, low: !!s.low, details: Math.max(1, Math.min(5, Math.round(Number(s.details) || 3))),
       accessories: Array.isArray(s.accessories) ? [...new Set(s.accessories.filter(a => ACCESSORIES.includes(a)))].slice(0, 4) : [],
       parts: Array.isArray(s.parts) ? s.parts.slice(0, 40) : null,
       features: { wings: !!f.wings, glow: !!f.glow, pattern: !!f.pattern, face: f.face == null ? true : !!f.face, outline: f.outline == null ? true : !!f.outline, animate: f.animate == null ? true : !!f.animate }
     };
   }
 
-  const KIND_WORDS = [[/falcon|kestrel|сокол|пустельг/, "falcon"], [/fish|shark|рыб|акул/, "fish"], [/pizza|пицц/, "pizza"], [/guitar|гитар/, "guitar"], [/chair|armchair|стул|кресл/, "chair"], [/snow ?man|снеговик/, "snowman"], [/ghost|призрак|привидени/, "ghost"], [/slime|blob|monster|слайм|слизн|монстр/, "slime"], [/helicopter|вертол/, "helicopter"],
+  const KIND_WORDS = [[/falcon|kestrel|сокол|пустельг/, "falcon"], [/fish|shark|рыб|акул/, "fish"], [/pizza|пицц/, "pizza"], [/guitar|гитар/, "guitar"], [/chair|armchair|стул|кресл/, "chair"], [/snow ?man|снеговик/, "snowman"], [/ghost|призрак|привид|приведен/, "ghost"], [/slime|blob|monster|слайм|слизн|монстр/, "slime"], [/helicopter|вертол/, "helicopter"],
     [/\btrains?\b|locomotive|поезд|паровоз/, "train"], [/\btanks?\b|танк/, "tank"], [/crystal|\bgems?\b|diamond|кристалл|алмаз/, "crystal"], [/cake|cupcake|торт|пирожн/, "cake"],
     [/planet|планет/, "planet"], [/spaceship|space ship|\bufo\b|starship|нло/, "spaceship"], [/\bcars?\b|truck|машин|авто/, "car"], [/robot|робот|mech/, "robot"],
-    [/house|home|cottage|дом/, "house"], [/tree|дерев|ёлк|елк|pine/, "tree"], [/rocket|ракет/, "rocket"], [/airplane|aeroplane|\bplanes?\b|\bjets?\b|самолёт|самолет/, "airplane"],
-    [/boat|\bships?\b|sail|лодк|яхт|корабл/, "boat"], [/castle|fortress|tower|замок|крепост/, "castle"], [/sword|blade|меч/, "sword"],
+    [/house|home|cottage|дом(?!ик\S* животн)|изб|хижин/, "house"], [/tree|дерев|ёлк|елк|pine/, "tree"], [/rocket|ракет/, "rocket"], [/airplane|aeroplane|\bplanes?\b|\bjets?\b|самолёт|самолет/, "airplane"],
+    [/boat|\bships?\b|sail|лодк|яхт|корабл/, "boat"], [/castle|fortress|tower|зам[о]?к(?!ну)|крепост|башн/, "castle"], [/sword|blade|меч/, "sword"],
     [/person|character|hero|\bgirl|\bboy|\bman\b|woman|knight|wizard|человек|герой|девоч|мальчик|рыцар|волшеб/, "character"],
-    [/\bcats?\b|kitten|\bdogs?\b|puppy|\bbears?\b|bunny|rabbit|\bfox|dragon|\bbirds?\b|animal|dino|t-?rex|unicorn|horse|pony|penguin|кот|кош|динозавр|единорог|лошад|пони|пингвин|собак|пёс|пес[^тн]|медвед|заяц|кролик|лис[аиуы]|дракон|птиц|животн/, "animal"],
-    [/flower|\brose|tulip|цвет|роза/, "flower"], [/mushroom|гриб/, "mushroom"]];
+    [/\bcats?\b|kitten|\bdogs?\b|puppy|\bbears?\b|bunny|rabbit|\bfox|dragon|\bbirds?\b|animal|dino|t-?rex|unicorn|horse|pony|penguin|(?:^|[\s-])кот(?!ор|л|ёл|лет)|котён|котик|коте|кош[ке]|кошеч|динозавр|единорог|лошад|пони|пингвин|собак|соба[чк]|щен[ок]|пёс|пес[^тнок]|(?:^|\s)псы?(?=\s)|медвед|медвеж|мишк|заяц|зайц|зайк|зайч|кролик|крольч|лис[аиуыео]|дракон|птиц|птич|попуга|животн/, "animal"],
+    [/flower|\brose|tulip|цвет(?:ок|к[аиоуе]|очек|ы)|(?<!г)роз[аыу]|тюльпан|ромашк/, "flower"], [/mushroom|гриб/, "mushroom"]];
   const COLOR_WORDS = [[/red|красн/, "red"], [/orange|оранж/, "orange"], [/yellow|жёлт|желт/, "yellow"], [/lime|салат/, "lime"], [/green|зелён|зелен/, "green"], [/cyan|turquoise|бирюз/, "cyan"],
     [/navy|dark blue|тёмно-син|темно-син/, "navy"], [/blue|син|голуб/, "blue"], [/purple|violet|фиолет/, "purple"], [/pink|розов/, "pink"], [/white|бел/, "white"], [/black|чёрн|черн/, "black"],
     [/gr[ae]y|сер(?!д)/, "gray"], [/brown|коричн/, "brown"], [/gold|золот/, "gold"], [/silver|серебр/, "silver"]];
 
   function hits(text) {
     const t = " " + String(text || "").toLowerCase() + " ";
-    const kw = KIND_WORDS.find(([re]) => re.test(t));
+    // words such as "wooden" or "robot" can say what a model is made of, so they must not hide the real subject
+    const plain = t.replace(/деревянн\S*|из дерева|wooden|каменн\S*|конфетн\S*|огненн\S*|ледян\S*|космическ\S*(?!\s*кораб)|призрачн\S*|ghostly/g, " ");
+    const LINK = /(?:\bwith|\band|\bon|\briding|\bvs\.?|\bagainst|(?:^|[\s,])(?:с|со|и|на|верхом на|против))\s+(?:\S+\s+)?$/;
+    let kw = KIND_WORDS.find(([re]) => re.test(plain)), finish = null, extra = [];
+    const solo = () => KIND_WORDS.find(([re, k]) => { if (!SOLO[k]) return false; const m = plain.match(re); return m && !LINK.test(plain.slice(0, m.index)); });
+    // "robot dolphin", "zombie dog", "ninja cat": the animal or vehicle is the model
+    if (kw && !SOLO[kw[1]] && (kw[1] === "robot" || HERO_GEAR[kw[1]])) {
+      const other = solo(), m = plain.match(kw[0]);
+      if (other && !LINK.test(plain.slice(0, m.index))) { if (kw[1] === "robot" || kw[1] === "zombie") finish = kw[1]; else extra = HERO_GEAR[kw[1]]; kw = other; }
+    }
+    if (!finish && kw && SOLO[kw[1]]) for (const [re, f] of [[/robot|cyber|mecha|робот|кибер|механич/, "robot"], [/zombie|зомби/, "zombie"]]) { const m = plain.match(re); if (m && !LINK.test(plain.slice(0, m.index))) finish = f; }
+    if (!finish) { const fw = FINISH_WORDS.find(([re, f]) => re.test(t) && f !== "robot" && f !== "zombie"); if (fw) finish = fw[1]; }
     const found = [];
     for (const [re, c] of COLOR_WORDS) { const m = t.match(re); if (m) found.push([m.index, c]); }
     found.sort((a, b) => a[0] - b[0]);
     return {
-      t, kind: kw ? kw[1] : null, colors: found.map(x => x[1]),
+      t, kind: kw ? kw[1] : null, finish, colors: found.map(x => x[1]),
       wings: /wing|крыл/.test(t), glow: /glow|neon|light up|shin|свет|неон|сия/.test(t), pattern: /stripe|spot|pattern|полос|пятн|узор/.test(t),
       detailed: /detail|детал|epic|awesome|круто/.test(t), simple: /simple|прост/.test(t), noFace: /no face|без лиц/.test(t),
-      accessories: ACC_WORDS.filter(([re]) => re.test(t)).map(x => x[1])
+      accessories: [...new Set([...extra, ...ACC_WORDS.filter(([re]) => re.test(t)).map(x => x[1])])]
     };
   }
 
   function guess(text) {
     const h = hits(text), t = h.t, has = re => re.test(t);
     const kind = h.kind || "robot";
-    const species = has(/shark|акул/) ? "shark" : has(/dino|t-?rex|динозавр/) ? "dino" : has(/unicorn|horse|pony|единорог|лошад|пони/) ? "unicorn" : has(/penguin|пингвин/) ? "penguin" : has(/dragon|дракон/) ? "dragon" : has(/\bdogs?\b|puppy|пёс|пес[^тн]|собак/) ? "dog" : has(/\bbears?\b|медвед/) ? "bear" : has(/bunny|rabbit|заяц|кролик/) ? "bunny" : has(/\bfox|лис[аиуы]/) ? "fox" : has(/\bbirds?\b|птиц/) ? "bird" : "cat";
+    const species = has(/shark|акул/) ? "shark" : has(/dino|t-?rex|динозавр/) ? "dino" : has(/unicorn|horse|pony|единорог|лошад|пони/) ? "unicorn" : has(/penguin|пингвин/) ? "penguin" : has(/dragon|дракон/) ? "dragon" : has(/\bdogs?\b|puppy|пёс|пес[^тнок]|собак|соба[чк]|щен[ок]/) ? "dog" : has(/\bbears?\b|медвед|медвеж|мишк/) ? "bear" : has(/bunny|rabbit|заяц|зайц|зайк|зайч|кролик|крольч/) ? "bunny" : has(/\bfox|лис[аиуыео]/) ? "fox" : has(/\bbirds?\b|птиц|птич|попуга/) ? "bird" : "cat";
     const defaults = { car: ["red", "black", "yellow"], robot: ["blue", "silver", "cyan"], house: ["white", "red", "brown"], tree: ["green", "brown", "red"], spaceship: ["silver", "blue", "cyan"],
       rocket: ["white", "red", "orange"], airplane: ["white", "blue", "red"], boat: ["brown", "white", "red"], castle: ["gray", "blue", "gold"], sword: ["silver", "gold", "brown"],
       character: ["blue", "red", "brown"], snowman: ["red", "black", "orange"], ghost: ["white", "purple", "cyan"], slime: ["lime", "green", "white"], helicopter: ["red", "white", "yellow"],
       train: ["red", "black", "gold"], fish: species === "shark" ? ["gray", "white", "gray"] : ["orange", "white", "yellow"], pizza: ["red", "yellow", "green"], guitar: ["red", "black", "gold"], chair: ["blue", "brown", "white"], falcon: ["blue", "white", "yellow"], tank: ["green", "brown", "gray"], crystal: ["cyan", "purple", "white"], cake: ["pink", "white", "red"],
       animal: species === "dino" ? ["green", "lime", "orange"] : species === "unicorn" ? ["white", "pink", "gold"] : species === "penguin" ? ["black", "white", "orange"] : species === "dragon" ? ["green", "lime", "gold"] : species === "bear" ? ["brown", "orange", "pink"] : species === "bunny" ? ["white", "pink", "pink"] : ["orange", "white", "pink"],
-      flower: ["pink", "green", "yellow"], mushroom: ["red", "white", "white"], planet: ["cyan", "purple", "gold"] }[kind];
+      flower: ["pink", "green", "yellow"], mushroom: ["red", "white", "white"], planet: ["cyan", "purple", "gold"] }[kind] || (EXT[kind] && EXT[kind].colors) || ["blue", "white", "yellow"];
     const cols = h.colors;
     const style = has(/futur|sci-fi|neon|cyber|футур/) ? "futuristic" : has(/retro|pixel|\bold\b|ретро/) ? "retro" : has(/real|реалист/) ? "realistic" : has(/scary|dark|evil|electric|rock|страш|зл|электр/) ? "cool" : "cute";
-    const accessories = ACC_WORDS.filter(([re]) => re.test(t)).map(x => x[1]);
+    const accessories = h.accessories;
     return normalize({
-      name: String(text || "").trim().split(/\s+/).slice(0, 3).join(" ") || kind, kind, species, style, accessories,
+      name: String(text || "").trim().split(/\s+/).slice(0, 3).join(" ") || kind, kind, species, style, accessories, finish: h.finish,
       main: cols[0] || defaults[0], second: cols[1] || defaults[1], accent: cols[2] || cols[1] || defaults[2],
       details: h.simple ? 2 : h.detailed ? 5 : 4,
       features: { wings: h.wings || (kind === "animal" && species === "dragon"), glow: h.glow || style === "futuristic", pattern: h.pattern, face: !h.noFace }
@@ -98,6 +121,7 @@
     const fix = (msg, f) => { f(); notes.push(msg); };
     if (h.kind && s.kind !== h.kind) fix("it was the wrong type, changed to " + h.kind, () => { s.kind = h.kind; s.species = guess(text).species; });
     if (s.kind === "animal" && /dragon|дракон/.test(h.t) && s.species !== "dragon") fix("made it a dragon, like you asked", () => { s.species = "dragon"; });
+    if (h.finish && s.finish !== h.finish) fix("made it " + h.finish + ", like you asked", () => { s.finish = h.finish; });
     if (h.colors.length && !h.colors.includes(s.main)) fix("used your color " + h.colors[0], () => { s.main = h.colors[0]; });
     if (h.colors.length > 1 && ![s.second, s.accent].includes(h.colors[1])) fix("added your second color " + h.colors[1], () => { s.accent = h.colors[1]; if (s.kind !== "animal") s.second = h.colors[1]; });
     if (s.kind === "fish" && s.species === "shark" && !h.colors.includes(s.accent) && !["gray", "navy", "black", "blue"].includes(s.accent)) { s.accent = "navy"; }
@@ -122,8 +146,8 @@
 
   function describe(spec) {
     const s = normalize(spec), f = s.features;
-    return [s.kind === "animal" ? "a " + s.species + " (animal)" : "a " + s.kind, s.style + " style", s.main + " body", s.second + " second color", s.accent + " details",
-      "detail level " + s.details + " of 5", s.accessories.length ? "wearing " + s.accessories.join(", ").replace(/_/g, " ") : "no accessories", f.wings ? "with wings" : "no wings", f.glow ? "glowing" : "not glowing", f.pattern ? "with a pattern" : "no pattern", f.face ? "with a cute face" : "no face"].join(", ");
+    return [s.finish ? "made of " + s.finish : "", s.kind === "animal" ? "a " + s.species + " (animal)" : "a " + s.kind, s.style + " style", s.main + " body", s.second + " second color", s.accent + " details",
+      "detail level " + s.details + " of 5", s.accessories.length ? "wearing " + s.accessories.join(", ").replace(/_/g, " ") : "no accessories", f.wings ? "with wings" : "no wings", f.glow ? "glowing" : "not glowing", f.pattern ? "with a pattern" : "no pattern", f.face ? "with a cute face" : "no face"].filter(Boolean).join(", ");
   }
 
   function variants(spec) {
@@ -135,6 +159,31 @@
     return out;
   }
 
+  function finishLook(f, name) {
+    const hex = COLORS[name];
+    if (f === "robot") return { metalness: 0.62, roughness: 0.32 };
+    if (f === "ice") return { color: new THREE.Color(hex).lerp(new THREE.Color(0x9fe4ff), 0.72).getHex(), transparent: true, opacity: 0.86, roughness: 0.08, metalness: 0.05, emissive: 0x2a7fb0, emissiveIntensity: 0.18 };
+    if (f === "lava") return name === "white" || name === "yellow" || name === "gold" ? { color: 0xff7a1a, emissive: 0xff5a00, emissiveIntensity: 1.1 } : { color: new THREE.Color(hex).lerp(new THREE.Color(0x2a1512), 0.78).getHex(), roughness: 0.95, emissive: 0x7a1c00, emissiveIntensity: 0.25 };
+    if (f === "ghostly") return { transparent: true, opacity: 0.62, emissive: hex, emissiveIntensity: 0.35 };
+    if (f === "candy") return { color: new THREE.Color(hex).lerp(new THREE.Color(0xffb3dd), 0.35).getHex(), roughness: 0.12, metalness: 0.05 };
+    if (f === "wood") return { color: new THREE.Color(hex).lerp(new THREE.Color(0xa8713a), 0.75).getHex(), roughness: 0.92, metalness: 0 };
+    if (f === "stone") return { color: new THREE.Color(hex).lerp(new THREE.Color(0x8d929c), 0.78).getHex(), roughness: 1, metalness: 0 };
+    if (f === "galaxy") return { color: new THREE.Color(hex).lerp(new THREE.Color(0x3b1a80), 0.7).getHex(), emissive: 0x5b2bd0, emissiveIntensity: 0.4, roughness: 0.3 };
+    if (f === "zombie") return { color: new THREE.Color(hex).lerp(new THREE.Color(0x6f8f4a), 0.55).getHex(), roughness: 0.9 };
+    return {};
+  }
+  function addFinish(s, AN, g, add, grp, mat, glowM, sph, cyl, cone, anim) {
+    const b = new THREE.Box3().setFromObject(g), sz = b.getSize(new THREE.Vector3()), top = AN.head;
+    if (s.finish === "robot") {
+      const o = top ? grp(top.at[0], top.at[1], top.at[2], top.obj) : grp((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2, g), k = top ? top.r : Math.min(sz.x, sz.z) * 0.3;
+      add(cyl(k * 0.06, k * 0.09, k * 0.7, 8), mat("silver"), 0, k * 0.3, 0, o); const tip = add(sph(k * 0.16), glowM("red"), 0, k * 0.72, 0, o);
+      anim(t => { tip.scale.setScalar(1 + Math.max(0, Math.sin(t * 5)) * 0.35); });
+    }
+    const n = s.finish === "galaxy" ? 16 : s.finish === "lava" ? 9 : s.finish === "ice" ? 7 : 0, dots = [];
+    for (let i = 0; i < n; i++) { const c = s.finish === "galaxy" ? "white" : s.finish === "lava" ? "orange" : "cyan"; dots.push([add(sph(Math.max(0.025, sz.y * 0.016)), glowM(c), 0, 0, 0), i]); }
+    if (n) anim(t => dots.forEach(([d, i]) => { const a = i * 2.4 + t * 0.35, k = (t * 0.22 + i / n) % 1; d.position.set((b.min.x + b.max.x) / 2 + Math.cos(a) * sz.x * 0.62, s.finish === "ice" ? b.max.y * (1 - k) + 0.05 : b.min.y + k * sz.y * 1.1, (b.min.z + b.max.z) / 2 + Math.sin(a) * Math.max(sz.z, sz.x * 0.5) * 0.75); }));
+  }
+
   /* ---------- building ---------- */
   function build(spec) {
     const s = normalize(spec);
@@ -144,6 +193,7 @@
     const cache = {};
     const mat = (name, o) => {
       const hex = typeof name === "number" ? name : COLORS[name];
+      if (s.finish && typeof name === "string" && !(o && (o.transparent || o.emissive != null))) o = Object.assign({}, o || {}, finishLook(s.finish, name));
       const key = hex + JSON.stringify(o || {});
       if (cache[key]) return cache[key];
       const metal = typeof name === "string" && METAL[name];
@@ -155,18 +205,18 @@
     const M = s.main, S = s.second, A = s.accent, D = s.details;
     const add = (geo, m, x, y, z, parent) => { const o = new T.Mesh(geo, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; (parent || g).add(o); return o; };
     const grp = (x, y, z, parent) => { const o = new T.Group(); o.position.set(x || 0, y || 0, z || 0); (parent || g).add(o); return o; };
-    const seg = retro ? 6 : 24;
+    const seg = retro ? 6 : s.low ? 11 : 24;
     function rbox(w, h, d, r) {
       r = Math.min(r == null ? (cute ? 0.18 : sharp ? 0.04 : 0.1) : r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01);
       const sh = new T.Shape(), x = -w / 2 + r, y = -h / 2 + r, ww = w - 2 * r, hh = h - 2 * r;
       sh.moveTo(x, y - r); sh.lineTo(x + ww, y - r); sh.quadraticCurveTo(x + ww + r, y - r, x + ww + r, y); sh.lineTo(x + ww + r, y + hh);
       sh.quadraticCurveTo(x + ww + r, y + hh + r, x + ww, y + hh + r); sh.lineTo(x, y + hh + r); sh.quadraticCurveTo(x - r, y + hh + r, x - r, y + hh); sh.lineTo(x - r, y); sh.quadraticCurveTo(x - r, y - r, x, y - r);
-      const geo = new T.ExtrudeGeometry(sh, { depth: Math.max(0.001, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.98, bevelSegments: retro ? 1 : 3, curveSegments: retro ? 2 : 6 });
+      const geo = new T.ExtrudeGeometry(sh, { depth: Math.max(0.001, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.98, bevelSegments: retro || s.low ? 1 : 3, curveSegments: retro || s.low ? 2 : 6 });
       geo.center(); return geo;
     }
     const sph = (r, sx, sy, sz) => { const geo = new T.SphereGeometry(r, seg, Math.max(6, seg * 0.75)); if (sx) geo.scale(sx, sy, sz); return geo; };
-    const cyl = (rt, rb, h, n) => new T.CylinderGeometry(rt, rb, h, n || seg);
-    const cone = (r, h, n) => new T.ConeGeometry(r, h, n || seg);
+    const cyl = (rt, rb, h, n) => new T.CylinderGeometry(rt, rb, h, s.low ? Math.min(n || seg, 10) : n || seg);
+    const cone = (r, h, n) => new T.ConeGeometry(r, h, s.low ? Math.min(n || seg, 10) : n || seg);
     function prism(points, depth) { const sh = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y))); const geo = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 1 }); geo.translate(0, 0, -depth / 2); return geo; }
     const blinkers = [];
     const AN = {}; // where accessories go: head (top of head), neck, back, hand
@@ -609,7 +659,7 @@
         if (s.features.pattern || D >= 3) for (let i = 0; i < 3; i++) add(sph(0.56 - i * 0.06, 0.12, 1.2, 0.78), mat(A === S ? "white" : A, { transparent: true, opacity: 0.9 }), 0.35 - i * 0.38, 0, 0, f);
         if (D >= 4 && !shark) for (let i = 0; i < 3; i++) { const b = add(sph(0.07), mat(0xbfe9ff, { transparent: true, opacity: 0.6 }), 0.9, 0.5, 0); anim(t => { const k = (t * 0.6 + i / 3) % 1; b.position.set(0.9 + k * 0.2, 1.5 + k * 1.4, Math.sin(k * 8) * 0.1); b.scale.setScalar(0.6 + k); b.material.opacity = 0.6 * (1 - k); }); }
         anim(t => { tail.rotation.y = Math.sin(t * 6) * 0.45; f.rotation.y = Math.sin(t * 1.2) * 0.15; f.position.y = 1.1 + Math.sin(t * 1.6) * 0.1; fins.forEach((fn, i) => { fn.rotation.y = Math.sin(t * 5 + i) * 0.3; }); });
-        add(cyl(0.05, 0.08, 0.6, 8), mat("gray"), 0, 0.3, 0); add(cyl(0.5, 0.55, 0.12, 24), mat("gray"), 0, 0.06, 0);
+        if (!s.scene) { add(cyl(0.05, 0.08, 0.6, 8), mat("gray"), 0, 0.3, 0); add(cyl(0.5, 0.55, 0.12, 24), mat("gray"), 0, 0.06, 0); }
       },
       pizza() {
         const pz = grp(0, 0.15, 0);
@@ -682,7 +732,9 @@
         anim((t, dt) => { ball.rotation.y += dt * 0.3; moons.forEach(([mo, i]) => { const an = t * (0.6 - i * 0.15) + i * 2.1; mo.position.set(Math.cos(an) * (2.1 + i * 0.3), 1.4 + Math.sin(an * 0.7) * 0.4, Math.sin(an) * (2.1 + i * 0.3)); }); });
       }
     };
-    B[s.kind]();
+    if (B[s.kind]) B[s.kind]();
+    else EXT[s.kind].build({ T, s, g, M, S, A, D, cute, sharp, retro, COLORS, add, grp, mat, glowM, rbox, sph, cyl, cone, prism, eyes, cheeks, bob, sway, anim, anchor });
+    if (s.finish) addFinish(s, AN, g, add, grp, mat, glowM, sph, cyl, cone, anim);
     if (s.accessories.length) addAccessories(s, AN, g, add, grp, mat, glowM, rbox, sph, cyl, cone, prism, anim);
     if (blinkers.length) { const next = 1 + Math.random() * 2; anim(t => { const k = t % 4.2, shut = Math.abs(k - next) < 0.08; for (const e of blinkers) e.scale.y = shut ? 0.12 : 1; }); }
     if (s.features.outline && !retro) addOutlines(g, s.style === "cool" || s.style === "futuristic" ? 0x05070f : 0x1a1530);
@@ -802,5 +854,5 @@
     }
   }
 
-  window.KestrelModels = { KINDS, SPECIES, STYLES, ACCESSORIES, PART_SHAPES, COLORS: NAMES, FRONT, normalize, guess, critic, describe, variants, build, hits, fixParts };
+  window.KestrelModels = { words: KIND_WORDS, KINDS, SPECIES, STYLES, ACCESSORIES, PART_SHAPES, COLORS: NAMES, FRONT, FINISHES, register, normalize, guess, critic, describe, variants, build, hits, fixParts };
 })();

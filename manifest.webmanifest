@@ -1,25 +1,16 @@
 {
   "id": "./",
-  "name": "Kestrel — AI Workspace",
+  "name": "Kestrel",
   "short_name": "Kestrel",
-  "description": "Local-first AI model library, original Kestrel Core and creative workspace",
-  "start_url": "./?v=36",
+  "description": "Makes games, pictures and 3D models by himself, on your device",
+  "start_url": "./?v=37",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#17254d",
-  "theme_color": "#17254d",
+  "background_color": "#17222f",
+  "theme_color": "#17222f",
   "icons": [
-    {
-      "src": "./kestrel-v31.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    { "src": "./v37/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./v37/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

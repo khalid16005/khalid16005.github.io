@@ -44,7 +44,7 @@ try {
         .catch(() => {});
     });
     await p.goto((process.env.SITE || "http://127.0.0.1:8200/") + "?safe=1");
-    await p.waitForFunction(() => document.title.includes("V36"));
+    await p.waitForFunction(() => document.title.includes("V37"));
     const send = async (q) => {
       await p.fill("#input", q);
       await p.click("#sendBtn");
@@ -68,6 +68,7 @@ try {
     }
     await p.click("#webBtn");
     await p.selectOption("#searchMode", "auto");
+    await p.uncheck("#webAsk");
     await p.click("#webSave");
     await send("/search фотосинтез");
     await last().locator("sup").first().waitFor();
@@ -75,7 +76,11 @@ try {
       await last().locator("a").first().getAttribute("href"),
       /wikipedia.org/,
     );
-    await p.click("#deepBtn");
+    if (await p.locator("#deepBtn").isVisible()) await p.click("#deepBtn");
+    else {
+      await p.click("#toolsBtn");
+      await p.click("#shDeep");
+    }
     await send("фотосинтез");
     await last().locator("table").waitFor();
     await ctx.setOffline(true);

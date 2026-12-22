@@ -1,1 +1,46 @@
-# khalid16005.github.io
+# Kestrel
+
+Kestrel is an AI app that runs in the browser: https://khalid16005.github.io
+
+He makes games, pictures and 3D models by himself. This works on the device, with no internet and no downloads.
+
+## What he can do
+
+| Say this | What happens |
+| --- | --- |
+| "сделай всё сам" / "surprise me" | He invents a hero, a game and a poster |
+| "сделай игру: коты против зомби" / "make a tower defense" | A 3D game in one of 14 genres |
+| "нарисуй красного дракона над замком" / "draw a whale at sunset" | A picture in one of 8 styles |
+| "сделай 3D-модель робота-дельфина" / "make a 3D model of a knight" | A 3D model you can spin, export or put in a game |
+| "проверь меня по столицам", "правило тся и ться", "15% от 240" | School help: rules, quizzes, exact math |
+
+If the built-in brain does not know an answer, it says so and offers a web search. Nothing is sent without a tap, unless "Always search" is on.
+
+Bigger language models can be started in **AI models**. They need a device with WebGPU.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The app |
+| `v37/brain.js`, `v37/knowledge.js` | Built-in brain: answers, quizzes, game designer |
+| `v37/art.js` | Picture maker |
+| `v37/models.js`, `model-maker.js` | 3D models |
+| `v37/genres.js`, `game-engine.js` | Games |
+| `v37/store.js` | Chat storage (IndexedDB) |
+| `v37/ui.css`, `v37/ru.js` | Look and Russian texts |
+| `sw.js` | Offline mode |
+| `api/` | Optional server for web search and online models |
+
+## Run and test
+
+```sh
+python3 -m http.server 8200        # open http://localhost:8200
+node --test tests/*.mjs            # quick tests
+node tests/browser.js              # needs Playwright and the server above
+cd api && npm ci && npm test
+```
+
+For a new version, change `APP_VERSION` in `index.html`, `VERSION` in `sw.js` and `?v=` in `manifest.webmanifest` together.
+
+Fonts: Onest and Unbounded, SIL Open Font License (see `v37/fonts/`).

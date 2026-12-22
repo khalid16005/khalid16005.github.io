@@ -1,7 +1,7 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v36";
-const CORE = ["./hand/inference.js","./hand/ar.js","./hand/plane.js","./hand/taps.js","./hand/flow.js","./v29/intelligence.js", "./v29/answer.js", "./v29/open.js", "./v29/evidence.js", "./v29/plan.js", "./v29/files.js", "./v29/ui.js", "./v29/research.js", "./v29/files-worker.js", "./v29/style.css", "./", "./index.html", "./icon.png", "./kestrel-v31.svg", "./manifest.webmanifest", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js", "./ultra4.js", "./hand/orbit.js", "./hand/typing.js", "./hand/keyboard.css"];
+const VERSION = "kestrel-site-v37";
+const CORE = ["./hand/inference.js","./hand/ar.js","./hand/plane.js","./hand/taps.js","./hand/flow.js","./v29/intelligence.js", "./v29/answer.js", "./v29/open.js", "./v29/evidence.js", "./v29/plan.js", "./v29/files.js", "./v29/ui.js", "./v29/research.js", "./v29/files-worker.js", "./v29/style.css", "./", "./index.html", "./icon.png", "./v37/logo.svg", "./manifest.webmanifest", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js", "./ultra4.js", "./hand/orbit.js", "./hand/typing.js", "./hand/keyboard.css", "./v37/ui.css", "./v37/ru.js", "./v37/brain.js", "./v37/knowledge.js", "./v37/store.js", "./v37/models.js", "./v37/art.js", "./v37/genres.js", "./v37/fonts/onest-latin-wght-normal.woff2", "./v37/fonts/onest-cyrillic-wght-normal.woff2", "./v37/fonts/unbounded-latin-wght-normal.woff2", "./v37/fonts/unbounded-cyrillic-wght-normal.woff2"];
 // Saved too when possible, so hand control works offline (about 23 MB).
 const EXTRA = ["./v29/pdf/pdf.min.mjs","./v29/pdf/pdf.worker.min.mjs","./hand/hand.js", "./hand/vision_bundle.mjs", "./hand/vision_wasm_internal.js", "./hand/vision_wasm_internal.wasm", "./hand/hand_landmarker.task", "./hand/face_landmarker.task", "./hand/see.js", "./hand/efficientnet_lite0.tflite", "./hand/efficientdet_lite0.tflite",
   "./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/lang/rus.traineddata.gz", "./ocr/lang/eng.traineddata.gz", "./export/USDZExporter.js", "./export/GLTFExporter.js", "./export/fflate.module.js"];
@@ -10,7 +10,8 @@ const SAVE_HOSTS = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.c
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
-    await c.addAll(CORE);
+    // "reload" skips the browser's own cache, so an update never stores an old page next to new files.
+    await c.addAll(CORE.map(u => new Request(u, { cache: "reload" })));
     // Large AI, vision, OCR and export assets are cached when first used, not during install.
     // This lets Safari activate the download helper quickly and saves mobile data.
   }).then(() => self.skipWaiting()));

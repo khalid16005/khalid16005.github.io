@@ -18,7 +18,7 @@
   .k-card h1{margin:0 0 8px;font-size:26px;line-height:1.1}
   .k-card p{margin:0 0 14px;color:#c9d4ff}
   .k-card small{display:block;color:#93a3d8;margin-top:12px;font-size:12px}
-  .k-card button{background:#1d4ed8;color:#fff;border:0;border-radius:12px;font:600 16px system-ui;padding:12px 26px;cursor:pointer}
+  .k-card button{background:#c8501e;color:#fff;border:0;border-radius:12px;font:600 16px system-ui;padding:12px 26px;cursor:pointer}
   .k-joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(10,16,40,.28);border:2px solid rgba(255,255,255,.55);box-shadow:0 2px 12px rgba(0,0,0,.25);z-index:6;touch-action:none}
   .k-knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .k-btn{position:fixed;right:28px;bottom:40px;width:78px;height:78px;border-radius:50%;background:rgba(29,78,216,.75);border:2px solid rgba(255,255,255,.45);color:#fff;font:700 24px system-ui;z-index:6;touch-action:none}
@@ -38,8 +38,11 @@
   const RU = CFG.lang === "ru" ? { "You win!": "Победа!", "Game over": "Игра окончена", "Play": "Играть", "Play again": "Ещё раз", "Next level": "Следующий уровень", "Ready?": "Готов?",
     "Move with the joystick. Press A for action.": "Двигайся джойстиком. Кнопка A — действие.", "Move with arrows or WASD. Space for action.": "Стрелки или WASD — движение. Пробел — действие.",
     "Score": "Очки", "Lives": "Жизни", "Goal": "Цель", "Survive": "Продержись", "Time": "Время", "Find the exit": "Найди выход", "Best": "Рекорд", "Level": "Уровень", "Length": "Длина", "Climb to the flag": "Доберись до флага", "Height": "Высота",
-    "Coins": "Монеты", "Gems": "Кристаллы", "Stars": "Звёзды", "Left": "Осталось", "Blue": "Синий", "Red": "Красный", "New record!": "Новый рекорд!" } : null;
-  const tr = t => { if (!RU || t == null) return t; t = String(t); if (RU[t]) return RU[t]; return t.replace(/^(Score|Lives|Goal|Survive|Time|Best|Level|Length|Height|Coins|Gems|Stars|Left)\b/, m => RU[m] || m).replace(/^(Blue|Red):/, m => (RU[m.slice(0, -1)] || m.slice(0, -1)) + ":"); };
+    "Coins": "Монеты", "Gems": "Кристаллы", "Stars": "Звёзды", "Left": "Осталось", "Blue": "Синий", "Red": "Красный", "New record!": "Новый рекорд!",
+    "Collect everything and stay away from the enemies.": "Собери всё и держись подальше от врагов.", "Find your way through the maze.": "Найди выход из лабиринта.", "Fly, dodge and blast everything in your way.": "Лети, уворачивайся и сбивай всё на пути.", "Run, switch lanes and jump over obstacles.": "Беги, меняй полосы и прыгай через препятствия.",
+    "Steer through traffic. Push forward to speed up.": "Лавируй в потоке. Толкай джойстик вперёд, чтобы ускориться.", "Jump from platform to platform and reach the flag.": "Прыгай по платформам и доберись до флага.", "Eat to grow longer. Don't hit the walls or yourself.": "Ешь и расти. Не врезайся в стены и в себя.",
+    "Great job!": "Отлично!", "Try again!": "Попробуй ещё раз!", "You ran out of lives.": "Жизни закончились.", "You crashed!": "Авария!", "You collected them all!": "Ты собрал всё!", "You survived!": "Ты выжил!", "Time's up!": "Время вышло!", "You reached the top!": "Ты на вершине!", "You fell too many times.": "Слишком много падений.", "The enemies got you.": "Враги победили.", "The snake crashed.": "Змейка врезалась.", "You reached the finish line!": "Финиш!", "You crossed the finish line!": "Финиш!", "You found the exit!": "Ты нашёл выход!" } : null;
+  const tr = t => { if (!RU || t == null) return t; t = String(t); if (RU[t]) return RU[t]; t = t.replace(/^(Time|Survive) (\d+)s$/, "$1 $2 с"); return t.replace(/^(Score|Lives|Goal|Survive|Time|Best|Level|Length|Height|Coins|Gems|Stars|Left)\b/, m => RU[m] || m).replace(/^(Blue|Red):/, m => (RU[m.slice(0, -1)] || m.slice(0, -1)) + ":"); };
   const K = window.K = { THREE, scene, camera, renderer: R, frames: 0, state: "ready", score: 0, touch };
 
   /* ---------- HUD and cards ---------- */
@@ -50,7 +53,7 @@
     const c = document.createElement("div"); c.className = "k-card";
     const box = document.createElement("div");
     const h = document.createElement("h1"); h.textContent = tr(title); box.appendChild(h);
-    if (text) { const p = document.createElement("p"); p.textContent = text; box.appendChild(p); }
+    if (text) { const p = document.createElement("p"); p.textContent = String(text).split("  ").map(tr).join("  "); box.appendChild(p); }
     const b = document.createElement("button"); b.textContent = tr(btn); box.appendChild(b);
     if (small) { const s = document.createElement("small"); s.textContent = tr(small); box.appendChild(s); }
     c.appendChild(box); document.body.appendChild(c);
@@ -172,8 +175,9 @@
   K.pick = arr => arr[Math.floor(Math.random() * arr.length)];
   K.light = (sky, strength) => {
     const s = strength == null ? 1 : strength;
-    const h = new THREE.HemisphereLight(0xffffff, sky || 0x445566, 0.75 * s); scene.add(h);
-    const d = new THREE.DirectionalLight(0xffffff, 0.9 * s); d.position.set(8, 20, 10); scene.add(d);
+    const h = new THREE.HemisphereLight(0xffffff, sky || 0x445566, 0.58 * s); scene.add(h);
+    const d = new THREE.DirectionalLight(0xfff4e0, 0.7 * s); d.position.set(8, 20, 10); scene.add(d);
+    if (!touch && !CFG.lowGfx) { d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 70 }); d.shadow.bias = -0.002; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; K.sun = d; }
     return d;
   };
   K.ground = (color, size) => {
@@ -213,13 +217,14 @@
   K.begin = (title, intro) => {
     if (K._begun) return; K._begun = true;
     if (CFG.autotest || CFG.autostart) { start(); return; }
-    card(title || "Ready?", intro || "", "Play", start, touch ? "Move with the joystick. Press A for action." : "Move with arrows or WASD. Space for action.");
+    card(title || "Ready?", intro || "", "Play", start, K.help || (touch ? "Move with the joystick. Press A for action." : "Move with arrows or WASD. Space for action."));
   };
   let last = performance.now(), badFn = new Set();
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     K.frames++;
+    if (K.sun && K.frames % 20 === 1) scene.traverse(o => { if (o.isMesh && !o.userData.sh) { o.userData.sh = 1; const b = o.material && (o.material.isMeshBasicMaterial || o.material.transparent); o.castShadow = !b; o.receiveShadow = !b; } });
     if (K.state === "play") {
       K.time += dt; readInput();
       for (const fn of frameFns) {
@@ -255,7 +260,21 @@
   function mat(color, glow, extra) {
     return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.45, metalness: 0.1, emissive: glow ? color : 0x000000, emissiveIntensity: glow ? 0.45 : 0 }, extra || {}));
   }
+  /* V37: enemies and items can be Kestrel's own 3D models. A model is baked into one mesh, so 30 of them stay fast on a phone. */
+  const MODEL = { enemy: null, item: null }, baked = {};
+  function bake(spec, size, facing) {
+    const key = JSON.stringify([spec, size, facing]); if (baked[key]) return new THREE.Mesh(baked[key].geo, baked[key].mat);
+    const sp2 = Object.assign({}, spec, { scene: true, low: true, details: Math.min(3, spec.details || 3), features: Object.assign({}, spec.features, { outline: false }) }), g = KestrelModels.build(sp2); for (const f of g.userData.anims || []) f(0.6, 0.016);
+    const front = g.userData.front, turn = new THREE.Group(); turn.add(g); if (front === "x") g.rotation.y = -Math.PI / 2; turn.rotation.y = facing || 0; turn.updateMatrixWorld(true);
+    const P = [], N = [], C = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), hot = new THREE.Color();
+    turn.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || (o.material.transparent && o.material.opacity < 0.5)) return; const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = geo.attributes.position, n = geo.attributes.normal; nm.getNormalMatrix(o.matrixWorld); hot.copy(o.material.color); if (o.material.emissive && o.material.emissiveIntensity) hot.lerp(new THREE.Color(1, 1, 1), 0).add(o.material.emissive.clone().multiplyScalar(0.35 * o.material.emissiveIntensity));
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(hot.r, hot.g, hot.b); } });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); geo.computeBoundingBox(); const b = geo.boundingBox, s = (size || 1.5) / Math.max(b.max.y - b.min.y, (b.max.x - b.min.x) * 0.8, (b.max.z - b.min.z) * 0.8); geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); geo.scale(s, s, s);
+    baked[key] = { geo, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 }) }; return new THREE.Mesh(baked[key].geo, baked[key].mat);
+  }
+  function modelShape(spec, size) { const g = new THREE.Group(), m = bake(spec, size, 0); m.position.y = -0.6; g.add(m); return g; }
   function shape(kind, color, glow) {
+    if (window.KestrelModels) { try { if (color === COL.enemy && MODEL.enemy) return modelShape(MODEL.enemy, 1.6); if (color === COL.item && MODEL.item) return modelShape(MODEL.item, 1.1); } catch (e) { MODEL.enemy = MODEL.item = null; } }
     const g = new THREE.Group(), m = mat(color, glow);
     const add = (geo, mt, x, y, z) => { const o = new THREE.Mesh(geo, mt || m); o.position.set(x || 0, y || 0, z || 0); g.add(o); return o; };
     const dark = mat(0x111522), white = mat(0xffffff, true);
@@ -303,7 +322,9 @@
   }
 
   function setupWorld(th, size) {
-    scene.background = new THREE.Color(th.sky);
+    // a soft sky instead of one flat color
+    const sc = document.createElement("canvas"); sc.width = 4; sc.height = 256; const sx = sc.getContext("2d"), sg = sx.createLinearGradient(0, 0, 0, 256), c0 = new THREE.Color(th.sky), top = c0.clone().multiplyScalar(0.62), low = (th.fog != null ? new THREE.Color(th.fog) : c0.clone()).lerp(new THREE.Color(0xffffff), th.glow ? 0.12 : 0.35);
+    sg.addColorStop(0, "#" + top.getHexString()); sg.addColorStop(0.55, "#" + c0.getHexString()); sg.addColorStop(1, "#" + low.getHexString()); sx.fillStyle = sg; sx.fillRect(0, 0, 4, 256); scene.background = new THREE.CanvasTexture(sc);
     if (th.fog != null) scene.fog = new THREE.Fog(th.fog, size * 0.9, size * 3.2);
     K.light(th.sky, th.light);
     if (th.stars) {
@@ -315,10 +336,12 @@
   }
   const clampN = (v, a, b, d) => { v = Number(v); return isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : d; };
 
+  const EXTRA = {}; // genres added by v37/genres.js
+  const asModel = m => m && typeof m === "object" && m.kind ? m : null;
   function normalize(s) {
     s = s || {};
     const one = (v, list, d) => list.includes(v) ? v : d;
-    const genre = one(s.genre, ["collect", "shooter", "runner", "maze", "racing", "platformer", "snake"], "collect");
+    const genre = one(s.genre, ["collect", "shooter", "runner", "maze", "racing", "platformer", "snake", ...Object.keys(EXTRA)], "collect");
     const p = s.player || {}, e = s.enemies || {}, it = s.items || {}, g = s.goal || {}, w = s.world || {};
     const out = {
       title: String(s.title || "My Game").slice(0, 40),
@@ -330,7 +353,8 @@
       goal: { type: one(g.type, ["collect_all", "score", "survive", "reach_exit"], genre === "maze" || genre === "platformer" ? "reach_exit" : genre === "collect" ? "collect_all" : "score"), target: clampN(g.target, 0, 100000, 0), seconds: clampN(g.seconds, 0, 600, 0) },
       world: { size: one(w.size, ["small", "medium", "large"], "medium"), obstacles: clampN(w.obstacles, 0, 40, 8), route: one(w.route,["straight","zigzag","spiral"],"zigzag"), platforms: clampN(w.platforms,5,24,{small:10,medium:16,large:24}[w.size]||12) },
       difficulty: clampN(s.difficulty, 1, 10, 4),
-      playerModel: s.playerModel && typeof s.playerModel === "object" ? s.playerModel : null
+      playerModel: s.playerModel && typeof s.playerModel === "object" ? s.playerModel : null,
+      enemyModel: asModel(s.enemyModel), itemModel: asModel(s.itemModel), seed: clampN(s.seed, 1, 1e9, 1 + Math.floor(Math.random() * 1e8))
     };
     const L = Math.max(1, Math.min(30, Number(CFG.level) || 1));
     if (L > 1) {
@@ -360,6 +384,7 @@
         const front = inner.userData.front;
         if (front === "x") wrap.rotation.y = Math.PI / 2; else if (front === "z") wrap.rotation.y = Math.PI; else if (front === "y") wrap.rotation.x = -Math.PI / 2;
         inner.position.y = flying ? -(box.min.y + size.y / 2) * sc : -0.6 - box.min.y * sc;
+        inner.traverse(o => { if (o.material && o.material.metalness > 0.3) o.material.metalness = 0.18; });
         const anims = inner.userData.anims || [];
         if (anims.length) K.onFrame(dt => { for (const f of anims) f(K.time, dt); });
         holder.userData.custom = true;
@@ -801,9 +826,11 @@
   }
 
   window.KestrelGame = {
-    normalize,
+    normalize, EXTRA, kit: { CFG, K, THEMES, COL, RU, tr, post, inp, inp2, shape, mat, bake, setupWorld, playerMesh, goalHud, checkGoal, freeSpot, clampN, fmtT, card, hud, touch, scene, camera, TWO, unlockAudio, isPaused: () => K.state !== "play" },
     start(spec) {
       const sp = normalize(spec), th = THEMES[sp.theme];
+      MODEL.enemy = sp.enemyModel; MODEL.item = sp.itemModel;
+      if (EXTRA[sp.genre]) { EXTRA[sp.genre].start(sp, th); K.begin(sp.title, sp.intro || EXTRA[sp.genre].intro[RU ? 1 : 0]); return sp; }
       ({ collect: gameCollect, maze: gameMaze, shooter: gameShooter, runner: gameRunner, racing: gameRacing, platformer: gamePlatformer, snake: gameSnake })[sp.genre](sp, th);
       K.hud(sp.title);
       K.begin(sp.title, sp.intro || {

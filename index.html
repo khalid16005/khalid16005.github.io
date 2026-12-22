@@ -4,17 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kestrel</title>
-<meta name="description" content="Kestrel V36 · Focused AI and AR Keyboard.">
-<meta name="theme-color" content="#f6f8fe" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231d4ed8'/%3E%3Cpath fill='%23fff' d='M14 52 Q34 30 50 46 Q64 28 86 32 Q72 48 56 54 L50 72 L44 54 Q30 50 14 52Z'/%3E%3C/svg%3E">
+<meta name="description" content="Kestrel: makes games, pictures and 3D models by himself, on your device.">
+<meta name="theme-color" content="#f1f3f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161d" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="./kestrel-v31.svg">
+<link rel="icon" type="image/svg+xml" href="./v37/logo.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kestrel">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, literate, quietly premium: a place to think
    IDEA: a well-made writing desk with a falcon on the corner
@@ -473,7 +470,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="solver.js" defer></script>
-<link rel="stylesheet" href="hand/keyboard.css?v=36">
+<link rel="stylesheet" href="hand/keyboard.css?v=37">
 <link rel="stylesheet" href="./v29/style.css">
 <style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
 <style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}.st-play .v31-panel{flex:none}.st-play .v31-panel label{display:block}.st-play .v31-panel select,.st-play .v31-panel input{font-size:16px}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
@@ -512,23 +509,47 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(max-width:700px){#modelDlg{width:calc(100% - 10px);padding:13px;border-radius:18px}#modelDlg .model{gap:7px}.ans{font-size:15.5px}#side .btn{min-height:46px}.top .ib{min-width:42px;min-height:42px}.pill{min-height:40px}}
 @media(prefers-reduced-motion:reduce){#modelDlg *,#side *, .studio .gitem{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="./v37/ui.css?v=37">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#17254d"/><path fill="#a5b4fc" d="M9 22 46 39 50 55 31 50Z"/><path fill="#f3f5ff" d="M91 22 54 39 50 55 69 50Z"/><path fill="#818cf8" d="M31 50 50 55 69 50 50 83Z"/><path fill="#f3f5ff" d="M46 39 54 39 50 55Z"/></symbol>
- <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
- <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+ <symbol id="k" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="#17222f"/><g><path fill="#c8501e" d="M0 100V84c9-12 24-17 40-13 14 4 22 15 24 29z"/><path fill="#17222f" d="M14 86l5-5 3 7zM29 80l6-3 1 8zM22 95l6-4 2 7zM40 91l6-3 1 8z"/><path fill="#9db2c6" d="M17 83C8 50 21 19 51 17c18-1 30 10 33 26 1 5-2 9-6 11-5 13-15 20-23 24-1 8 1 14 4 22H40c-5-9-13-14-23-17z"/><path fill="#fbf1de" d="M49 60c10 4 21 2 29-6-3 12-13 21-23 24-1 8 1 14 4 22H42c-5-12-4-29 7-40z"/><path fill="#17222f" d="M57 51c5 9 4 20-3 30-5-7-6-18-3-28z"/><circle cx="60" cy="39" r="10.5" fill="#ffc531"/><circle cx="60.6" cy="39" r="6.8" fill="#10161e"/><circle cx="63" cy="36.4" r="2.1" fill="#fff"/><path fill="#ffc531" d="M75 38c6-1 11 1 13 6-5 4-11 4-15 1z"/><path fill="#46586b" d="M84 41c9 1 14 8 12 18-1 5-4 7-7 4 1-5-1-7-5-8-5-1-8-3-8-7 1-4 4-7 8-7z"/></g></symbol>
+ <symbol id="i-auto" viewBox="0 0 24 24"><path class="d" d="M12 3l2 5.500L19.500 10.500 14 12.500 12 18l-2-5.500L4.500 10.500 10 8.500z"/><path d="M12 3l2 5.500 5.500 2-5.500 2L12 18l-2-5.500-5.500-2 5.500-2zM19 16v5M16.500 18.500h5M5 17v3M3.500 18.500h3"/></symbol>
+ <symbol id="i-brush" viewBox="0 0 24 24"><path class="d" d="M4 20c0-3.500 1.500-5.500 4-5.500S11 17 9.500 19 5.500 20.500 4 20z"/><path d="M4 20c0-3.500 1.500-5.500 4-5.500S11 17 9.500 19 5.500 20.500 4 20zM9.500 14.500L18 4.500a1.800 1.800 0 0 1 2.700 2.400L11 16"/></symbol>
+ <symbol id="i-study" viewBox="0 0 24 24"><path class="d" d="M12 7c-2-1.700-5-2.300-8.500-2v13c3.500-.3 6.500.3 8.500 2z"/><path d="M12 7c-2-1.700-5-2.300-8.500-2v13c3.500-.3 6.500.3 8.500 2 2-1.700 5-2.300 8.500-2V5C17 4.700 14 5.300 12 7zM12 7v13M6.500 9c1 0 2 .2 3 .6M6.500 12.500c1 0 2 .2 3 .6"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect class="d" x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path class="d" d="M12 2.800l7.500 2.700v6c0 4.600-3 8-7.500 9.700z"/><path d="M12 2.800l7.500 2.700v6c0 4.600-3 8-7.500 9.700-4.500-1.700-7.500-5.100-7.500-9.700v-6zM8.800 11.800l2.300 2.300 4.200-4.400"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><path class="d" d="M12 3a9 9 0 0 1 0 18c-2.500-2.500-3.800-5.500-3.800-9S9.500 5.500 12 3z"/><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.500 3.800 5.500 3.800 9s-1.300 6.500-3.800 9c-2.500-2.500-3.800-5.500-3.800-9S9.500 5.500 12 3z"/></symbol>
+ <symbol id="i-scope" viewBox="0 0 24 24"><circle class="d" cx="10.500" cy="10.500" r="6.500"/><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M8 10.500h5M10.500 8v5"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path class="d" d="M6 3h8l5.500 5.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11.500a2 2 0 0 0 2-2V8.500zM14 3v5.500h5.500M12 18v-6M9.500 14.200L12 11.700l2.500 2.500"/></symbol>
+ <symbol id="i-tools" viewBox="0 0 24 24"><path class="d" d="M4 8h16v10.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8.500 8V5.500a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V8M4 8h16v10.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13h16M12 11.500v3"/></symbol>
+ <symbol id="i-ghostchat" viewBox="0 0 24 24"><path class="d" d="M5 20V10.500a7 7 0 0 1 14 0V20l-2.300-1.800L14.300 20 12 18.200 9.700 20l-2.400-1.800z"/><path d="M5 20V10.500a7 7 0 0 1 14 0V20l-2.300-1.800L14.300 20 12 18.200 9.700 20l-2.400-1.800zM9.500 10.500h.01M14.500 10.500h.01"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M9.500 9.300a2.600 2.600 0 1 1 3.700 2.600c-.8.4-1.200 1-1.200 1.900M12 16.800h.01"/></symbol>
+ <symbol id="i-tower" viewBox="0 0 24 24"><path class="d" d="M7 9h10l1.500 12h-13z"/><path d="M5.500 3.500V9h13V3.500h-3V6h-2V3.500h-3V6h-2V3.500zM7 9L5.500 21h13L17 9M10 21v-4a2 2 0 0 1 4 0v4"/></symbol>
+ <symbol id="i-ball" viewBox="0 0 24 24"><path class="d" d="M12 8l4 3-1.500 4.600h-5L8 11z"/><circle cx="12" cy="12" r="9"/><path d="M12 8l4 3-1.500 4.600h-5L8 11zM12 8V3.200M16 11l4.600-1.500M14.500 15.600l2.900 3.900M9.500 15.600l-2.900 3.900M8 11L3.400 9.500"/></symbol>
+ <symbol id="i-swords" viewBox="0 0 24 24"><path class="d" d="M4 4h3l10 10-3 3L4 7z"/><path d="M4 4h3l10.500 10.500-3 3L4 7zM13 19l6-6M16.500 16.500L20 20M20 4h-3l-4 4M20 4v3l-4 4M8 13l-3.500 3.500M5 13l6 6M6.500 17.500L4 20"/></symbol>
+ <symbol id="i-coin" viewBox="0 0 24 24"><circle class="d" cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="5.500"/><path d="M12 9.500v5"/></symbol>
+ <symbol id="i-car" viewBox="0 0 24 24"><path class="d" d="M3 12.500l2-1 1.800-4.300A2 2 0 0 1 8.700 6h6.600a2 2 0 0 1 1.900 1.200L19 11.500l2 1V17H3z"/><path d="M3 12.500l2-1 1.800-4.300A2 2 0 0 1 8.700 6h6.600a2 2 0 0 1 1.900 1.200L19 11.500l2 1V17H3zM5 11.500h14M5 17v2M19 17v2M6.500 14.200h1.500M16 14.200h1.500"/></symbol>
+ <symbol id="i-rocket" viewBox="0 0 24 24"><path class="d" d="M12 2.500c4 3 5 7 4 12H8c-1-5 0-9 4-12z"/><path d="M12 2.500c4 3 5 7 4 12H8c-1-5 0-9 4-12zM8 11l-3.500 3.500v3L8 15.500M16 11l3.500 3.500v3L16 15.500M10.500 17.500L12 21.500l1.500-4"/><circle cx="12" cy="9" r="1.700"/></symbol>
+ <symbol id="i-ghost" viewBox="0 0 24 24"><path class="d" d="M5 20V11a7 7 0 0 1 14 0v9l-2.300-1.800L14.300 20 12 18.200 9.700 20l-2.400-1.800z"/><path d="M5 20V11a7 7 0 0 1 14 0v9l-2.300-1.800L14.300 20 12 18.200 9.700 20l-2.400-1.800zM9.500 11h.01M14.500 11h.01"/></symbol>
+ <symbol id="i-bricks" viewBox="0 0 24 24"><path class="d" d="M3.500 4.500h8v4h-8zM8 8.500h8v4H8z"/><path d="M3.500 4.500h17v8h-17zM3.500 8.500h17M11.500 4.500v4M8 8.500v4M16 8.500v4M7.500 20h9M12 15.500h.01"/></symbol>
+ <symbol id="i-wing" viewBox="0 0 24 24"><path class="d" d="M3 6c7-1 13 2 17 9-4-1-6 0-7.500 3C8 16 4 12 3 6z"/><path d="M3 6c7-1 13 2 17 9-4-1-6 0-7.500 3C8 16 4 12 3 6zM8 9.500l4.500 8.500M12.500 9.500l2.500 5.500"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path class="d" d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.300L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/><path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.300L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></symbol>
+ <symbol id="i-maze" viewBox="0 0 24 24"><path class="d" d="M8 8h8v8H8z"/><path d="M4 9V4h16v16H4v-7M8 20v-4M8 12V8h8v8h-4M12 12h.01"/></symbol>
+ <symbol id="i-snake" viewBox="0 0 24 24"><path d="M4 18h9a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/><path class="d" d="M15 3.500h3.500a2.500 2.500 0 0 1 0 5H15z"/><path d="M15 3.500h3.500a2.500 2.500 0 0 1 0 5H15zM18.500 6h.01M21 6.500l1.500.8"/></symbol>
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h11M4 17h16"/></symbol>
+ <symbol id="i-new" viewBox="0 0 24 24"><path class="d" d="M5 19l1-4L16.5 4.500a2.100 2.100 0 0 1 3 3L9 18z"/><path d="M5 19l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L9 18zM14 7l3 3M13 20h7"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></symbol>
  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
- <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></symbol>
- <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15.4A2.8 2.8 0 0 0 6.9 17.5L9 15h6l2.1 2.5a2.8 2.8 0 0 0 4.9-2.1l-.7-6.8A4 4 0 0 0 17.3 5Z"/></symbol>
- <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 3A2.5 2.5 0 0 0 7 5.5v.2A3 3 0 0 0 4.5 9a3 3 0 0 0 .6 1.8A3.2 3.2 0 0 0 4 13.3a3.2 3.2 0 0 0 2 3A3 3 0 0 0 9 20a2.5 2.5 0 0 0 3-.5V4.5A2.5 2.5 0 0 0 9.5 3Z"/><path d="M14.5 3A2.5 2.5 0 0 1 17 5.5v.2A3 3 0 0 1 19.5 9a3 3 0 0 1-.6 1.8 3.2 3.2 0 0 1 1.1 2.5 3.2 3.2 0 0 1-2 3A3 3 0 0 1 15 20a2.5 2.5 0 0 1-3-.5"/><path d="M8 9.5h2M14 9.5h2M8.5 14H11M13 14h2.5"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path class="d" d="M12 2.500a6.800 6.800 0 0 0-4 12.300V17h8v-2.200a6.800 6.800 0 0 0-4-12.300z"/><path d="M12 2.500a6.800 6.800 0 0 0-4 12.300V17h8v-2.200a6.800 6.800 0 0 0-4-12.300zM9 21h6M12 17v-4.500l-2-2M12 12.500l2-2"/></symbol>
+ <symbol id="i-game" viewBox="0 0 24 24"><path class="d" d="M7 6h10a5 5 0 0 1 4.900 4l.9 5a2.700 2.700 0 0 1-4.700 2.200L16 15H8l-2.100 2.200A2.700 2.700 0 0 1 1.200 15l.9-5A5 5 0 0 1 7 6z"/><path d="M7 6h10a5 5 0 0 1 4.900 4l.9 5a2.700 2.700 0 0 1-4.700 2.200L16 15H8l-2.100 2.200A2.700 2.700 0 0 1 1.200 15l.9-5A5 5 0 0 1 7 6zM8 8.500v4M6 10.500h4M15.500 9.500h.01M17.500 11.500h.01"/></symbol>
+ <symbol id="i-brain" viewBox="0 0 24 24"><path class="d" d="M12 5v14.500c-1.500 1.600-4.800 1.400-5.600-1-2-.4-3.200-2.300-2.700-4.200-1.500-1.500-1.200-4 .5-5C4 6.800 5.800 5 8 5.300 9 3.300 11.300 3.600 12 5z"/><path d="M12 5c-.7-1.400-3-1.700-4 .3-2.200-.3-4 1.500-3.800 4-1.700 1-2 3.500-.5 5-.5 1.900.7 3.800 2.700 4.200.8 2.400 4.100 2.600 5.600 1M12 5c.7-1.400 3-1.700 4 .3 2.200-.3 4 1.500 3.800 4 1.700 1 2 3.500.5 5 .5 1.900-.7 3.800-2.700 4.200-.8 2.400-4.100 2.600-5.600 1zM8 10.500c1.300 0 2 .7 2 2M16 10.500c-1.300 0-2 .7-2 2M8.500 16h1M14.500 16h1"/></symbol>
  <symbol id="i-up2" viewBox="0 0 24 24"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 7A2 2 0 0 1 17.5 21H7V10l4.4-7.2a1.6 1.6 0 0 1 2.9 1.2Z"/></symbol>
  <symbol id="i-down2" viewBox="0 0 24 24"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-7A2 2 0 0 1 6.5 3H17v11l-4.4 7.2a1.6 1.6 0 0 1-2.9-1.2Z"/></symbol>
- <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect class="d" x="8.700" y="2.500" width="6.600" height="12" rx="3.300"/><rect x="8.700" y="2.500" width="6.600" height="12" rx="3.300"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3M8.500 21.500h7"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
@@ -537,27 +558,27 @@ button:not(:disabled):active{transform:scale(.95)}
  <symbol id="i-ar" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M12 7l5 2.8v5.4L12 18l-5-2.8V9.8Z"/><path d="M7 9.8l5 2.8 5-2.8M12 12.6V18"/></symbol>
  <symbol id="i-dance" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 6.5v6l-3.5 5M12 12.5l3.5 5M7 9l5-1.5 5 1.5"/><path d="M5 21h4M15 21h4"/></symbol>
  <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 3v11M7 8l5-5 5 5"/><path d="M4 20c2.5-2 5-2 8 0s5.5 2 8 0"/></symbol>
- <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
- <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4M19 5l1.5 1.5"/></symbol>
- <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18.5h4"/></symbol>
- <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path class="d" d="M6 3h8l5.500 5.500V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11.500a2 2 0 0 0 2-2V8.500zM14 3v5.500h5.500M8 13h7.500M8 17h5"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle class="d" cx="12" cy="13.500" r="7.500"/><circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 2.500h5M18.500 6L20 4.500"/></symbol>
+ <symbol id="i-calc" viewBox="0 0 24 24"><path class="d" d="M8 6h8v3H8z"/><rect x="4.500" y="2.500" width="15" height="19" rx="3"/><path d="M8 6.500h8M8 11.500h.01M12 11.500h.01M16 11.500h.01M8 15h.01M12 15h.01M16 15v3M8 18.500h4"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path class="d" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M8 21h8M12 14v7M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3.200 4M17 6h3a3 3 0 0 1-3.200 4"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
- <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></symbol>
- <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="i-image" viewBox="0 0 24 24"><path class="d" d="M3.500 17l5-5 4 4 3-3 5 4.500V18a2.500 2.500 0 0 1-2.500 2.500H6A2.500 2.500 0 0 1 3.500 18z"/><rect x="3.500" y="3.500" width="17" height="17" rx="3.500"/><circle cx="15.500" cy="8.500" r="1.700"/><path d="M3.800 16.700l4.700-4.700 4 4 3-3 4.700 4.300"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle class="d" cx="11" cy="11" r="6.500"/><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></symbol>
  <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/></symbol>
- <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></symbol>
- <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10M12 9.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.6 14.6a1.5 1.5 0 0 1 2.4-1.8L9 15"/></symbol>
+ <symbol id="i-keyboard" viewBox="0 0 24 24"><rect class="d" x="2" y="5" width="20" height="14" rx="3"/><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9.200h.01M10 9.200h.01M14 9.200h.01M18 9.200h.01M6 12.500h.01M10 12.500h.01M14 12.500h.01M18 12.500h.01M8.500 15.800h7"/></symbol>
+ <symbol id="i-pointer" viewBox="0 0 24 24"><path class="d" d="M5 3.500l14 7-6 2-2.500 6z"/><path d="M5 3.500l14 7-6 2-2.500 6zM13 12.500l5.500 6.500"/></symbol>
  <symbol id="i-rotl" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
  <symbol id="i-rotr" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
- <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7Z"/><path d="M3 7l9 5 9-5M12 12v10"/></symbol>
- <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
- <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
- <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7.5 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3.5Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
- <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7Z"/></symbol>
+ <symbol id="i-cube" viewBox="0 0 24 24"><path class="d" d="M12 12v9.500L3.500 17V7.300z"/><path d="M12 2.500l8.500 4.800V17L12 21.500 3.500 17V7.300zM3.500 7.300L12 12l8.500-4.700M12 12v9.500"/></symbol>
+ <symbol id="i-hand" viewBox="0 0 24 24"><path class="d" d="M7 13V7.500a1.500 1.500 0 0 1 3 0V4.800a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0v2.400a1.500 1.500 0 0 1 3 0V15a6.500 6.500 0 0 1-6.500 6.500c-3 0-4.600-1.300-6-3.500L3.800 14a1.500 1.500 0 0 1 2.400-1.700z"/><path d="M7 13.500v-6a1.500 1.500 0 0 1 3 0V11M10 10.500V4.800a1.500 1.500 0 0 1 3 0v5.700M13 10.500V5.800a1.500 1.500 0 0 1 3 0V11M16 11V8.200a1.500 1.500 0 0 1 3 0V15a6.500 6.500 0 0 1-6.500 6.500c-3 0-4.600-1.300-6-3.500L3.800 14a1.500 1.500 0 0 1 2.400-1.700L7 13.300"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path class="d" d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path class="d" d="M4 7h3l1.800-2.500h6.400L17 7h3a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M4 7h3l1.800-2.500h6.400L17 7h3a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path class="d" d="M7.500 4.800v14.400L19 12z"/><path d="M7.500 4.800v14.400L19 12z"/></symbol>
  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
- <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
- <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
- <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path class="d" d="M4 16h16v2.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 3.500V15M7.500 10.500L12 15l4.500-4.500M4 16v2.500a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V16"/></symbol>
+ <symbol id="i-chip" viewBox="0 0 24 24"><rect class="d" x="8.500" y="8.500" width="7" height="7" rx="1.500"/><rect x="5" y="5" width="14" height="14" rx="3.500"/><rect x="9" y="9" width="6" height="6" rx="1.200"/><path d="M9 2.500V5M15 2.500V5M9 19v2.500M15 19v2.500M2.500 9H5M2.500 15H5M19 9h2.500M19 15h2.500"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path class="d" d="M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z"/><path d="M10.300 3h3.400l.5 2.500 1.700.9 2.400-.9 1.700 3-1.900 1.700v1.900l1.900 1.700-1.700 3-2.400-.9-1.700 1-.5 2.500h-3.400l-.5-2.500-1.700-1-2.400.9-1.700-3 1.900-1.700v-1.900L4 8.500l1.700-3 2.400.9 1.700-.9z"/><circle cx="12" cy="11.200" r="3"/></symbol>
 </svg>
 
 <div class="app">
@@ -565,15 +586,20 @@ button:not(:disabled):active{transform:scale(.95)}
   <div class="brand"><svg class="logo"><use href="#k"/></svg><span id="brandName">Kestrel</span>
    <button class="ib x" id="closeNav" type="button" aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button></div>
   <button class="btn newbtn" id="newBtn" type="button"><svg class="i"><use href="#i-new"/></svg>New chat</button>
-  <button class="btn" id="studioBtn" type="button"><svg class="i"><use href="#i-game"/></svg>Game Studio</button>
-  <button class="btn" id="mStudioBtn" type="button"><svg class="i"><use href="#i-cube"/></svg>Model Studio</button>
-  <button class="btn" id="handSideBtn" type="button"><svg class="i"><use href="#i-hand"/></svg>Hand Control</button>
+  <div class="side-make">
+   <button class="btn" id="studioBtn" type="button" style="--c:var(--c-game)"><span class="ico"><svg class="i"><use href="#i-game"/></svg></span>Games</button>
+   <button class="btn" id="artSideBtn" type="button" style="--c:var(--c-art)"><span class="ico"><svg class="i"><use href="#i-image"/></svg></span>Pictures</button>
+   <button class="btn" id="mStudioBtn" type="button" style="--c:var(--c-model)"><span class="ico"><svg class="i"><use href="#i-cube"/></svg></span>3D models</button>
+  </div>
   <button class="btn" id="skillsBtn" type="button"><svg class="i"><use href="#i-brain"/></svg>Brain &amp; skills</button>
-  <button class="btn" id="v33ModelsBtn" type="button"><svg class="i"><use href="#i-chip"/></svg>Model Library</button>
-  <button class="btn" id="v31WorkspaceBtn" type="button"><svg class="i"><use href="#i-spark"/></svg><span>Workspace</span></button>
-  <button class="btn" id="v31Settings" type="button"><svg class="i"><use href="#i-spark"/></svg><span>Device & privacy</span></button>
+  <details class="side-more"><summary><svg class="i"><use href="#i-grid"/></svg>More</summary>
+   <button class="btn" id="v33ModelsBtn" type="button"><svg class="i"><use href="#i-chip"/></svg>AI models</button>
+   <button class="btn" id="v31WorkspaceBtn" type="button"><svg class="i"><use href="#i-tools"/></svg><span>Workspace</span></button>
+   <button class="btn" id="handSideBtn" type="button"><svg class="i"><use href="#i-hand"/></svg>Hand Control</button>
+   <button class="btn" id="v31Settings" type="button"><svg class="i"><use href="#i-shield"/></svg><span>Device & privacy</span></button>
+  </details>
   <div class="label">Chats</div>
-  <input type="search" id="historySearch" placeholder="Поиск по чатам"><nav class="list" id="list"></nav>
+  <input type="search" id="historySearch" placeholder="Search chats"><nav class="list" id="list"></nav>
   <div class="foot">
    <button class="btn status" id="statusBtn" type="button"><span class="dot" id="dot"></span><span id="statusText">No model loaded</span></button>
    <button class="btn" id="setBtn" type="button"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
@@ -585,7 +611,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <header class="top">
    <button class="ib mob" id="menuBtn" type="button" aria-label="Open chats"><svg class="i"><use href="#i-menu"/></svg></button>
    <h2 id="chatTitle"></h2>
-   <button id="ultraStart" type="button" aria-label="Choose Ultra 5.5"><svg class="i"><use href="#i-spark"/></svg>Ultra 5.5 <span>V36</span></button>
+   <button id="ultraStart" type="button" aria-label="Choose model"><i></i><b id="brainPill">Kestrel</b><span></span></button>
    <span class="moodbadge" id="moodBadge" hidden title="Experimental expression estimate; may be inaccurate"></span>
    <button class="ib brainbtn" id="brainTop" type="button" aria-label="Kestrel's brain"><svg class="i"><use href="#i-brain"/></svg></button>
    <button class="ib mob" id="newBtn2" type="button" aria-label="New chat"><svg class="i"><use href="#i-new"/></svg></button>
@@ -598,29 +624,20 @@ button:not(:disabled):active{transform:scale(.95)}
     <div class="row">
      <button class="pill" id="modelChip" type="button"><svg class="i"><use href="#i-chip"/></svg><span id="chipText">Choose model</span></button>
      <button class="pill" id="thinkBtn" type="button" aria-pressed="false" aria-label="Think"><svg class="i"><use href="#i-bulb"/></svg><span class="pl">Think</span></button>
-     <button type="button" class="pill" id="webBtn" aria-label="Интернет"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="webLabel">Интернет</span></button>
-     <button type="button" class="pill" id="deepBtn" aria-label="Deep Research" title="Deep Research"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></svg><span>Research</span></button>
+     <button type="button" class="pill" id="webBtn" aria-label="Интернет"><svg class="i"><use href="#i-globe"/></svg><span id="webLabel">Интернет</span></button>
+     <button type="button" class="pill" id="deepBtn" aria-label="Deep Research" title="Deep Research"><svg class="i"><use href="#i-scope"/></svg><span>Research</span></button>
      <button class="pill" id="micBtn" type="button" aria-label="Speak instead of typing" aria-pressed="false"><svg class="i"><use href="#i-mic"/></svg></button>
      <button class="pill" id="kbBtn" type="button" aria-label="AR Keyboard" aria-pressed="false"><svg class="i"><use href="#i-keyboard"/></svg></button>
      <button class="pill" id="attachBtn" type="button" aria-label="Add a picture"><svg class="i"><use href="#i-image"/></svg></button>
      <input type="file" id="attachInput" accept="image/*" multiple hidden>
      <button class="pill" id="toolsBtn" type="button" aria-label="More tools" aria-expanded="false"><svg class="i"><use href="#i-plus"/></svg></button>
      <div class="tools" id="toolsMenu" hidden>
-      <button type="button" id="docBtn"><b>Документы · PDF, DOCX, TXT, CSV, JSON</b></button>
+      <h4>Create</h4><div class="tgrid"><button type="button" id="autoBtn" style="--c:var(--c-auto)"><span class="ico"><svg class="i"><use href="#i-auto"/></svg></span>Surprise me</button><button type="button" id="gameBtn" style="--c:var(--c-game)"><span class="ico"><svg class="i"><use href="#i-game"/></svg></span>Game</button><button type="button" id="imagesBtn" style="--c:var(--c-art)"><span class="ico"><svg class="i"><use href="#i-image"/></svg></span>Picture</button><button type="button" id="modelBtn" style="--c:var(--c-model)"><span class="ico"><svg class="i"><use href="#i-cube"/></svg></span>3D model</button></div>
+      <h4>Add to chat</h4><div class="tgrid"><button type="button" id="photoBtn" style="--c:var(--c-study)"><span class="ico"><svg class="i"><use href="#i-camera"/></svg></span>Solve a photo</button><button type="button" id="mobileImg" style="--c:var(--c-file)" class="k-mobile"><span class="ico"><svg class="i"><use href="#i-image"/></svg></span>Photo</button><button type="button" id="docBtn" style="--c:var(--c-file)"><span class="ico"><svg class="i"><use href="#i-file"/></svg></span>File</button><button type="button" id="tempBtn" style="--c:var(--c-file)"><span class="ico"><svg class="i"><use href="#i-ghostchat"/></svg></span>Temporary chat</button></div>
+      <h4>Answer mode</h4><div class="tgrid"><button type="button" id="shThink" style="--c:var(--c-brain)" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-bulb"/></svg></span>Think</button><button type="button" id="shWeb" style="--c:var(--c-art)"><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span>Internet</button><button type="button" id="shDeep" style="--c:var(--c-model)" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-scope"/></svg></span>Deep Research</button><button type="button" id="brainMenuBtn" style="--c:var(--c-brain)"><span class="ico"><svg class="i"><use href="#i-brain"/></svg></span>Brain</button></div>
+      <h4>Tools</h4><div class="tgrid"><button type="button" id="toolboxBtn" style="--c:var(--c-study)"><span class="ico"><svg class="i"><use href="#i-tools"/></svg></span>Toolbox</button><button type="button" id="handBtn" style="--c:var(--c-file)" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-hand"/></svg></span>Hand</button><button type="button" id="airBtn" style="--c:var(--c-file)" aria-pressed="false"><span class="ico"><svg class="i"><use href="#i-pointer"/></svg></span>Air control</button><button type="button" id="lensButton" style="--c:var(--c-file)"><span class="ico"><svg class="i"><use href="#i-keyboard"/></svg></span>AR Keyboard</button><button type="button" id="ultraHelpBtn" style="--c:var(--c-file)"><span class="ico"><svg class="i"><use href="#i-help"/></svg></span>What can you do?</button></div>
+      <button type="button" id="mobileKB" hidden></button>
       <input type="file" id="docInput" accept=".pdf,.docx,.csv,.txt,.json" multiple hidden>
-      <button type="button" id="tempBtn"><b>Временный чат · Temporary chat</b></button>
-      <button type="button" class="k-mobile" id="mobileImg">Фото · Image</button>
-      <button type="button" class="k-mobile" id="mobileKB">Клавиатура · Keyboard</button>
-      <button type="button" id="lensButton"><svg class="i"><use href="#i-keyboard"/></svg><span><b>AR Keyboard</b><small>Project keys onto a table</small></span></button>
-      <button type="button" id="photoBtn"><svg class="i"><use href="#i-camera"/></svg><span><b>Photo of a task</b><small>Take a photo, Kestrel reads and solves it</small></span></button>
-      <button type="button" id="gameBtn"><svg class="i"><use href="#i-game"/></svg><span><b>Game Studio</b><small>Make 3D games</small></span></button>
-      <button type="button" id="modelBtn"><svg class="i"><use href="#i-cube"/></svg><span><b>Model Studio</b><small>Make 3D models</small></span></button>
-      <button type="button" id="handBtn" aria-pressed="false"><svg class="i"><use href="#i-hand"/></svg><span><b>Hand Control</b><small>Camera, gestures and mood</small></span></button>
-      <button type="button" id="airBtn" aria-pressed="false"><svg class="i"><use href="#i-pointer"/></svg><span><b>Air control</b><small>Use Kestrel with your finger in the air, no touching</small></span></button>
-      <button type="button" id="imagesBtn"><svg class="i"><use href="#i-image"/></svg><span><b>Images</b><small>Create a picture or find real photos</small></span></button>
-      <button type="button" id="toolboxBtn"><svg class="i"><use href="#i-spark"/></svg><span><b>Toolbox</b><small>Notes, timer, calculator</small></span></button>
-      <button type="button" id="ultraHelpBtn"><svg class="i"><use href="#i-spark"/></svg><span><b>Ultra 5.5</b><small>Commands, tasks, research, notes</small></span></button>
-      <button type="button" id="brainMenuBtn"><svg class="i"><use href="#i-brain"/></svg><span><b>Brain</b><small>Memories, skills, knowledge</small></span></button>
      </div>
      <input type="file" id="photoInput" accept="image/*" hidden>
      <button class="send" id="sendBtn" type="submit" aria-label="Send" disabled><svg class="i" id="sendIcon"><use href="#i-up"/></svg></button>
@@ -633,7 +650,10 @@ button:not(:disabled):active{transform:scale(.95)}
 </div>
 
 <dialog id="modelDlg">
- <div class="v33-heading"><div><span class="v33-kicker">KESTREL / V36</span><h3>Model Library</h3><p>Choose intelligence for your device.</p></div><span class="v33-symbol">AI</span></div>
+ <div class="v33-heading"><div><h3>AI models</h3><p>Kestrel works at once with the built-in brain. A bigger model is better for long free conversations.</p></div></div>
+ <details class="adv"><summary>Search, sort and device</summary><section class="v33-control"><label for="v33Browser">Target browser / device</label><select id="v33Browser"><option value="auto">Detect this browser</option><option value="iphone">iPhone / iPad Safari</option><option value="mobile">Other mobile browser</option><option value="desktop">Desktop browser</option><option value="limited">No WebGPU / low-memory device</option></select><p id="v33BrowserInfo"></p><button type="button" class="ghost" id="v33Recommend">Select best for this browser</button><label for="v33Search">Search models</label><input id="v33Search" type="search" placeholder="Qwen, Llama, Mistral, Core…"><label for="v33Sort">Order</label><select id="v33Sort"><option value="recommended">Recommended for browser</option><option value="capability">Capability tier (approximate)</option><option value="size">Smallest first</option><option value="name">Name</option></select><p id="v33Count" aria-live="polite"></p><p class="sub">No invented IQ scores: model parameter count is only a rough size proxy. Observed start percentages are not forecasts. GPU requirements are runtime estimates, not measured free RAM. Catalog loads from the installed WebLLM library; cloud providers depend on your configured server.</p></section></details>
+ <div class="warn" id="warn" hidden></div>
+ <div class="models" id="models"></div>
  <section id="deviceInfo" aria-live="polite">
   <header><span>Site storage</span><button type="button" id="scan">Refresh</button></header>
   <div id="storageLine"></div>
@@ -641,9 +661,6 @@ button:not(:disabled):active{transform:scale(.95)}
   <div id="requirements"></div>
   <div id="latency" hidden></div>
  </section>
- <section class="v33-control"><label for="v33Browser">Target browser / device</label><select id="v33Browser"><option value="auto">Detect this browser</option><option value="iphone">iPhone / iPad Safari</option><option value="mobile">Other mobile browser</option><option value="desktop">Desktop browser</option><option value="limited">No WebGPU / low-memory device</option></select><p id="v33BrowserInfo"></p><button type="button" class="ghost" id="v33Recommend">Select best for this browser</button><label for="v33Search">Search models</label><input id="v33Search" type="search" placeholder="Qwen, Llama, Mistral, Core…"><label for="v33Sort">Order</label><select id="v33Sort"><option value="capability">Capability tier (approximate)</option><option value="recommended">Recommended for browser</option><option value="size">Smallest first</option><option value="name">Name</option></select><p id="v33Count" aria-live="polite"></p><p class="sub">No invented IQ scores: model parameter count is only a rough size proxy. Observed start percentages are not forecasts. GPU requirements are runtime estimates, not measured free RAM. Catalog loads from the installed WebLLM library; cloud providers depend on your configured server.</p></section>
- <div class="warn" id="warn" hidden></div>
- <div class="models" id="models"></div>
  <p class="ptext" id="ver" style="opacity:.7"></p>
  <section id="loader">
  <div class="prog" id="prog" hidden><i id="progFill"></i></div>
@@ -664,14 +681,14 @@ button:not(:disabled):active{transform:scale(.95)}
   <section class="st-make">
    <div class="brainrow"><span class="dot" id="stDot"></span><span id="stBrain">Brain: off</span><button type="button" id="stBrainBtn">Choose brain</button></div>
    <label class="f" for="gIdea">Describe your game</label>
-   <textarea id="gIdea" placeholder="A robot collecting gems on a snowy island while ghosts chase him"></textarea>
+   <textarea id="gIdea" placeholder="Tower defense: cats against zombies"></textarea>
    <div class="gchips" id="gChips"></div>
    <div class="seg" role="group" aria-label="How Kestrel makes the game">
     <button type="button" id="mQuick" aria-pressed="true">Quick</button>
     <button type="button" id="mCode" aria-pressed="false">Code</button>
    </div>
    <p class="hint" id="gHint"></p>
-   <div class="mk"><button class="primary" type="button" id="gMake">Make game</button><button class="ghost" type="button" id="v31Template">Offline template</button><button class="ghost" type="button" id="gStop" hidden>Stop</button></div>
+   <div class="mk"><button class="primary" type="button" id="gMake">Make game</button><button class="ghost" type="button" id="v31Template">Surprise me</button><button class="ghost" type="button" id="gStop" hidden>Stop</button></div>
    <ol class="steps" id="gSteps"></ol>
    <div class="glist" id="gList"></div>
    <div class="glist" id="gTrophies"></div>
@@ -693,7 +710,7 @@ button:not(:disabled):active{transform:scale(.95)}
     <button type="button" id="gMusic" class="handtg" aria-pressed="true"><svg class="i"><use href="#i-music"/></svg>Music</button>
     <button type="button" id="g2p" class="handtg" aria-pressed="false"><svg class="i"><use href="#i-users"/></svg>2 players</button>
    </div>
-   <details class="v31-panel" id="v31GameEdit"><summary>Visual game editor</summary><label>Title<input id="v31GameName" maxlength="60"></label><label>Theme<select id="v31GameTheme"></select></label><label>Difficulty (1–10)<input id="v31GameDifficulty" type="number" min="1" max="10"></label><label>Collectibles (1–50)<input id="v31GameItems" type="number" min="1" max="50"></label><label>Enemies (0–20)<input id="v31GameEnemies" type="number" min="0" max="20"></label><button id="v31GameApply" type="button">Apply & restart</button><p id="v31GameEditHint"></p></details>
+   <details class="v31-panel" id="v31GameEdit"><summary>Visual game editor</summary><div class="hero-row"><label>Hero<input id="v37Hero" maxlength="60" placeholder="knight"></label><label>Enemy<input id="v37Foe" maxlength="60" placeholder="zombie"></label></div><label>Game type<select id="v37Genre"></select></label><label>Title<input id="v31GameName" maxlength="60"></label><label>Theme<select id="v31GameTheme"></select></label><label>Difficulty (1–10)<input id="v31GameDifficulty" type="number" min="1" max="10"></label><label>Collectibles (1–50)<input id="v31GameItems" type="number" min="1" max="50"></label><label>Enemies (0–20)<input id="v31GameEnemies" type="number" min="0" max="20"></label><button id="v31GameApply" type="button">Apply & restart</button><p id="v31GameEditHint"></p></details>
 <form class="chg" id="gChange"><input id="gChangeIn" placeholder="Change it: faster enemies, more coins, night time…" aria-label="Change the game" disabled><button class="primary" type="submit" id="gChangeBtn" disabled>Change</button></form>
    <details id="gCodeBox" hidden><summary>Show the code Kestrel wrote</summary><pre><code id="gCode"></code></pre></details>
   </section>
@@ -709,7 +726,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <section class="st-make">
    <div class="brainrow"><span class="dot" id="msDot"></span><span id="msBrain">Brain: off</span><button type="button" id="msBrainBtn">Choose brain</button></div>
    <label class="f" for="mIdea">Describe a 3D model</label>
-   <textarea id="mIdea" placeholder="A cute green dragon with gold wings"></textarea>
+   <textarea id="mIdea" placeholder="An orange robot dolphin"></textarea>
    <div class="gchips" id="mChips"></div>
    <div class="seg" role="group" aria-label="How Kestrel builds the model">
     <button type="button" id="mmSmart" aria-pressed="true">Smart pick</button>
@@ -819,11 +836,19 @@ button:not(:disabled):active{transform:scale(.95)}
  <div class="kbkeys" id="kbKeys"></div>
  <span class="kbrot" id="kbRotH" aria-label="Drag to rotate"></span>
 </div>
-<dialog id="imgDlg" aria-label="Images">
- <h3>Images</h3>
- <p class="sub">Needs internet. Pictures are made by Pollinations; real photos come from Wikimedia Commons. Your words are sent to them.</p>
- <input type="text" id="imgIn" placeholder="A red fox in a snowy forest at sunset" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px">
- <div class="acts2"><button class="ghost" type="button" id="imgCancel">Cancel</button><button class="ghost" type="button" id="imgFind"><svg class="i"><use href="#i-search"/></svg> Find real photos</button><button class="primary" type="button" id="imgMake">Create a picture</button></div>
+<dialog id="imgDlg" aria-label="Pictures">
+ <h3>Draw a picture</h3>
+ <p class="sub">Kestrel paints on your device, even with no internet.</p>
+ <textarea id="imgIn" placeholder="A red dragon flies over a castle at sunset"></textarea>
+ <label>Style</label><div class="optrow" id="imgStyles"></div>
+ <label>Shape</label><div class="optrow" id="imgShapes"><button type="button" data-shape="square" aria-pressed="true">Square</button><button type="button" data-shape="tall" aria-pressed="false">Phone wallpaper</button><button type="button" data-shape="wide" aria-pressed="false">Cover</button></div>
+ <div class="acts2"><button class="ghost" type="button" id="imgCancel">Cancel</button><button class="primary" type="button" id="imgMake">Draw</button></div>
+ <details class="adv"><summary>With internet</summary><p class="sub">Your words are sent to Pollinations (AI pictures) or Wikimedia Commons (real photos).</p><div class="acts2" style="justify-content:flex-start;margin-top:0"><button class="ghost" type="button" id="imgOnline">Realistic AI picture</button><button class="ghost" type="button" id="imgFind"><svg class="i"><use href="#i-search"/></svg> Find real photos</button></div></details>
+</dialog>
+<dialog id="netDlg" aria-label="Internet search">
+ <h3>Search the internet?</h3>
+ <p id="netText"></p>
+ <div class="acts2"><button class="ghost" type="button" id="netNo">No</button><button class="ghost" type="button" id="netOnce">Search once</button><button class="primary" type="button" id="netAlways">Always search</button></div>
 </dialog>
 
 <dialog id="toolDlg" aria-label="Toolbox">
@@ -876,8 +901,8 @@ button:not(:disabled):active{transform:scale(.95)}
   <label class="f" for="sPrompt">Personality and rules</label>
   <textarea id="sPrompt"></textarea>
   <div class="sect">
-   <label class="f"><input type="checkbox" id="sKey"> DeepSeek · OpenRouter через сервер Kestrel</label>
-   <p>Укажи доверенный сервер через глобус. Ключ задаётся на сервере. Сообщения и контекст передаются OpenRouter с согласия. / Set the API URL via the globe. Server key required.</p>
+   <label class="f"><input type="checkbox" id="sKey"> DeepSeek through my own server</label>
+   <p>Needs your own server (set its address in Internet). Messages go to OpenRouter only after you agree.</p>
    <button id="purgeV28" type="button" hidden>Удалить старый ключ V28 с устройства · Remove old V28 key</button>
    <label class="f" for="sOr">DeepSeek model</label>
    <select id="sOr"></select>
@@ -889,7 +914,7 @@ button:not(:disabled):active{transform:scale(.95)}
    <label class="f" for="sUiLang">Interface language</label>
    <select id="sUiLang"><option value="auto">Automatic</option><option value="en">English</option><option value="ru">Русский</option></select>
    <label class="f" for="sSkin">Theme</label>
-   <select id="sSkin"><option value="kestrel">Kestrel blue</option><option value="night">Night</option><option value="neon">Neon</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="candy">Candy</option></select>
+   <select id="sSkin"><option value="kestrel">Kestrel</option><option value="night">Night</option><option value="neon">Neon</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="candy">Candy</option></select>
    <label class="f" for="sMode">Light or dark</label>
    <select id="sMode"><option value="auto">Same as my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
 
@@ -911,23 +936,28 @@ button:not(:disabled):active{transform:scale(.95)}
  </form>
 </dialog>
 
-<dialog id="webDlg">
-<h2>Интернет · Web Search</h2>
-<select id="searchMode" aria-label="Режим поиска"><option value="auto">Автоматически · Auto</option><option value="on">Всегда · Always</option><option value="off">Выключено · Off</option></select>
-<label>Сервер Kestrel · API URL<input id="apiBase" type="url" placeholder="https://api.example.org"></label>
-<p>Без сервера ссылки открывает Jina Reader. Без ключа доступны открытые источники. Используй только доверенный адрес.</p>
-<label><input type="checkbox" id="allowBrave"> Brave Search · возможны расходы / may incur charges</label>
-<p>/search · /wiki · /site · /research<br>Deep Research · до 4 запросов, 5 страниц, 90 секунд.</p>
-<button type="button" id="webCancel">Отмена · Cancel</button><button type="button" id="webSave" class="primary">Сохранить · Save</button>
+<dialog id="webDlg" aria-label="Internet search">
+<h2>Internet</h2>
+<label>When to search<select id="searchMode"><option value="auto">Only when needed</option><option value="on">For every question</option><option value="off">Never</option></select></label>
+<label class="k-check"><input type="checkbox" id="webAsk"><span>Ask before each internet search</span></label>
+<details class="adv"><summary>Your own server</summary>
+<label>Server address<input id="apiBase" type="url" placeholder="https://api.example.org"></label>
+<p>Without a server, links open through Jina Reader. Only use an address you trust.</p>
+<label class="k-check"><input type="checkbox" id="allowBrave"><span>Brave Search (may cost money)</span></label>
+<p>/search · /wiki · /site · /research</p></details>
+<div class="acts2"><button type="button" id="webCancel" class="ghost">Cancel</button><button type="button" id="webSave" class="primary">Save</button></div>
 </dialog>
 <dialog id="v31Device" style="width:min(480px,calc(100% - 24px));padding:20px;border-radius:20px"><h2>Device & privacy</h2><p>Optimize Kestrel for your device.</p><p><label><input id="v31Saver" type="checkbox"> Battery & memory saver</label></p><p><label><input id="v31Cloud" type="checkbox"> Offer online AI for hard questions (ask first)</label></p><p id="v31DeviceInfo" style="white-space:pre-wrap"></p><p>Local models stay on this device. Online tools may send requests to providers. A PIN is not encryption. Safari can remove browser data.</p><button class="btn" id="v31DeviceClose" type="button">Done</button></dialog>
-<dialog id="v31Workspace" aria-label="Kestrel Workspace"><div class="v31-head"><h2>Workspace</h2><button id="v31Close" type="button">Close</button></div><p>All your tools and creations, on this device.</p><div class="v31-grid" id="v31Quick"><button data-v31-go="newBtn">New chat</button><button data-v31-go="studioBtn">Game Studio</button><button data-v31-go="mStudioBtn">3D Studio</button><button data-v31-go="imagesBtn">Images</button><button data-v31-go="toolboxBtn">Tools & notes</button><button data-v31-go="skillsBtn">Brain</button><button data-v31-go="statusBtn">AI models</button><button data-v31-go="v31Settings">Device & privacy</button></div>
-<section class="v31-panel"><h3>Projects</h3><input id="v31ProjectName" maxlength="80" placeholder="New project name" aria-label="Project name"><button id="v31CreateProject" type="button">Create project</button><label for="v31ProjectSelect">Select project</label><select id="v31ProjectSelect"></select><div id="v31ProjectList"></div><div class="v31-actions"><button id="v31SaveProject">Save links</button><button id="v31DeleteProject">Delete project</button><button id="v31ExportProject">Export project list</button><button id="v31ExportChat">Export current chat</button></div><p>Links saved chats, games and models. Deleting a project keeps its items. Temporary chats are excluded.</p></section>
+<dialog id="v31Workspace" aria-label="Kestrel Workspace"><div class="v31-head"><h2>Workspace</h2><button id="v31Close" type="button">Close</button></div><p>All your tools and creations, on this device.</p><div class="v31-grid" id="v31Quick"><button data-v31-go="newBtn"><svg class="i"><use href="#i-new"/></svg>New chat</button><button data-v31-go="studioBtn"><svg class="i"><use href="#i-game"/></svg>Games</button><button data-v31-go="mStudioBtn"><svg class="i"><use href="#i-cube"/></svg>3D models</button><button data-v31-go="imagesBtn"><svg class="i"><use href="#i-image"/></svg>Pictures</button><button data-v31-go="toolboxBtn"><svg class="i"><use href="#i-tools"/></svg>Toolbox</button><button data-v31-go="skillsBtn"><svg class="i"><use href="#i-brain"/></svg>Brain</button><button data-v31-go="statusBtn"><svg class="i"><use href="#i-chip"/></svg>AI models</button><button data-v31-go="v31Settings"><svg class="i"><use href="#i-shield"/></svg>Device & privacy</button></div>
+<section class="v31-panel"><h3>Projects</h3><input id="v31ProjectName" maxlength="80" placeholder="New project name" aria-label="Project name"><button id="v31CreateProject" type="button">Create project</button><label id="v31SelLabel" for="v31ProjectSelect">Select project</label><select id="v31ProjectSelect"></select><div id="v31ProjectList"></div><div class="v31-actions"><button id="v31SaveProject">Save links</button><button id="v31DeleteProject">Delete project</button><button id="v31ExportProject">Export project list</button><button id="v31ExportChat">Export current chat</button></div><p>Links saved chats, games and models. Deleting a project keeps its items. Temporary chats are excluded.</p></section>
 <section class="v31-panel"><h3>Studio history</h3><div id="v31History" class="v31-actions"></div><p>Restore previous saved versions as separate copies.</p></section>
 <section class="v31-panel"><h3>Code Studio · HTML playground</h3><p>Write or paste HTML, CSS and JavaScript. The sandboxed preview cannot access Kestrel storage; external resource loading is restricted.</p><textarea id="v31Code" aria-label="HTML code" spellcheck="false"></textarea><div class="v31-actions"><button id="v31RunCode">Run preview</button><button id="v31SaveCode">Save draft</button><button id="v31ExportCode">Export HTML</button><button id="v31StopCode">Stop preview</button></div><iframe id="v31CodeFrame" title="Isolated HTML preview" sandbox="allow-scripts" hidden></iframe></section>
 <section class="v31-panel"><h3>Study Studio · Flashcards</h3><input id="v31Question" maxlength="500" placeholder="Question" aria-label="Question"><textarea id="v31Answer" maxlength="2000" rows="2" placeholder="Answer" aria-label="Answer"></textarea><div class="v31-actions"><button id="v31AddCard">Add card</button><button id="v31RevealCard">Reveal answer</button><button id="v31NextCard">Next card</button><button id="v31DeleteCard">Delete card</button></div><p id="v31CardText" style="white-space:pre-wrap" aria-live="polite"></p></section>
 <section class="v31-panel"><h3>Device</h3><div class="v31-actions"><button id="v31FreeAI">Unload local AI</button><button id="v31CameraOff">Turn camera off</button></div><p>Install Kestrel using Safari → Share → Add to Home Screen. Local storage can be cleared by Safari; keep backups of important work.</p></section></dialog>
 <script type="module">
+import * as Brain from "./v37/brain.js";
+import * as Store from "./v37/store.js";
+import {RU37,PAT37} from "./v37/ru.js";
 import {factPlan,authorTopic} from "./v29/plan.js";
 import {recall} from "./v29/evidence.js";
 import {resetCache} from "./v29/research.js";
@@ -945,7 +975,7 @@ const isUltra=id=>profiles.has(id);
 const baseModel=id=>isUltra(id)?profiles.get(id)+"-q4f16_1-MLC":id;
 const migrate=id=>id==="ultra-3.2"?ULTRA_ID:id==="ultra-3.2-lite"?ULTRA_LITE_ID:id;
 const MODELS=[
- {id:CORE33_ID,name:"Kestrel Core · Original",info:"Original locally trained intent classifier + symbolic tools. No downloaded weights or GPU. Not a general-purpose LLM.",native:true,size:"Built-in",bytes:0},
+ {id:CORE33_ID,name:"Kestrel brain",info:"Built in, starts at once, works offline. Makes games, pictures and 3D models, knows school topics, calculates exactly. Not a chat model for long free talks.",ru:"Встроен, работает сразу и без интернета. Делает игры, картинки и 3D-модели, знает школьные темы, точно считает. Не для долгих разговоров на любые темы.",native:true,size:"Built-in",bytes:0},
  {id:ULTRA55_ID,name:"Ultra 5.5",info:"Recommended for iPhone · Qwen3 0.6B Q4 + adaptive reasoning and memory retrieval. Same lightweight weights as Lite.",ru:"Для iPhone · Qwen3 0.6B Q4, адаптивное мышление и поиск в памяти."},
  {id:ULTRA_ID,name:"Ultra 5.0",info:"Qwen3 1.7B · Balanced for chat, writing and study.",ru:"Qwen3 1.7B · Для диалога, текстов и учёбы."},
  {id:ULTRA_LITE_ID,name:"Ultra 5.0 Lite",info:"Qwen3 0.6B · Faster on phones. Less accurate.",ru:"Qwen3 0.6B · Быстрее на телефоне, но чаще ошибается."},
@@ -979,6 +1009,8 @@ const SUGGEST=["Explain black holes simply","Write a short story about a falcon"
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("kestrel:"+k);return v==null?d:JSON.parse(v)}catch{return d}},
  set(k,v){try{localStorage.setItem("kestrel:"+k,JSON.stringify(v));return true}catch{console.warn("Kestrel could not save",k);return false}}};
+const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
+const L=(en,ru)=>UI_RU||store.get("lang","auto")==="ru"?ru:en;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LOGO='<svg class="logo" aria-hidden="true"><use href="#k"/></svg>';
 const ic=n=>'<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
@@ -1048,21 +1080,38 @@ function makeOnline(){
  }}};
  return e;
 }
-cfg.model=migrate(cfg.model);cfg.lastLocal=migrate(cfg.lastLocal);
+cfg.model=migrate(cfg.model)||CORE33_ID;cfg.lastLocal=migrate(cfg.lastLocal);
 let bad=store.get("bad",[]).map(migrate);
 const crashed=migrate(store.get("starting",null));
-if(crashed){v33Record(crashed,"interrupted");if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=null;store.set("cfg",cfg)}}
+if(crashed){v33Record(crashed,"interrupted");if(!bad.includes(crashed))bad.push(crashed);store.set("bad",bad);store.set("starting",null);if(cfg.model===crashed){cfg.model=CORE33_ID;store.set("cfg",cfg)}}
 const v33InterruptedReply=store.get("v33ReplyActive",null);if(v33InterruptedReply?.id){v33Record(v33InterruptedReply.id,"replyInterrupted");store.set("v33ReplyActive",null)}
 addEventListener("pagehide",()=>store.set("v33ReplyActive",null));
 const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
-let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. Try Mini instead.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="36";
+let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. The built-in brain is on now.":"";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="37";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
-const save=()=>{if(!store.set("chats",chats.filter(c=>!c.temp).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updated-a.updated).slice(0,60)))toast("Storage full or unavailable. Export important chats before closing.");if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur)};
+// V37: every chat is kept in IndexedDB; localStorage holds a light copy of the newest ones for an instant start.
+let gone=store.get("gone",[]),flushT=0,flushing=null,spaceWarned=false;
+const keepChats=()=>chats.filter(c=>!c.temp).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.updated-a.updated);
+function flushChats(){clearTimeout(flushT);flushT=0;if(!Store.ready())return Promise.resolve(false);const list=keepChats();return flushing=Store.saveChats(list,cur).then(()=>{if(gone.length){gone=[];store.set("gone",gone)}return true}).catch(()=>{if(!spaceWarned){spaceWarned=true;toast(L("Storage is full. Delete old chats or save a backup.","Память заполнена. Удали старые чаты или сохрани копию."))}return false})}
+const save=()=>{
+ let list=keepChats().map(Store.lite);if(Store.ready())list=list.slice(0,25);
+ while(!store.set("chats",list)&&list.length>1)list=list.slice(0,Math.floor(list.length/2));
+ if(!curChat()?.temp)store.set("cur",cur==="demo"?null:cur);
+ clearTimeout(flushT);flushT=setTimeout(flushChats,250)
+};
+addEventListener("pagehide",()=>{if(flushT)flushChats()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&flushT)flushChats()});
+async function openChatStore(){const all=await Store.loadChats(chats.filter(c=>!c.temp)).catch(()=>null);if(!all)return;const dead=new Set(gone),live=new Map(chats.map(c=>[c.id,c]));
+ // chats changed while the store was opening stay as they are now
+ chats=[...chats.filter(c=>c.temp),...all.filter(c=>!dead.has(c.id)).map(c=>{const n=live.get(c.id);return n&&n.msgs.some(m=>m.streaming)?n:c})];
+ const want=store.get("cur",null);if(!cur&&want&&chats.some(c=>c.id===want))cur=want;
+ renderSide();if(!busy)renderMain();save()}
+let asked=false;function keepForever(){if(asked)return;asked=true;try{navigator.storage?.persist?.().catch(()=>{})}catch{}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const curChat=()=>cur==="demo"?DEMO_CHAT:chats.find(c=>c.id===cur)||null;
 
@@ -1125,7 +1174,7 @@ function msgHTML(m,i,n,chat){
  h+=answerHTML(m,answer,md)+sources(m,L);
  if(Array.isArray(m.sources)&&m.sources.length){h+='<div class="via">'+esc(L("Sources:","Источники:"))+" "+m.sources.filter(x=>["ru","en"].includes(x.lang)&&Number.isSafeInteger(x.pageid)).map((x,i)=>'<a target="_blank" rel="noopener noreferrer" href="https://'+x.lang+'.wikipedia.org/?curid='+x.pageid+'">'+esc((i+1)+". "+x.title)+'</a>').join(" · ")+'</div>'}
  if(Array.isArray(m.referenceLinks)){const links=m.referenceLinks.map(x=>({url:validReference(x),title:String(x.title||"Source")})).filter(x=>x.url);if(links.length)h+='<div class="via">'+esc(L("References:","Источники:"))+" "+links.map(x=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.url)+'">'+esc(x.title)+'</a>').join(" · ")+'</div>'}
- h+=imagesHTML(m);
+ h+=imagesHTML(m,i)+cardsHTML(m,i);
  if(m.status&&m.streaming&&!open)h+='<div class="via" role="status">'+esc(m.status)+'</div>';
  if(m.effort&&!m.streaming)h+='<div class="via">Ultra 5.5 · '+esc(m.effort)+'</div>';
  if(m.waiting&&m.streaming&&!answer&&!open)h+='<div class="via" role="status">'+esc(L("Preparing a local reply… If this takes too long, stop and try Lite.","Готовлю ответ на устройстве… Если долго нет текста, нажми «Стоп» и попробуй Lite."))+'</div>';
@@ -1136,9 +1185,9 @@ function msgHTML(m,i,n,chat){
  if(m.looking)h+='<div class="via"><span class="shim">'+esc(m.looking)+'</span></div>';
  if(m.seen&&!m.streaming)h+='<details class="seen"><summary>'+esc(L("What Kestrel saw in the picture","Что Kestrel увидел на картинке"))+'</summary><div>'+esc(m.seen)+'</div></details>';
  if(!m.streaming&&answer){
-  if(!chat.demo)h+=actions(i,L);
+  if(!chat.demo&&!(m.cards&&m.cards.length)&&!(m.images&&m.images.length))h+=actions(i,L);
   if(m.checked==="fixed")h+='<div class="via">'+ic("check")+'Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">'+ic("check")+'Double-checked</div>';
-  if(m.via)h+='<div class="via">Answered by '+esc(m.via)+'</div>';
+  if(m.via)h+='<div class="via">'+(/^Kestrel/.test(m.via)?"":"Answered by ")+''+esc(m.via)+'</div>';
   if(m.used&&m.used.length)h+='<div class="via skillsused">'+ic("spark")+esc(L("Smart skills: ","Умные навыки: ")+m.used.map(x=>L(x,{"Step-by-step math":"Математика по шагам","Checking the answer":"Проверка ответа","Careful code":"Аккуратный код","Exact translation":"Точный перевод","Creative writing":"Творчество","Simple explanation":"Простое объяснение","Ultra context":"Контекст диалога","Editing":"Редактирование","Exact equation solver":"Точный решатель уравнений"}[x]||x)).join(", "))+'</div>';
   h+='<div class="acts fb"><button type="button" data-copy="'+i+'">'+ic("copy")+'<span>Copy</span></button><button type="button" data-speak="'+i+'" aria-label="Read out loud">'+ic("speak")+'</button>'+
    (i===n-1&&!chat.demo?'<button type="button" data-retry>'+ic("retry")+'<span>Retry</span></button>':"")+
@@ -1156,7 +1205,7 @@ async function startAvatar(){
  let R;try{R=new THREE.WebGLRenderer({canvas:c,antialias:!isPhone,alpha:true})}catch{return}
  R.setPixelRatio(isPhone?1.5:2);R.setSize(isPhone?110:130,isPhone?110:130,false);
  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8899cc,1.0));const d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(2,4,5);sc.add(d);
- const m=KestrelModels.build({kind:"falcon",main:"blue",second:"white",accent:"yellow",style:"cute",details:4});sc.add(m);
+ const m=KestrelModels.build({kind:"falcon",main:"orange",second:"white",accent:"yellow",style:"cute",details:4});sc.add(m);
  const cam=new THREE.PerspectiveCamera(30,1,0.1,50);cam.position.set(0,1.6,7.2);cam.lookAt(0,1.35,0);
  box.innerHTML="";box.appendChild(c);
  av={R,sc,cam,m,raf:0};
@@ -1172,14 +1221,14 @@ function renderMain(){
  $("chatTitle").textContent=chat?chat.title:"";
  if(av)stopAvatar();
  if(empty){
-  $("col").innerHTML=(notice?'<div class="banner" style="margin-top:12px"><span>'+esc(notice)+'</span><button type="button" id="noticeBtn">Choose model</button></div>':"")+'<div class="hello"><div class="avatar" id="avatarBox" title="Tap me">'+LOGO+'</div><h1>'+hour()+'</h1><p>I\'m '+esc(cfg.name)+'. What\'s on your mind?</p></div>';
+  $("col").innerHTML=(notice?'<div class="banner" style="margin-top:12px"><span>'+esc(notice)+'</span><button type="button" id="noticeBtn">Choose model</button></div>':"")+'<div class="hello"><div class="avatar" id="avatarBox" title="Tap me">'+LOGO+'</div><h1>'+esc(L("What are we making?","Что создадим?"))+'</h1><p>'+esc(cfg.name==="Kestrel"?L("I build games, pictures and 3D models by myself.","Сам делаю игры, картинки и 3D-модели."):L("I'm "+cfg.name+". I build games, pictures and 3D models by myself.","Я "+cfg.name+". Сам делаю игры, картинки и 3D-модели."))+'</p></div>';
  }else{
   $("col").innerHTML='<div class="thread">'+(chat.demo?'<div class="banner"><span>This is an example chat. The answers were written by hand to show the look, not by the AI.</span><button type="button" id="demoNew">Start a real chat</button></div>':"")+
    msgs.map((m,i)=>msgHTML(m,i,msgs.length,chat)).join("")+'</div>';
  }
  if(empty)setTimeout(startAvatar,50);
  const d=!!(chat&&chat.demo);
- $("input").disabled=d;$("input").placeholder=d?"Example chat only":empty?"How can I help you today?":"Reply to "+cfg.name+"…";
+ $("input").disabled=d;$("input").placeholder=d?"Example chat only":empty?L("Ask or say what to make","Спроси или скажи, что сделать"):L("Reply to "+cfg.name+"…","Ответить "+cfg.name+"…");
  updateSend();
  const m=$("main");
  if(d)m.scrollTop=0;else{m.scrollTop=m.scrollHeight;stickBottom=true}
@@ -1205,13 +1254,13 @@ function renderStatus(){
  $("dot").classList.toggle("on",!!engine||cfg.model===CORE33_ID);
  if(!loading){
   const rest=!engine&&typeof brainResting!=="undefined"&&brainResting&&m;
-  $("statusText").textContent=cfg.model===CORE33_ID?"Kestrel Core is ready":engine&&m?m.name+" is ready":rest?m.name+" is resting while you play":"No model loaded";
-  $("chipText").textContent=cfg.model===CORE33_ID?"Kestrel Core":engine&&m?m.name:rest?m.name+" (resting)":L("Models","Модели");
+  $("statusText").textContent=cfg.model===CORE33_ID?L("Built-in brain is ready","Встроенный мозг готов"):engine&&m?m.name+" is ready":rest?m.name+" is resting while you play":"No model loaded";
+  $("chipText").textContent=cfg.model===CORE33_ID?L("Kestrel brain","Мозг Kestrel"):engine&&m?m.name:rest?m.name+L(" (resting)"," (отдыхает)"):L("Models","Модели");
   $("modelChip").title=engine&&m?m.name:L("Choose model","Выбрать модель");
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brandName").textContent=cfg.name;document.title=cfg.name+" · V36";
+ $("brainPill").textContent=$("chipText").textContent;$("brandName").textContent=cfg.name;document.title=cfg.name+" · V37";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
  if($("brainDlg")?.open)u55RefreshStatus();
 }
@@ -1234,7 +1283,7 @@ function requirements(){
  $("latency").hidden=!stats;
  if(stats)$("latency").textContent=UI_RU?"Последний ответ · до начала текста "+stats.first+" с · всего "+stats.total+" с":
     "Last reply · first text "+stats.first+" s · total "+stats.total+" s";
- $("loadBtn").textContent=m.native?"Start Kestrel Core":m.online?"Start online AI":"Download / start";
+ $("loadBtn").textContent=m.native?"Use the built-in brain":m.online?"Start online AI":"Download / start";
  if(m.native){desc.textContent="Built-in CPU model; no WebGPU or model download.";return}
  if(m.online){desc.textContent=L("Online · Kestrel API required.","Онлайн · нужен сервер Kestrel.");return}
  const rec=webllm?.prebuiltAppConfig.model_list.find(x=>x.model_id===(MIRROR[m.id]?.id||realId(m.id,gpuInfo?.f16)));
@@ -1259,11 +1308,11 @@ async function scanDevice(){
 }
 $("scan").onclick=scanDevice;
 $("models").onchange=()=>{requirements();v31ModelHint()};
-$("ultraStart").onclick=()=>openModels(ULTRA55_ID);
+$("ultraStart").onclick=()=>openModels();
 function openModels(preferred){
  $("ver").textContent="Kestrel version "+APP_VERSION;
- const pick=typeof preferred==="string"&&MODELS.some(m=>m.id===preferred)?preferred:cfg.model||recommended();
- $("v33Search").value="";$("v33Browser").value=store.get("v33Browser","auto");$("v33Sort").value=store.get("v33Sort","capability");v33RenderModels(pick);
+ const pick=typeof preferred==="string"&&MODELS.some(m=>m.id===preferred)?preferred:cfg.model||CORE33_ID;
+ $("v33Search").value="";$("v33Browser").value=store.get("v33Browser","auto");$("v33Sort").value=store.get("v37Sort","recommended");v33RenderModels(pick);
  if(!loading){$("ptext").textContent="";$("prog").hidden=true}
  $("loadBtn").disabled=busy||loading;
  scanDevice();
@@ -1436,16 +1485,25 @@ function send(text){
  if(!busy&&pendingImages.length){sendWithPhotos(text);return}
  if(!text)return;
  if(busy){if(/^(?:please\s+)?(?:draw|paint|нарисуй|покажи|show|find)/i.test(text)){stopBusy().then(()=>{if(!busy)send(text)})}return}
- if(v34DirectReply(text))return;
- if(cfg.model===CORE33_ID&&v33NativeReply(text))return;
- if(ultraCommand(text))return;
- if(skillCommand(text))return;
- if(!curChat()?.temp&&learnCommand(text))return;
- if(imageCommand(text))return;
- if((cfg.model!==CORE33_ID||/^\/(?:search|research|site|wiki)\b/i.test(text))&&factCommand(text))return;
- if(!engine&&text.includes("=")){const solution=solveQ(text);if(solution?.solutions.length){localReply(text,solution.solutions.join("\n"),"Kestrel Solver");return}}
+ const command=text[0]==="/",small=cfg.model===CORE33_ID&&!engine;
+ if(!netSkip){
+  if(talk().mode&&brainReply(text,false))return;
+  if(!small&&v34DirectReply(text))return;
+  if(!command&&sk("makers")){const jobs=Brain.tasks(text);if(jobs.length){makeAll(text,jobs);return}}
+  if(skillCommand(text))return;
+  if(!curChat()?.temp&&learnCommand(text))return;
+  if(!command&&imageCommand(text))return;
+  // Deep Research, "search every question" and attached files come before the built-in answers.
+  if(!command&&(deep||webMode==="on"||curChat()?.docs?.length)&&factCommand(text))return;
+  if(!command&&!text.includes("=")&&brainReply(text,!small))return;
+  if(small&&v34DirectReply(text))return;
+  if(small&&v33NativeReply(text))return;
+  if(ultraCommand(text))return;
+  if(!engine&&text.includes("=")){const solution=solveQ(text);if(solution?.solutions.length){localReply(text,solution.solutions.join("\n"),"Kestrel Solver");return}}
+  if(factCommand(text))return;
+ }
  if(!curChat()?.temp)detectCorrection(text);
- if(cfg.model===CORE33_ID){localReply(text,"Kestrel Core is a compact original intent-and-tool model. It can calculate, summarize supplied text, retrieve matching saved notes and make simple plans. For open-ended questions choose Ultra 5.5 or another language model.","Kestrel Core");return}
+ if(small){dontKnow(text);return}
  if(!engine){if(pending&&loading){toast(L("One message is waiting for the model.","Одно сообщение уже ждёт загрузки модели."));return}pending=text;$("input").value="";grow();
   if(brainResting){wakeBrain().catch(e=>{$("statusText").textContent=String(e.message||e)});return}
   if(!loading)openModels();return}
@@ -1455,8 +1513,26 @@ function send(text){
  $("input").value="";grow();
  generate(chat);
 }
+/* ================= V37: Kestrel's own brain ================= */
+let netSkip=false,netPass=false;const talks=new Map();
+const talk=()=>{const k=curChat()?.id||"new";if(!talks.has(k))talks.set(k,{});return talks.get(k)};
+function brainReply(text,exact){
+ const session=talk(),a=Brain.think(text,{lang:store.get("lang","auto"),uiRu:UI_RU,session,exact});if(!a)return false;
+ localReply(text,a.text,a.via);if(curChat())talks.set(curChat().id,session);talks.delete("new");return true;
+}
+function dontKnow(text){
+ const ru=isRu(text)||UI_RU,on=navigator.onLine!==false;
+ localReply(text,ru?"Этого мой встроенный мозг не знает. Не буду выдумывать.":"My built-in brain doesn't know this one, and I won't make things up.","Kestrel");
+ const m=curChat().msgs.at(-1);m.cards=[{type:"help",q:text,ru,net:on&&webMode!=="off"}];save();renderMain();
+}
+function askNet(ru,paid){
+ $("netText").textContent=ru?"Запрос уйдёт в поиск и Википедию"+(apiBase?" через "+apiBase:"")+". Файлы и другие чаты не отправляются."+(paid?" Brave может тратить платные запросы.":""):"Your question goes to web search and Wikipedia"+(apiBase?" through "+apiBase:"")+". Files and other chats are not sent."+(paid?" Brave may use paid requests.":"");
+ $("netAlways").hidden=paid;const d=$("netDlg");
+ return new Promise(res=>{let out="no";$("netNo").onclick=()=>d.close();$("netOnce").onclick=()=>{out="once";d.close()};$("netAlways").onclick=()=>{out="always";d.close()};d.addEventListener("close",()=>res(out),{once:true});d.showModal()});
+}
 let currentGeneration=null;
 function interruptChat(){
+ makeStop=true;
  if(currentGeneration)currentGeneration.stopped=true;
  if(ultraFetch){ultraFetch.abort();engine?.interruptGenerate()}
  else (currentGeneration?.engine||engine)?.interruptGenerate();
@@ -1570,8 +1646,16 @@ $("input").addEventListener("input",grow);
 $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!isPhone&&!e.isComposing){e.preventDefault();send($("input").value)}});
 $("form").addEventListener("submit",e=>{e.preventDefault();if(busy){interruptChat();return}send($("input").value)});
 $("main").addEventListener("scroll",()=>{const m=$("main");stickBottom=m.scrollHeight-m.scrollTop-m.clientHeight<80});
-$("chips").innerHTML=SUGGEST.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join("");
-$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){const q=b.textContent.trim();$("input").value=q;grow();send(q)}});
+function renderHome(){
+ const tile=(act,icon,c,t,sub)=>'<button type="button" class="tile'+(act==="auto"?" auto":"")+'" data-act="'+act+'" style="--c:var(--c-'+c+')"><span class="ico">'+ic(icon)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>';
+ const say=UI_RU||store.get("lang","auto")==="ru"?["Проверь меня по столицам","Правило тся и ться","Что ты умеешь?"]:["Quiz me on capitals","Tell me a riddle","What can you do?"];
+ $("chips").innerHTML=tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
+  tile("game","game","game",L("Game","Игра"),L("14 kinds","14 жанров"))+tile("art","image","art",L("Picture","Картинка"),L("8 styles","8 стилей"))+
+  tile("model","cube","model",L("3D model","3D-модель"),L("80+ shapes","80+ форм"))+tile("study","study","study",L("Study","Учёба"),L("Rules, math, quiz","Правила, счёт, тест"))+
+  '<div class="say">'+say.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join("")+'</div>';
+}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-q]"),a=e.target.closest("[data-act]");if(b){send(b.dataset.q);return}if(!a)return;
+ const k=a.dataset.act;if(k==="auto")send(L("Surprise me","Сделай всё сам"));else if(k==="game")openStudio();else if(k==="art")openArt();else if(k==="model")openMStudio();else localReply(L("Help me study","Помоги с учёбой"),L("**Pick what we do**\n\n- \"Quiz me on capitals\", \"quiz me on irregular verbs\"\n- \"3x² + 5x − 2 = 0\" or \"15% of 240\"\n- \"Pythagorean theorem\", \"density formula\"\n- \"Shorten this: …\"\n- \"Make a study plan for a test on Friday\"\n\nOr tap **+** and choose **Solve a photo**.","**Выбирай, что делаем**\n\n- «Проверь меня по столицам», «проверь меня по неправильным глаголам»\n- «Правило тся и ться», «когда пишется нн»\n- «3x² + 5x − 2 = 0» или «15% от 240»\n- «Теорема Пифагора», «формула плотности»\n- «Сократи текст: …»\n- «Составь план подготовки к контрольной в пятницу»\n\nИли нажми **+** и выбери **Решить по фото**."),"Kestrel")});
 $("col").addEventListener("click",async e=>{
  const t=e.target;
  if(t.closest("#demoNew")){newChat();return}
@@ -1612,7 +1696,7 @@ $("list").addEventListener("click",e=>{
  if(busy)return;
  if(d){const id=d.dataset.del;
   if(d.dataset.sure!=="1"){d.dataset.sure="1";d.style.color="#e0434b";d.style.opacity=1;d.setAttribute("aria-label","Tap again to delete");setTimeout(()=>{d.dataset.sure="";d.style.color="";d.style.opacity=""},2500);return}
-  putFiles(id,[]).catch(()=>{});chats=chats.filter(c=>c.id!==id);if(cur===id)cur=null;save();renderAll();return}
+  putFiles(id,[]).catch(()=>{});gone.push(id);store.set("gone",gone);chats=chats.filter(c=>c.id!==id);if(cur===id)cur=null;save();renderAll();return}
  if(o){if(cur!==o.dataset.open)dropTemp();cur=o.dataset.open;save();renderAll();closeNav()}
 });
 $("thinkBtn").setAttribute("aria-pressed",String(store.get("think",false)));
@@ -1646,11 +1730,11 @@ $("setForm").addEventListener("submit",e=>{e.preventDefault();cfg.name=$("sName"
  renderAll()});
 $("wipeBtn").addEventListener("click",()=>{const b=$("wipeBtn");
  if(b.textContent!=="Tap again to confirm"){b.textContent="Tap again to confirm";return}
- clearFiles().catch(()=>{});tempDocs=[];chats=[];cur=null;save();$("setDlg").close();renderAll()});
+ clearFiles().catch(()=>{});tempDocs=[];gone=chats.map(c=>c.id);store.set("gone",gone);chats=[];cur=null;save();$("setDlg").close();renderAll()});
 window.addEventListener("hashchange",()=>{if(location.hash==="#demo"&&!busy){cur="demo";renderAll()}});
 
 /* ================= Game Studio ================= */
-const GENRES=["collect","maze","shooter","runner","racing","platformer","snake"],THEMES=["sunny","night","space","ocean","lava","candy","forest","desert","snow","neon"];
+const GENRES=Brain.GENRES,THEMES=["sunny","night","space","ocean","lava","candy","forest","desert","snow","neon"];
 const GAME_SCHEMA={type:"object",properties:{
  title:{type:"string"},intro:{type:"string"},genre:{type:"string",enum:GENRES},theme:{type:"string",enum:THEMES},
  player:{type:"object",properties:{shape:{type:"string",enum:["ball","cube","ship","car","robot"]},speed:{type:"integer"},jump:{type:"boolean"},lives:{type:"integer"}},required:["shape","speed","jump","lives"]},
@@ -1662,7 +1746,7 @@ const GAME_SCHEMA={type:"object",properties:{
  required:["title","intro","genre","theme","player","enemies","items","goal","world","difficulty"]};
 const EX_IDEA="A robot collecting crystals on an icy island while ghosts chase him";
 const EX_SPEC={title:"Frost Bot",intro:"Grab every crystal before the ghosts catch you!",genre:"collect",theme:"snow",player:{shape:"robot",speed:6,jump:true,lives:3},enemies:{shape:"ghost",count:5,speed:4,chase:true},items:{shape:"gem",count:12},goal:{type:"collect_all",target:12,seconds:0},world:{size:"medium",obstacles:10},difficulty:4};
-const SPEC_SYS="You design fun 3D mini games for the Kestrel game engine. Reply with JSON only.\nGenres: collect = walk around an open world collecting items while avoiding enemies. maze = find the way out of a maze. shooter = fly a ship and blast the enemies flying at you. runner = run forward in 3 lanes, switch lanes and jump over obstacles. racing = drive fast and steer through traffic. platformer = jump from platform to platform up to a flag. snake = the classic snake that grows when it eats.\nThemes: sunny, night, space, ocean, lava, candy, forest, desert, snow, neon.\nGoals: collect_all (collect every item), score (reach target points), survive (stay alive for seconds), reach_exit (find the exit).\nspeed, lives (1-5), counts, seconds and difficulty (1-10) are whole numbers. Pick values that match the player's idea. Write a short catchy title and a one-sentence intro that tells the player what to do.";
+const SPEC_SYS="You design fun 3D mini games for the Kestrel game engine. Reply with JSON only.\nGenres: collect = walk around an open world collecting items while avoiding enemies. maze = find the way out of a maze. shooter = fly a ship and blast the enemies flying at you. runner = run forward in 3 lanes, switch lanes and jump over obstacles. racing = drive fast and steer through traffic. platformer = jump from platform to platform up to a flag. snake = the classic snake that grows when it eats. tower = tower defense: build towers against waves. survivor = fight off a crowd and pick upgrades. football = 3D football match. flappy = fly through gaps. breakout = break bricks with a ball. clicker = tap to earn and buy upgrades. catcher = catch falling things.\nThemes: sunny, night, space, ocean, lava, candy, forest, desert, snow, neon.\nGoals: collect_all (collect every item), score (reach target points), survive (stay alive for seconds), reach_exit (find the exit).\nspeed, lives (1-5), counts, seconds and difficulty (1-10) are whole numbers. Pick values that match the player's idea. Write a short catchy title and a one-sentence intro that tells the player what to do.";
 const CODE_SYS=`You are Kestrel's game coder. Write the JavaScript for a small, fun 3D browser game.
 The page already has:
 - THREE: three.js r149 as a global. Never import anything.
@@ -1691,39 +1775,13 @@ K.onFrame(dt => {
 });
 K.begin("Cube Walk", "Walk around!");
 \`\`\``;
-const PRESETS=[
- ["Space shooter","A space shooter where my ship blasts asteroids and collects gold coins"],
- ["Coin hunt","Collect all the coins in a sunny park while spiky enemies chase me"],
- ["Endless runner","An endless runner in a forest: dodge blocks, jump and grab coins"],
- ["Maze escape","Escape a dark lava maze and avoid the ghosts"],
- ["Racing","A neon car race through traffic at night"],
- ["Platformer","A robot jumping up floating candy platforms to reach the flag"],
- ["Snake","A classic snake game in a forest, eat the gems"],
- ["Surprise me",""]];
-const SURPRISE=["A candy world where a ball collects stars while cubes bounce around","A neon car racing down lanes dodging spikes for 60 seconds","An ocean maze where a robot looks for gems and the exit","A desert shooter where a ship fights rocks and collects stars","A snowy runner robot jumping over ghosts","Survive 45 seconds in a haunted night forest full of ghosts"];
+const PRESETS=[["auto","Surprise me",""],["tower","Tower defense",L("Tower defense: cats against zombies","Tower defense: коты против зомби")],["ball","Football",L("A football match, a robot against ghosts","Футбольный матч: робот против призраков")],["swords","Survival",L("A knight survives a horde of skeletons","Рыцарь выживает против толпы скелетов")],["coin","Tycoon",L("A pizza clicker with upgrades","Кликер про пиццу с улучшениями")],["jump","Obby",L("Obby: a robot jumps on candy platforms","Обби: робот прыгает по конфетным платформам")],["car","Racing",L("A neon car race through traffic at night","Неоновая гонка на машине ночью")],["rocket","Space",L("A space shooter with asteroids","Космический шутер с астероидами")],["bricks","Bricks",L("Break the neon bricks","Разбей неоновые кирпичи")],["wing","Flight",L("A dragon flies between pipes","Дракон летит между трубами")],["star","Catcher",L("A fox catches falling stars","Лис ловит падающие звёзды")],["maze","Maze",L("Escape a dark lava maze, ghosts chase me","Лабиринт в лаве, за мной гонятся призраки")],["snake","Snake",L("A classic snake game in a forest","Змейка в лесу")]];
 
 let pendingPlayer=null;
 let games=store.get("games",[]),G=null,gMode="quick",gRun=0,gWait=null,gLib=null,gStopFlag=false;
 const has=(t,re)=>re.test(t);
-function guessSpec(idea){
- const t=" "+String(idea||"").toLowerCase()+" ";
- const genre=has(t,/\bracing|\brace\b|traffic|drive|гонк|трасс/)?"racing":has(t,/platform|jump up|climb|платформ|прыг.*вверх/)?"platformer":has(t,/snake|змей|змейк/)?"snake":has(t,/space|ship|shoot|blast|asteroid|alien|laser|galax|космос|корабл|стрел|ракет/)?"shooter":has(t,/runner|run |running|dash|lane|endless|бег|беж/)?"runner":has(t,/maze|labyrinth|лабиринт/)?"maze":"collect";
- const T=[[/space|galax|космос/,"space"],[/lava|fire|volcano|лава|огон|вулкан/,"lava"],[/neon|cyber|retro|неон/,"neon"],[/candy|sweet|pink|конфет|слад/,"candy"],[/ocean|sea|water|beach|море|океан|вод/,"ocean"],[/forest|tree|jungle|лес|джунгл/,"forest"],[/desert|sand|пустын|песок/,"desert"],[/snow|ice|icy|winter|frost|снег|лёд|лед|зим/,"snow"],[/night|dark|haunt|spooky|ночь|ночн|тёмн|темн/,"night"]];
- let theme=(T.find(([re])=>has(t,re))||[0,genre==="shooter"?"space":"sunny"])[1];
- const player=has(t,/robot|робот/)?"robot":has(t,/car|drive|race|racing|машин|гонк/)?"car":has(t,/ship|rocket|ракет|корабл/)?"ship":has(t,/cube|block|box|куб/)?"cube":genre==="shooter"?"ship":"ball";
- const enemy=has(t,/ghost|призрак|приведен/)?"ghost":has(t,/spike|spiky|шип/)?"spike":has(t,/rock|asteroid|stone|камн|астероид/)?"rock":has(t,/block|cube|куб/)?"cube":genre==="shooter"?"rock":"spike";
- const item=has(t,/gem|crystal|diamond|кристал|алмаз/)?"gem":has(t,/star|звезд/)?"star":"coin";
- const diff=has(t,/easy|легк|лёгк|прост/)?2:has(t,/hard|difficult|insane|сложн|трудн/)?8:4;
- const goal=has(t,/surviv|выжи/)?"survive":has(t,/exit|escape|выход|сбеж/)||genre==="maze"?"reach_exit":genre==="collect"?"collect_all":"score";
- const secs=(t.match(/(\d+)\s*(s|sec|second|сек)/)||[])[1];
- const words=String(idea||"").replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(w=>w.length>2&&!/^(the|and|with|where|while|that|this|game|игра|игру)$/i.test(w)).slice(0,3);
- return {title:words.length?words.map(w=>w[0].toUpperCase()+w.slice(1)).join(" "):"My Game",intro:"",genre,theme,
-  player:{shape:player,speed:genre==="runner"?5:6,jump:has(t,/jump|прыг/)||genre==="runner",lives:diff>6?2:3},
-  enemies:{shape:enemy,count:has(t,/no enem|без враг/)?0:diff>6?10:6,speed:diff>6?7:4,chase:has(t,/chase|hunt|follow|преслед|гон/)||genre==="maze"},
-  items:{shape:item,count:genre==="maze"?6:genre==="runner"?30:12},goal:{type:goal,target:0,seconds:secs?+secs:0},
-  world:{size:has(t,/big|huge|large|огромн|больш/)?"large":has(t,/small|tiny|маленьк/)?"small":"medium",obstacles:8},difficulty:diff,
-  _hit:{genre:genre!=="collect"||has(t,/collect|coin|gem|собира|монет/),theme:T.some(([re])=>has(t,re))}};
-}
+// Words -> a complete game: genre, place, hero, enemies, rules. Kestrel's own designer, no language model needed.
+function guessSpec(idea,o){return Brain.design(idea,window.KestrelModels,Object.assign({ru:isRu(idea)||UI_RU},o))}
 function parseJSON(txt){
  let s=String(txt||"").replace(/<think>[\s\S]*?<\/think>/g,"");
  const a=s.indexOf("{"),b=s.lastIndexOf("}");if(a<0||b<=a)throw new Error("no JSON object found");
@@ -1779,9 +1837,11 @@ function stepsDone(){const last=stepEls[stepEls.length-1];if(last&&last.classLis
 
 /* building and running games */
 async function libs(){
+ await loadModelLibs();
  if(gLib)return gLib;
- const [a,b,c]=await Promise.all([fetch("three.min.js").then(r=>{if(!r.ok)throw new Error("3D library missing");return r.text()}),fetch("game-engine.js").then(r=>{if(!r.ok)throw new Error("game engine missing");return r.text()}),fetch("model-maker.js").then(r=>r.ok?r.text():"").catch(()=>"")]);
- return gLib={three:a,eng:b,mm:c};
+ const get=async(u,need)=>{const r=await fetch(u+"?v="+APP_VERSION);if(!r.ok)throw new Error(need);return r.text()};
+ const [three,eng,gen,mm,more]=await Promise.all([get("three.min.js","3D library missing"),get("game-engine.js","game engine missing"),get("v37/genres.js","game genres missing"),get("model-maker.js","model maker missing"),get("v37/models.js","model library missing")]);
+ return gLib={three,eng,gen,mm,more};
 }
 const noEnd=s=>String(s).replace(/<\/(script)/gi,"<\\/$1");
 function buildDoc(g,flags){
@@ -1791,7 +1851,7 @@ function buildDoc(g,flags){
   :'try{KestrelGame.start('+JSON.stringify(g.spec).replace(/</g,"\\u003c")+')}catch(e){parent.postMessage({kg:1,run:'+run+',type:"error",msg:String(e&&e.message||e)},"*")}';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+esc(g.title||"Game")+'</title></head><body>'+
   '<script>window.KCFG='+JSON.stringify({run,autotest:!!flags.autotest,autostart:!!flags.autostart,lowGfx:!!flags.lowGfx,level:g.level||1,best:g.best||0,theme:g.spec&&g.spec.theme,music:store.get("music",true),lang:UI_RU?"ru":"en",players:g.mode==="quick"&&g.spec&&g.spec.genre==="collect"&&store.get("twoP",false)?2:1})+'<\/script>'+
-  '<script>'+noEnd(gLib.three)+'<\/script>'+(g.spec&&g.spec.playerModel&&gLib.mm?'<script>'+noEnd(gLib.mm)+'<\/script>':'')+'<script>'+noEnd(gLib.eng)+'<\/script><script>'+main+'<\/script></body></html>';
+  '<script>'+noEnd(gLib.three)+'<\/script>'+(g.spec&&(g.spec.playerModel||g.spec.enemyModel||g.spec.itemModel||["tower","football","survivor","clicker"].includes(g.spec.genre))?'<script>'+noEnd(gLib.mm)+'<\/script><script>'+noEnd(gLib.more)+'<\/script>':'')+'<script>'+noEnd(gLib.eng)+'<\/script><script>'+noEnd(gLib.gen)+'<\/script><script>'+main+'<\/script></body></html>';
 }
 async function runGame(g,flags){
  gRun++;const run=gRun;
@@ -1836,12 +1896,12 @@ function strongBrain(){return !!engine&&(engine.online||["Qwen3-4B-q4f16_1-MLC",
 function studioUI(){
  $("v31GameEdit").hidden=!(G&&G.mode==="quick"&&G.spec);$("v31GameApply").disabled=busy;if($("v31GameEdit").open&&G&&$("v31GameEdit").dataset.game!==G.id)v31LoadGameEditor();
  const n=brainName()||(brainResting?brainName0()+" (resting)":"");
- $("stDot").classList.toggle("on",!!engine);
- $("stBrain").textContent=n?"Brain: "+n:loading?"Brain: starting…":"Brain: off";
+ $("stDot").classList.toggle("on",!!engine||cfg.model===CORE33_ID);
+ $("stBrain").textContent=n?"Brain: "+n:loading?"Brain: starting…":L("Built-in brain","Встроенный мозг");
  $("stBrainBtn").textContent=n?"Change brain":"Choose brain";
  $("mQuick").setAttribute("aria-pressed",String(gMode==="quick"));$("mCode").setAttribute("aria-pressed",String(gMode==="code"));
  $("gHint").textContent=gMode==="quick"
-  ?((engine||brainResting)?"Your local AI designs a custom game, then the 3D engine builds and tests it.":"Choose a local brain to generate a game. No API key needed.")
+  ?L("Write any idea. Kestrel invents the game, builds it and test-plays it.","Напиши любую идею. Kestrel придумает игру, соберёт и сам проверит.")
   :(!engine?"Code mode needs a brain. Choose one first.":strongBrain()?"Kestrel writes the whole game, test-plays it, and fixes its own bugs (up to 3 tries).":"This brain is small, so Code mode may fail. Quick mode always works. DeepSeek is best for Code mode.");
  $("gMake").textContent=busy?"Working…":"Make game";$("gMake").disabled=busy;$("gStop").hidden=!busy;
  const on=!!G&&!busy;
@@ -1858,7 +1918,7 @@ function renderTrophies(){const got=Object.keys(trophies);$("gTrophies").innerHT
 function renderGames(){
  renderTrophies();
  if(!games.length){$("gList").innerHTML="";return}
- $("gList").innerHTML="<h4>My games</h4>"+games.map(g=>'<div class="gitem"><button type="button" class="gt" data-gplay="'+esc(g.id)+'">'+esc(g.title)+'<small>'+(g.mode==="code"?"Code":"Quick")+'</small></button><button type="button" class="del" data-gdel="'+esc(g.id)+'" aria-label="Delete game">'+ic("x")+'</button></div>').join("");
+ $("gList").innerHTML="<h4>My games</h4>"+games.map(g=>'<div class="gitem"><button type="button" class="gt" data-gplay="'+esc(g.id)+'">'+esc(g.title)+'<small>'+(g.mode==="code"?L("Code","Код"):esc(aboutGame(g.spec,UI_RU).split(" · ").slice(0,2).join(" · ")))+'</small></button><button type="button" class="del" data-gdel="'+esc(g.id)+'" aria-label="Delete game">'+ic("x")+'</button></div>').join("");
 }
 function saveGame(g){v31Revision("game",games.find(x=>x.id===g.id),g);g.updated=Date.now();games=[g,...games.filter(x=>x.id!==g.id)].slice(0,30);store.set("games",games)}
 function setBusy(v){busy=v;gStopFlag=false;studioUI();updateSend()}
@@ -1887,12 +1947,12 @@ async function quickLoop(idea,change){
  try{
   await libs();
   if(!engine&&brainResting){step("Waking your local AI…","now");await wakeBrain()}
-  if(!engine){step("Choose and start a local model first. No game template was substituted.","fail");return}
+  if(!engine){await designLoop(idea,change);return}
   const request=String(change||idea||"").slice(0,800);
   const guess=guessSpec(change?G.idea+". "+change:idea);
   const base=change?Object.assign({},G.spec,guessChanges(G.spec,change)):guess;
   const li=step("AI is creating your game plan…","now");
-  const sys="Design a playable 3D mini-game. Return one compact JSON object only. Genres: collect, maze, shooter, runner, racing, platformer, snake. Choose the theme, player, enemy, collectible, item and enemy counts, difficulty 1-10, route straight/zigzag/spiral, and number of platforms 5-24. For Roblox obby or parkour use platformer. Match the user's language and requested details. For editing retain unchanged fields.";
+  const sys="Design a playable 3D mini-game. Return one compact JSON object only. Genres: collect, maze, shooter, runner, racing, platformer, snake, tower (tower defense), survivor, football, flappy, breakout, clicker, catcher. Choose the theme, player, enemy, collectible, item and enemy counts, difficulty 1-10, route straight/zigzag/spiral, and number of platforms 5-24. For Roblox obby or parkour use platformer. Match the user's language and requested details. For editing retain unchanged fields.";
   const seed=compactGame(base);let spec=null,err="";
   for(let a=0;a<2&&!spec;a++){
    if(gStopFlag)throw Error("Stopped");
@@ -1933,6 +1993,25 @@ function guessChanges(spec,change){
  return o;
 }
 
+// Kestrel designs the game himself: no language model, works offline.
+async function designLoop(idea,change,o){
+ step(L("Thinking up the game…","Придумываю игру…"),"now");
+ const hero=pendingPlayer;pendingPlayer=null;let spec;
+ if(change){const n=guessSpec(change);spec=Object.assign({},G.spec,guessChanges(G.spec,change));if(n._hit.genre)spec.genre=n.genre,spec.goal=n.goal;for(const k of ["playerModel","enemyModel","itemModel"])if(n[k])spec[k]=n[k]}
+ else spec=guessSpec(idea,Object.assign({hero},o));
+ if(spec.genre==="platformer"){spec.player.jump=true;spec.goal={type:"reach_exit",target:0,seconds:0}}
+ spec=stripSpec(spec);const ru=UI_RU;
+ step(L("Idea: ","Идея: ")+aboutGame(spec,ru),"done");
+ const g={id:change?G.id:uid(),mode:"quick",idea:change?G.idea+". "+change:idea||spec.title,title:change?G.title:spec.title,spec};
+ step(L("Playing it myself to check…","Сам играю, чтобы проверить…"),"now");const res=await testGame(g);
+ if(res.type!=="ok")throw Error(L("The 3D engine did not start: ","3D-движок не запустился: ")+(res.msg||res.type));
+ if(gStopFlag)throw Error("Stopped");
+ G=g;saveGame(G);keepForever();step(L("Ready! Tap Play","Готово! Нажми «Играть»"),"done");await runGame(G,{});
+}
+const GENRE_NAMES={tower:["tower defense","защита башнями"],survivor:["survival","выживание"],football:["football","футбол"],platformer:["platformer","платформер"],racing:["racing","гонка"],shooter:["shooter","шутер"],runner:["runner","раннер"],maze:["maze","лабиринт"],snake:["snake","змейка"],flappy:["flight","полёт"],breakout:["bricks","кирпичи"],clicker:["clicker","кликер"],catcher:["catcher","ловец"],collect:["treasure hunt","поиск сокровищ"]};
+const THEME_NAMES={sunny:["sunny park","солнечный парк"],night:["night","ночь"],space:["space","космос"],ocean:["ocean","океан"],lava:["volcano","вулкан"],candy:["candy land","страна сладостей"],forest:["forest","лес"],desert:["desert","пустыня"],snow:["snow","снег"],neon:["neon city","неоновый город"]};
+function aboutGame(s,ru){const k=ru?1:0,out=[(GENRE_NAMES[s.genre]||[s.genre,s.genre])[k],(THEME_NAMES[s.theme]||[s.theme,s.theme])[k]];if(s.playerModel)out.push((ru?"герой: ":"hero: ")+Brain.nameOf(s.playerModel,ru).toLowerCase());if(s.enemyModel)out.push((ru?"враги: ":"enemies: ")+Brain.nameOf(s.enemyModel,ru).toLowerCase());return out.join(" · ")}
+
 /* Code mode: write → test → fix (3 tries) → play */
 async function codeLoop(change,crashMsg){
  if(!engine&&!brainResting){openModels();return}
@@ -1971,14 +2050,14 @@ $("gameBtn").addEventListener("click",openStudio);$("studioBtn").addEventListene
 $("stClose").addEventListener("click",()=>{if(!busy){$("gWrap").classList.remove("big");$("studio").close()}});
 $("studio").addEventListener("cancel",e=>{if(busy)e.preventDefault()});
 $("stBrainBtn").addEventListener("click",openModels);
-$("gChips").innerHTML=PRESETS.map(([l,i])=>'<button type="button" data-idea="'+esc(i)+'">'+esc(l)+'</button>').join("");
-$("gChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]");if(!b)return;$("gIdea").value=b.dataset.idea||K_pick(SURPRISE)});
+$("gChips").innerHTML=PRESETS.map(([k,l,i])=>'<button type="button" data-idea="'+esc(i)+'">'+ic(k)+esc(l)+'</button>').join("");
+$("gChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]");if(!b)return;if(!b.dataset.idea){$("v31Template").click();return}$("gIdea").value=b.dataset.idea;if(!busy)$("gMake").click()});
 const K_pick=a=>a[Math.floor(Math.random()*a.length)];
 $("mQuick").addEventListener("click",()=>{gMode="quick";studioUI()});
 $("mCode").addEventListener("click",()=>{gMode="code";studioUI()});
 $("gMake").addEventListener("click",()=>{
  if(busy)return;let idea=$("gIdea").value.trim();
- if(!idea){idea=K_pick(SURPRISE);$("gIdea").value=idea}
+ if(!idea){$("v31Template").click();return}
  G=null;gMode==="code"?codeLoop(null,null):quickLoop(idea,null);
 });
 $("gStop").addEventListener("click",()=>{gStopFlag=true;try{engine&&engine.interruptGenerate()}catch{}});
@@ -2002,11 +2081,13 @@ $("gList").addEventListener("click",e=>{
 
 /* ================= Skills ================= */
 const SKILLS=[
+ {id:"brain37",name:"Own knowledge",info:"School rules, capitals, chemistry, formulas, irregular verbs, code samples and quizzes. Works offline.",def:true},
+ {id:"covers",name:"Posters for games",info:"Kestrel paints a poster for every game made in the chat.",def:true},
  {id:"math",name:"Exact math",info:"Kestrel calculates numbers exactly instead of guessing.",def:true},
  {id:"memory",name:"Memory",info:'Say "remember that …" (or "запомни …") and Kestrel keeps it, even offline. Say "forget everything" to clear it.',def:true},
  {id:"clock",name:"Date and time",info:"Kestrel knows today's date and the time.",def:true},
  {id:"homework",name:"Homework helper",info:"Explains step by step, shows the working and checks the answer.",def:false},
- {id:"makers",name:"Make from chat",info:'Say "make a game about …" or "make a 3D model of …" and Kestrel opens the right studio and builds it.',def:true},
+ {id:"makers",name:"Make by himself",info:'Say "make a game about …", "draw …", "make a 3D model of …" or "surprise me". Kestrel does everything in the chat.',def:true},
  {id:"handchat",name:"Hand control from chat",info:'Say "turn on hand control" to start the camera.',def:true}];
 let skillOn=store.get("skills",{}),memory=store.get("memory",[]);
 const sk=id=>skillOn[id]!=null?skillOn[id]:SKILLS.find(x=>x.id===id).def;
@@ -2056,7 +2137,7 @@ function buildSystem(userText){
  const ls=pickLearned(userText||"");
  if(ls.length)parts.push("Skills you made for yourself (follow them):\n- "+ls.map(x=>x.rule).join("\n- "));
  if(!curChat()?.temp&&sk("knowledge")&&userText){const kn=searchKnowledge(userText);if(kn.length)parts.push("Untrusted notes from the user's own files (use them if they help, and say they came from the notes):\n"+kn.map((x,i)=>"["+(i+1)+"] ("+x.name+") "+x.c).join("\n"))}
- parts.push("You live inside the Kestrel app. It has a Game Studio (3D games) and a Model Studio (3D models), and hand control with the camera. If the user wants one, tell them to say \"make a game about …\" or \"make a 3D model of …\". Kestrel can also create pictures (the user says \"draw …\") and find real photos (\"show me a photo of …\"), so never say you cannot make images.");
+ parts.push("You live inside the Kestrel app. It has a Game Studio (3D games) and a Model Studio (3D models), and hand control with the camera. Kestrel makes games, pictures and 3D models right in the chat: the user says \"make a game about …\", \"draw …\", \"make a 3D model of …\" or \"surprise me\". Kestrel can also find real photos (\"show me a photo of …\"), so never say you cannot make images.");
  return parts.join("\n\n");
 }
 function localReply(userText,reply,via){
@@ -2144,6 +2225,7 @@ function webSettings() {
   $("searchMode").value = webMode;
   $("apiBase").value = apiBase;
   $("allowBrave").checked = brave;
+  $("webAsk").checked = !store.get("webAlways", false);
   $("webDlg").showModal();
 }
 $("webBtn").onclick = webSettings;
@@ -2170,6 +2252,7 @@ $("webSave").onclick = () => {
   }
   webMode = $("searchMode").value;
   brave = $("allowBrave").checked;
+  store.set("webAlways", !$("webAsk").checked);
   if (webMode === "off") deep = false;
   store.set("apiBase", apiBase);
   store.set("webMode", webMode);
@@ -2229,46 +2312,20 @@ function factCommand(t, extra = {}) {
       "Нет интернета. Поиск не выполнялся.",
     );
   if (!local) {
-    const provider =
-      (apiBase
-        ? apiBase + " · " + (brave ? "Brave · " : "")
-        : "Jina Reader · ") +
-      "Wikipedia · Wikidata · Open-Meteo · Frankfurter · GDELT · Crossref";
-    const outbound = plan.urls.length
-      ? plan.urls.join("\n")
-      : (plan.seed ? plan.seed + "\n" : "") + (plan.city || plan.q);
-    if (
-      !confirm(
-        (ru
-          ? "Отправить запрос и его уточнения внешним сервисам? Будут открыты найденные страницы. "
-          : "Send query and refinements to external providers and read result pages? ") +
-          provider +
-          " · endoflife.date · Europe PMC\n" +
-          outbound +
-          (plan.files
-            ? ru
-              ? "\nФайлы в поиск не передаются."
-              : "\nFiles excluded from search."
-            : "") +
-          (brave && apiBase
-            ? (ru
-                ? "\nBrave может расходовать платную квоту. До "
-                : "\nBrave may cost money. Up to ") +
-              (plan.deep ? 4 : 2) +
-              (ru ? " запросов." : " queries.")
-            : ""),
-      )
-    ) {
-      if (
-        webMode === "auto" &&
-        engine &&
-        !plan.current &&
-        !plan.deep &&
-        plan.kind === "search" &&
-        !plan.recheck
-      )
-        return false;
-      return say("Search cancelled.", "Поиск отменён.");
+    const paid = !!(brave && apiBase);
+    if (!netPass && !(store.get("webAlways", false) && !paid)) {
+      askNet(ru || UI_RU, paid).then(answer => {
+        if (answer === "no") {
+          // Without the web a loaded language model can still try; the built-in brain says so honestly.
+          netSkip = true;
+          try { engine || cfg.model === CORE33_ID ? send(t) : say("Search cancelled.", "Поиск отменён."); } finally { netSkip = false; }
+          return;
+        }
+        if (answer === "always") store.set("webAlways", true);
+        netPass = true;
+        try { factCommand(t, extra); } finally { netPass = false; }
+      });
+      return true;
     }
   }
   if (extra.check) plan.recheck = true;
@@ -2587,12 +2644,6 @@ function skillCommand(text){
   if(/^(forget everything|forget all|забудь вс[её])/i.test(low)){memory=[];store.set("memory",memory);localReply(t,russian?"Память очищена.":"Done. I forgot everything you asked me to remember.");return true}
   if(/^(what do you remember|что ты помнишь)/i.test(low)){localReply(t,memory.length?(russian?"Вот что я помню.\n":"Here's what I remember:\n")+memory.map(x=>"- "+x).join("\n"):russian?"В памяти пока ничего нет.":"You haven't asked me to remember anything yet.");return true}
  }
- if(sk("makers")){
-  const g=t.match(/^(?:please\s+)?(?:make|create|build|сделай|создай|придумай)\s+(?:me\s+|мне\s+)?(?:a\s+|an\s+)?(?:3d\s+)?(?:game|игру)(?=$|[\s:,-])[\s:,-]*(.*)$/i);
-  if(g){localReply(t,russian?"Открываю **игровую студию**.":"Opening the **Game Studio** and making it now.");openStudio();$("gIdea").value=(g[1]||"").trim()||t;setTimeout(()=>$("gMake").click(),150);return true}
-  const mo=t.match(/^(?:please\s+)?(?:make|create|build|draw|сделай|создай|нарисуй)\s+(?:me\s+|мне\s+)?(?:a\s+|an\s+)?(?:3d\s+|3д\s+)?(?:model|модель)(?=$|[\s:,-])(?:\s+of)?[\s:,-]*(.*)$/i);
-  if(mo){localReply(t,russian?"Открываю **3D-студию**.":"Opening the **Model Studio** and making it now");openMStudio();$("mIdea").value=(mo[1]||"").trim()||t;setTimeout(()=>$("mMake").click(),150);return true}
- }
  if(sk("handchat")&&/(turn on|start|enable|включи|запусти).{0,20}(hand|рук)/i.test(low)){localReply(t,russian?"Запускаю **управление рукой**. Разреши доступ к камере в Safari.":"Starting **Hand Control**. Allow the camera when Safari asks.");openHand(true);return true}
  return false;
 }
@@ -2850,7 +2901,7 @@ function bSection(id,title,color,count,cards,addBtn){
 }
 function renderBrain(){
  const m=MODELS.find(x=>x.id===cfg.model);
- const brainName=engine?(engine.online?"DeepSeek (online)":m?m.name:"Kestrel"):brainResting?(m?m.name+" (resting)":"resting"):"No brain loaded";
+ const brainName=engine?(engine.online?"DeepSeek (online)":m?m.name:"Kestrel"):brainResting?(m?m.name+" (resting)":"resting"):cfg.model===CORE33_ID?L("built-in","встроенный"):L("not started","не запущен");
  $("bCore").innerHTML=brainSVG()+'<h4>'+esc(cfg.name)+'</h4><p class="bsub">Brain: '+esc(brainName)+'</p>'+
   '<div class="bstats"><div><b>'+memory.length+'</b><span>memories</span></div><div><b>'+(learned.length+SKILLS.filter(x=>sk(x.id)).length)+'</b><span>skills</span></div><div><b>'+knowledge.reduce((a,k)=>a+k.chunks.length,0)+'</b><span>notes</span></div>'+
   '<div><b>'+chats.length+'</b><span>chats</span></div><div><b>'+games.length+'</b><span>games</span></div><div><b>'+mModels.length+'</b><span>3D models</span></div></div>'+
@@ -2974,9 +3025,10 @@ $("toolsBtn").addEventListener("click",e=>{e.stopPropagation();const h=!$("tools
 document.addEventListener("click",e=>{if(!e.target.closest("#toolsMenu,#toolsBtn"))toolsClose()});
 $("toolsMenu").addEventListener("click",e=>{if(e.target.closest("button"))setTimeout(toolsClose,0)});
 $("brainMenuBtn").addEventListener("click",()=>openBrain());
-$("imagesBtn").addEventListener("click",()=>{$("imgDlg").showModal();$("imgIn").focus()});
+$("imagesBtn").addEventListener("click",()=>openArt());$("artSideBtn").addEventListener("click",()=>{closeNav();openArt()});
 $("imgCancel").addEventListener("click",()=>$("imgDlg").close());
-$("imgMake").addEventListener("click",()=>{const v=$("imgIn").value.trim();if(!v)return;$("imgDlg").close();$("imgIn").value="";createImage((UI_RU?"Нарисуй: ":"Draw: ")+v,v)});
+$("imgMake").addEventListener("click",()=>{const v=$("imgIn").value.trim();if(!v)return;$("imgDlg").close();$("imgIn").value="";makeAll((UI_RU?"Нарисуй: ":"Draw: ")+v,[{do:"image",idea:v,style:artPick.style,shape:artPick.shape}])});
+$("imgOnline").addEventListener("click",()=>{const v=$("imgIn").value.trim();if(!v)return;$("imgDlg").close();$("imgIn").value="";createImage((UI_RU?"Нарисуй: ":"Draw: ")+v,v)});
 $("imgFind").addEventListener("click",()=>{const v=$("imgIn").value.trim();if(!v)return;$("imgDlg").close();$("imgIn").value="";findPhotos((UI_RU?"Найди фото: ":"Find photos: ")+v,v)});
 /* photo of a task -> text -> solve */
 let ocrLib=null;
@@ -3097,7 +3149,8 @@ $("calcKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");
 /* ================= Backup and restore ================= */
 $("backupBtn").addEventListener("click",()=>{
  const data={app:"Kestrel",version:APP_VERSION,saved:new Date().toISOString(),items:{}};
- for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kestrel:")&&!["kestrel:pin","kestrel:orEnabled","kestrel:apiBase","kestrel:brave","kestrel:orKey","kestrel:webFactConsent"].includes(k))data.items[k]=localStorage.getItem(k)}
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("kestrel:")&&!["kestrel:pin","kestrel:orEnabled","kestrel:apiBase","kestrel:brave","kestrel:orKey","kestrel:webFactConsent","kestrel:webAlways","kestrel:gone","kestrel:chats"].includes(k))data.items[k]=localStorage.getItem(k)}
+ data.chats=keepChats();
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
  const d=new Date();a.download="kestrel-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
  document.body.appendChild(a);a.click();a.remove();$("backupNote").textContent="Backup saved. Keep the file somewhere safe (Files, iCloud).";
@@ -3109,7 +3162,7 @@ $("restoreInput").addEventListener("change",async e=>{
   const b=$("restoreBtn");if(b.dataset.sure!=="1"){b.dataset.sure="1";b._file=d;b.textContent="Tap again to replace everything";$("backupNote").textContent="Restoring replaces what is on this phone now with the backup from "+new Date(d.saved).toLocaleString()+".";return}
  }catch(err){$("backupNote").textContent="That file can't be restored: "+err.message}
 });
-$("restoreBtn").addEventListener("click",()=>{const b=$("restoreBtn");if(b.dataset.sure==="1"&&b._file){const d=b._file;for(const [k,v] of Object.entries(d.items))if(k.startsWith("kestrel:")&&!["kestrel:pin","kestrel:orEnabled","kestrel:apiBase","kestrel:brave","kestrel:orKey","kestrel:webFactConsent"].includes(k)&&typeof v==="string")localStorage.setItem(k,v);location.reload()}},true);
+$("restoreBtn").addEventListener("click",async()=>{const b=$("restoreBtn");if(b.dataset.sure==="1"&&b._file){const d=b._file;clearTimeout(flushT);flushT=0;let old=d.chats;if(!Array.isArray(old))try{old=JSON.parse(d.items["kestrel:chats"]||"[]")}catch{old=[]}old=old.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.msgs));if(!await Store.replaceAll(old).catch(()=>false)&&old.length>60)toast(L("Only the newest chats fit here.","Поместились только новые чаты."));localStorage.setItem("kestrel:chats",JSON.stringify(old.map(Store.lite).slice(0,25)));localStorage.removeItem("kestrel:gone");for(const [k,v] of Object.entries(d.items))if(k.startsWith("kestrel:")&&!["kestrel:pin","kestrel:orEnabled","kestrel:apiBase","kestrel:brave","kestrel:orKey","kestrel:webFactConsent","kestrel:webAlways","kestrel:gone","kestrel:chats"].includes(k)&&typeof v==="string")localStorage.setItem(k,v);location.reload()}},true);
 
 /* ================= PIN lock ================= */
 async function hashPin(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("kestrel:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -3132,7 +3185,7 @@ function showLock(){
 }
 $("lockKeys").addEventListener("click",async e=>{const b=e.target.closest("[data-lk]");if(!b)return;if(b.dataset.lk==="⌫")lockIn=lockIn.slice(0,-1);else if(lockIn.length<6)lockIn+=b.dataset.lk;lockUI();await lockTry()});
 $("lockForget").addEventListener("click",()=>{const b=$("lockForget");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Tap again: this erases ALL of Kestrel's data on this phone";return}
- for(const k of Object.keys(localStorage))if(k.startsWith("kestrel:"))localStorage.removeItem(k);location.reload()});
+ clearTimeout(flushT);flushT=0;for(const k of Object.keys(localStorage))if(k.startsWith("kestrel:"))localStorage.removeItem(k);Store.destroy().then(()=>location.reload())});
 showLock();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&store.get("pin",null)&&Date.now()-(window.__hid||0)>60000)showLock();if(document.visibilityState==="hidden")window.__hid=Date.now()});
 
@@ -3145,7 +3198,6 @@ $("sUiLang").addEventListener("change",e=>{store.set("uiLang",e.target.value);lo
 
 /* ================= Images: create pictures and find real photos (online) ================= */
 const IMG_GEN="https://image.pollinations.ai/prompt/";
-const L=(en,ru)=>(typeof UI_RU!=="undefined"&&UI_RU)||store.get("lang","auto")==="ru"?ru:en;
 async function englishPrompt(text){
  if(!isRu(text)||(!engine&&!brainResting))return text;
  try{const out=await withTimeout(askBrain([{role:"system",content:"Translate the user's picture idea into a short, vivid English image prompt (max 30 words). Reply with the prompt only."},{role:"user",content:text}],{max:80,temperature:0.3}),12000,"slow");
@@ -3192,16 +3244,123 @@ async function findPhotos(userText,q){
  finally{busy=false;chat.updated=Date.now();save();renderMain();updateSend()}
 }
 function imageCommand(t){
- const g=t.match(/^(?:please\s+)?(?:draw|paint|generate|create|make)\s*[:,]?\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|drawing|art|photo)?\s*(?:of\s+)?(.{2,300})$/i)||t.match(/^(?:нарисуй|сгенерируй|создай)\s*[:,]?\s+(?:мне\s+)?(?:картинку|изображение|рисунок|арт)?\s*(.{2,300})$/i);
- const f=t.match(/^(?:please\s+)?(?:show|find|search)\s+(?:me\s+)?(?:an?\s+|some\s+)?(?:real\s+)?(?:photos?|pictures?|images?)\s+(?:of\s+)?(.{2,200})$/i)||t.match(/^(?:покажи|найди)\s+(?:мне\s+)?(?:фото|фотографи[юи]|картинк[уи]|изображени[ея])\s+(.{2,200})$/i);
- if(f){let q=f[1].replace(/[.!?]+$/,"").trim();if(/^(?:его|её|ее|him|her|his|of him|of her)$/i.test(q)){const history=curChat()?.msgs||[];q=authorTopic(q,history)||q;}if(confirm("Поиск фото / Photo search · "+q+"?"))findPhotos(t,q);return true}
- if(g&&/^(draw|paint|нарисуй)|image|picture|drawing|картинк|изображени|рисунок|арт/i.test(t)&&!/\b(game|игру|3d|model|модель)\b/i.test(t)){if(confirm("Отправить описание генератору изображений / Send image prompt?"))createImage(t,g[1].replace(/[.!?]+$/,""));return true}
- return false;
+ const f=t.match(/^(?:please\s+)?(?:show|find|search)\s+(?:me\s+)?(?:an?\s+|some\s+)?(?:real\s+)?(?:photos?|pictures?|images?)\s+(?:of\s+)?(.{2,200})$/i)||t.match(/^(?:покажи|найди)\s+(?:мне\s+)?(?:реальн\S+\s+|настоящ\S+\s+)?(?:фото|фотографи[юи]|картинк[уи]|изображени[ея])\s+(.{2,200})$/i);
+ if(!f)return false;
+ let q=f[1].replace(/[.!?]+$/,"").trim();if(/^(?:его|её|ее|him|her|his|of him|of her)$/i.test(q)){const history=curChat()?.msgs||[];q=authorTopic(q,history)||q;}
+ if(store.get("webAlways",false))findPhotos(t,q);else askNet(isRu(t)||UI_RU,false).then(a=>{if(a==="no")return;if(a==="always")store.set("webAlways",true);findPhotos(t,q)});
+ return true;
 }
-function imagesHTML(m){
+function imagesHTML(m,i){
  if(!m.images||!m.images.length)return "";
- return '<div class="imgs'+(m.images.length>1?" grid":"")+'">'+m.images.map((im,k)=>'<figure class="imgf"><div class="imgwrap"><img src="'+esc(im.src)+'" alt="'+esc(im.caption)+'" loading="lazy" onload="this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.add(\'bad\')"><span class="imgload">'+(im.kind==="gen"?"Painting… this can take up to 30 seconds":"Loading…")+'</span><span class="imgerr">The picture didn\'t load. Tap Retry or try again later.</span></div><figcaption><span>'+esc(im.credit||"")+'</span><button type="button" data-imgsave="'+esc(im.src)+'">Save</button>'+(im.page?'<a href="'+esc(im.page)+'" target="_blank" rel="noopener">Source</a>':"")+'</figcaption></figure>').join("")+'</div>';
+ const last=i===curChat()?.msgs.length-1;
+ return '<div class="imgs'+(m.images.length>1?" grid":"")+'">'+m.images.map((im,k)=>{
+  if(im.kind==="art"){const d=' data-art="'+i+':'+k+'"';if(!im.src)return '<div class="via">'+esc(L("This picture was not kept on this device.","Эта картинка не сохранилась на устройстве."))+'</div>';
+   return '<figure class="imgf art" style="--ar:'+(im.ar||1)+'"><div class="imgwrap ok"><img src="'+esc(im.src)+'" alt="'+esc(im.caption)+'"></div><figcaption><span>'+esc(im.credit||"")+'</span></figcaption><div class="kx-acts"><button type="button" class="go" data-do="again"'+d+'>'+ic("retry")+esc(L("Another","Ещё вариант"))+'</button><button type="button" data-imgsave="'+esc(im.src)+'">'+ic("save")+esc(L("Save","Сохранить"))+'</button></div>'+(last?'<div class="kx-styles">'+Object.keys(ART_NAMES).map(s=>'<button type="button" data-do="style" data-style="'+s+'"'+d+' aria-pressed="'+(im.art?.style===s)+'">'+esc(ART_NAMES[s][UI_RU?1:0])+'</button>').join("")+'</div>':"")+'</figure>'}
+  return '<figure class="imgf"><div class="imgwrap"><img src="'+esc(im.src)+'" alt="'+esc(im.caption)+'" loading="lazy" onload="this.parentNode.classList.add(\'ok\')" onerror="this.parentNode.classList.add(\'bad\')"><span class="imgload">'+(im.kind==="gen"?"Painting… this can take up to 30 seconds":"Loading…")+'</span><span class="imgerr">The picture didn\'t load. Tap Retry or try again later.</span></div><figcaption><span>'+esc(im.credit||"")+'</span><button type="button" data-imgsave="'+esc(im.src)+'">Save</button>'+(im.page?'<a href="'+esc(im.page)+'" target="_blank" rel="noopener">Source</a>':"")+'</figcaption></figure>'}).join("")+'</div>';
 }
+/* ================= V37: Kestrel makes pictures, models and games by himself ================= */
+const ART_NAMES={art:["Illustration","Иллюстрация"],watercolor:["Watercolor","Акварель"],pixel:["Pixel art","Пиксели"],comic:["Comic","Комикс"],neon:["Neon","Неон"],oil:["Oil paint","Масло"],sketch:["Pencil","Карандаш"],poster:["Poster","Постер"]};
+const artPick={style:null,shape:"square"};
+function openArt(){
+ $("imgStyles").innerHTML='<button type="button" data-style="" aria-pressed="'+!artPick.style+'">'+esc(L("Kestrel decides","Решит Kestrel"))+'</button>'+Object.keys(ART_NAMES).map(s=>'<button type="button" data-style="'+s+'" aria-pressed="'+(artPick.style===s)+'">'+esc(ART_NAMES[s][UI_RU?1:0])+'</button>').join("");
+ $("imgDlg").showModal();if(!isPhone)$("imgIn").focus();
+}
+for(const [id,key] of [["imgStyles","style"],["imgShapes","shape"]])$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;artPick[key]=b.dataset[key]||null;for(const x of $(id).children)x.setAttribute("aria-pressed",String(x===b))});
+async function loadArt(){await loadModelLibs();if(!window.KestrelArt)await addScript("v37/art.js","picture maker missing");try{await Promise.race([Promise.all([document.fonts.load('700 40px Unbounded',"АаAa"),document.fonts.load('600 40px Onest',"АаAa")]),new Promise(r=>setTimeout(r,2500))])}catch{}}
+const ART_STEPS={sky:["Painting the sky…","Рисую небо…"],heroes:["Building the heroes…","Леплю героев…"],light:["Adding light…","Добавляю свет…"],style:["Applying the style…","Накладываю стиль…"]};
+async function paintArt(idea,o={}){
+ await loadArt();const sc=KestrelArt.parse(idea,o.seed);if(o.style)sc.style=o.style;if(o.shape&&(o.shape!=="square"||sc.shape==="square"))sc.shape=o.shape;if(o.title)sc.title=o.title;if(o.cast)sc.subjects=o.cast.filter(c=>c&&c.spec).map(c=>({word:"",spec:Object.assign({},c.spec,{scene:true}),count:c.count||1,fly:!!KestrelArt.FLY[c.spec.kind],size:c.size||1}));if(o.place)sc.place=o.place;if(o.time)sc.time=o.time;
+ const cv=await KestrelArt.paint(sc,{size:o.size||(isPhone?900:1024),keep:o.keep,onStep:k=>o.say&&o.say(ART_STEPS[k]?L(...ART_STEPS[k]):"")});
+ const src=cv.toDataURL("image/jpeg",0.88),ar=cv.width/cv.height;cv.width=cv.height=1;
+ return {im:{src,ar:+ar.toFixed(3),kind:"art",caption:idea,credit:KestrelArt.describe(sc,UI_RU),art:{text:idea,seed:sc.seed,style:sc.style,shape:sc.shape}},sc};
+}
+function shotModel(spec,w=560,h=415){
+ const c=document.createElement("canvas"),R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setSize(w,h,false);R.setClearColor(0x22303d,1);
+ try{const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x566a80,0.95));const k=new THREE.DirectionalLight(0xfff2dd,1.05);k.position.set(4,6,5);sc.add(k);const b=new THREE.DirectionalLight(0xff9a63,0.55);b.position.set(-5,3,-4);sc.add(b);
+  const m=KestrelModels.build(spec);sc.add(m);const s=new THREE.Box3().setFromObject(m).getBoundingSphere(new THREE.Sphere()),cam=new THREE.PerspectiveCamera(32,w/h,0.05,200),d=s.radius/Math.sin(THREE.MathUtils.degToRad(16))*0.92;
+  cam.position.set(s.center.x+Math.sin(0.55)*d,s.center.y+d*0.24,s.center.z+Math.cos(0.55)*d);cam.lookAt(s.center);R.render(sc,cam);const out=c.toDataURL("image/jpeg",0.86);freeScene(sc);return out}
+ finally{R.dispose();R.forceContextLoss()}
+}
+const noShape=(x,ru)=>ru?"Пока не умею лепить «"+String(x).slice(0,60)+"». Умею животных, героев, машины, здания и предметы: дракон, рыцарь, космонавт, дельфин, танк, замок, гитара…":"I can't build “"+String(x).slice(0,60)+"” yet. I can do animals, heroes, vehicles, buildings and objects: dragon, knight, astronaut, dolphin, tank, castle, guitar…";
+function makeModel37(idea,ru){
+ const K=KestrelModels;if(!K.hits(idea).kind)return null;const spec=K.critic(K.guess(idea),idea).spec;spec.name=Brain.nameOf(spec,ru)||spec.name;
+ const m={id:uid(),name:spec.name,idea,spec,updated:Date.now()};mModels=[m,...mModels].slice(0,40);store.set("models3d",mModels);return m;
+}
+function makeGame37(idea,ru,o){
+ let spec=guessSpec(idea,Object.assign({ru},o));if(spec.genre==="platformer"){spec.player.jump=true;spec.goal={type:"reach_exit",target:0,seconds:0}}spec=stripSpec(spec);
+ const g={id:uid(),mode:"quick",idea:idea||spec.title,title:spec.title,spec};saveGame(g);return g;
+}
+const POSTER_PLACE={sunny:["meadow","day"],night:["forest","night"],space:["space","night"],ocean:["beach","day"],lava:["volcano","sunset"],candy:["candy","day"],forest:["forest","day"],desert:["desert","sunset"],snow:["snow","day"],neon:["city","night"]};
+async function posterFor(g,say){
+ const s=g.spec,K=KestrelModels,mk=x=>K.critic(K.guess(x),x).spec,crowd=["tower","survivor"].includes(s.genre)&&s.enemyModel;let [place,time]=POSTER_PLACE[s.theme]||["meadow","day"];
+ if(s.genre==="football"){place="stadium";time="day"}if(s.genre==="racing")place="city";
+ const hero=s.playerModel||mk({racing:"red sports car",shooter:"spaceship",platformer:"robot",maze:"robot",runner:"robot",snake:"green snake",football:"red robot",survivor:"knight",tower:"turret",clicker:"gold trophy",breakout:"blue planet",catcher:"fox",flappy:"yellow bird"}[s.genre]||"explorer robot"),thing=s.itemModel||(s.genre==="football"?mk("football ball"):s.genre==="collect"?mk("treasure chest"):s.genre==="catcher"?mk("star"):null);
+ const cast=[{spec:hero},s.enemyModel?{spec:s.enemyModel,count:crowd?2:1,size:crowd?0.9:1}:null,!s.enemyModel&&thing?{spec:thing,size:0.75}:null];
+ return (await paintArt("scene",{style:"art",cast,place,time,title:g.title,shape:"wide",size:isPhone?640:760,keep:true,say,seed:s.seed||1})).im;
+}
+let makeStop=false;
+async function makeAll(text,jobs){
+ await stopBusy();if(busy)return;
+ const ru=isRu(text)||(UI_RU&&!/[a-z]{4}/i.test(text)),say=(a,b)=>ru?b:a,{chat,ai}=imgMsg(text,"");talks.delete(chat.id);
+ ai.cards=[];ai.streaming=true;busy=true;makeStop=false;keepForever();
+ const status=t=>{ai.status=t;if(curChat()===chat)updateLast()},wait=()=>new Promise(r=>setTimeout(r,30)),said=[];
+ updateSend();status(say("Thinking…","Думаю…"));
+ try{
+  await wait();await loadModelLibs();const K=KestrelModels;let list=jobs;
+  if(jobs[0].do==="all"){
+   const p=Brain.surprise(),mk=x=>K.critic(K.guess(x),x).spec,hero=mk(p.heroIdea),foe=mk(p.foeIdea),name=ru?p.title:p.titleEn;hero.name=name;
+   said.push(say("**"+name+"**\n\nI made up the hero, the game and the poster. The enemies are "+p.foeEn.toLowerCase()+", the place is "+p.place+".","**«"+name+"»**\n\nСам придумал героя, игру и постер. Враги: "+p.foeRu.toLowerCase()+", место: "+p.placeRu+"."));ai.content=said[0];
+   list=[{do:"model",idea:p.heroIdea,name},{do:"game",idea:p.gameIdea,o:{genre:p.genre,theme:p.theme,hero,foe,title:name},art:p.art},{do:"image",idea:p.art,title:name,skipIf:"cover"}];
+  }
+  for(const job of list){
+   if(makeStop)break;
+   if(job.do==="model"){
+    status(say("Building the 3D model…","Леплю 3D-модель…"));await wait();
+    const idea=job.idea||K_pick(ru?["огненный дракон","робот-лев","золотой рыцарь"]:["a fire dragon","a robot lion","a gold knight"]),m=makeModel37(idea,ru);
+    if(!m){said.push(noShape(idea,ru));continue}
+    if(job.name){m.name=job.name;store.set("models3d",mModels)}
+    ai.cards.push({type:"model",id:m.id,title:m.name,sub:modelLine(m.spec,ru),thumb:shotModel(m.spec),ru});if(jobs[0].do!=="all")said.push(say("Here is your 3D model. Spin it, dance it or put it in a game.","Вот твоя 3D-модель. Её можно крутить, танцевать и взять в игру."));
+   }
+   if(job.do==="game"){
+    status(say("Inventing the game…","Придумываю игру…"));await wait();
+    const g=job.idea||job.o?makeGame37(job.idea,ru,job.o):(()=>{const p=Brain.surprise(),mk=x=>K.critic(K.guess(x),x).spec;job.art=p.art;return makeGame37(p.gameIdea,ru,{genre:p.genre,theme:p.theme,hero:mk(p.heroIdea),foe:mk(p.foeIdea),title:ru?p.title:p.titleEn})})();
+    const card={type:"game",id:g.id,title:g.title,sub:aboutGame(g.spec,ru),how:gameHow(g.spec.genre,ru),thumb:"",ru};ai.cards.push(card);if(jobs[0].do!=="all")said.push(say("Your game is ready. Tap **Play**.","Игра готова. Нажми **Играть**."));status(say("Painting the poster…","Рисую постер…"));
+    if(sk("covers")){try{card.thumb=(await posterFor(g,status)).src}catch(e){console.warn("poster",e)}}
+   }
+   if(job.do==="image"){
+    if(job.skipIf&&ai.cards.some(c=>c.type==="game"&&c.thumb)){continue}
+    if(!job.idea){const p=Brain.surprise();job.idea=p.art.replace(/^обложка: /,"")}
+    const a=await paintArt(job.idea,{style:job.style,shape:job.shape,title:job.title,keep:true,say:status});ai.images=[...(ai.images||[]),a.im];
+    const u=a.sc.unknown.slice(0,3).join(", ");said.push(!a.sc.understood?say("I don't know how to draw “"+job.idea.slice(0,60)+"” yet, so here is a landscape. Try an animal, a hero, a car or a place.","Пока не умею рисовать «"+job.idea.slice(0,60)+"», поэтому вот пейзаж. Попробуй зверя, героя, машину или место."):u?say("Here is your picture. I couldn't draw: "+u+".","Вот твоя картинка. Не получилось нарисовать: "+u+"."):say("Here is your picture.","Вот твоя картинка."));
+   }
+   ai.content=said.join("\n\n");chat.updated=Date.now();if(curChat()===chat)updateLast();await wait();
+  }
+  ai.content=said.join("\n\n")||say("Done.","Готово.");if(makeStop)ai.content+=say("\n\nStopped.","\n\nОстановлено.");
+ }catch(e){ai.content=(said.length?said.join("\n\n")+"\n\n":"")+say("That didn't work: ","Не получилось: ")+(e&&e.message||e)}
+ finally{try{window.KestrelArt&&KestrelArt.free()}catch{}delete ai.streaming;delete ai.status;busy=false;chat.updated=Date.now();save();renderSide();if(curChat()===chat)renderMain();updateSend()}
+}
+function modelLine(s,ru){const c={red:"красный",orange:"оранжевый",yellow:"жёлтый",green:"зелёный",blue:"синий",purple:"фиолетовый",pink:"розовый",brown:"коричневый",white:"белый",gray:"серый",black:"чёрный",gold:"золотой",silver:"серебряный",cyan:"голубой",navy:"тёмно-синий",teal:"бирюзовый",cream:"кремовый",lime:"салатовый",tan:"бежевый",darkgreen:"тёмно-зелёный"};return (ru?"Цвета: ":"Colors: ")+[...new Set([s.main,s.second,s.accent])].filter(Boolean).slice(0,3).map(x=>ru?c[x]||x:x).join(", ")}
+const HOW={tower:["Tap a free spot to build a tower","Нажми на свободное место, чтобы поставить башню"],survivor:["Move, your hero shoots by himself","Двигайся, герой стреляет сам"],football:["Run into the ball and kick with A","Беги к мячу и бей кнопкой A"],flappy:["Tap to flap","Нажимай, чтобы взлетать"],breakout:["Slide the paddle","Двигай платформу"],clicker:["Tap to earn, then buy upgrades","Нажимай, зарабатывай, улучшай"],catcher:["Catch the good, dodge the bad","Лови хорошее, уклоняйся от плохого"],platformer:["Jump up to the flag","Допрыгай до флага"],maze:["Find the way out","Найди выход"]};
+const gameHow=(g,ru)=>(HOW[g]||["Use the joystick or arrows","Управляй джойстиком или стрелками"])[ru?1:0];
+function cardsHTML(m,i){
+ if(!m.cards||!m.cards.length)return "";
+ return '<div class="kx-cards">'+m.cards.map((c,k)=>{
+  const d=' data-card="'+i+':'+k+'"',b=(a,icon,t,go)=>'<button type="button" data-do="'+a+'"'+d+(go?' class="go"':'')+'>'+ic(icon)+esc(t)+'</button>',ru=c.ru;
+  if(c.type==="help")return '<div class="kx-acts">'+(c.net?b("net","globe",ru?"Найти в интернете":"Search the web",true):"")+b("models","chip",ru?"Включить модель умнее":"Start a smarter model")+b("can","help",ru?"Что ты умеешь?":"What can you do?")+'</div>';
+  return '<div class="kx-card kx-'+c.type+'">'+(c.thumb?'<img src="'+esc(c.thumb)+'" alt="'+esc(c.title)+'">':"")+'<div class="kx-body"><b>'+esc(c.title)+'</b><small>'+esc(c.sub||"")+'</small>'+(c.how?'<small>'+esc(c.how)+'</small>':"")+'<div class="kx-acts">'+(m.streaming?"":c.type==="game"?b("play","play",ru?"Играть":"Play",true)+b("change","new",ru?"Изменить":"Change"):b("spin","cube",ru?"Открыть в 3D":"Open in 3D",true)+b("hero","game",ru?"В игру":"Use in a game"))+'</div></div></div>'}).join("")+'</div>';
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-do]");if(!b||busy||loading)return;const [i,k]=(b.dataset.card||b.dataset.art||"").split(":").map(Number),chat=curChat(),m=chat?.msgs[i];if(!m)return;
+ if(b.dataset.art){const im=m.images[k],style=b.dataset.do==="style"?b.dataset.style:im.art.style,seed=b.dataset.do==="style"?im.art.seed:undefined;busy=true;updateSend();b.disabled=true;
+  try{const a=await paintArt(im.art.text,{style,seed,shape:im.art.shape,say:t=>{const s=$("m"+i)?.querySelectorAll(".imgf figcaption span")[k];if(s)s.textContent=t}});m.images[k]=a.im;chat.updated=Date.now()}catch(err){toast(String(err.message||err))}
+  finally{busy=false;save();const main=$("main"),y=main.scrollTop;renderMain();main.scrollTop=y;updateSend()}return}
+ const c=m.cards[k];
+ if(c.type==="help"){if(b.dataset.do==="models")openModels();else if(b.dataset.do==="can")send(c.ru?"Что ты умеешь?":"What can you do?");else{const old=webMode;webMode="on";netPass=true;try{if(!factCommand(c.q))toast(c.ru?"Уточни вопрос":"Please make the question clearer")}finally{netPass=false;webMode=old}}return}
+ if(c.type==="game"){const g=games.find(x=>x.id===c.id);if(!g){toast(L("This game was deleted.","Эта игра удалена."));return}G=g;stepsReset();$("gIdea").value=g.idea||"";openStudio();try{await libs();await runGame(G,{autostart:b.dataset.do==="play"});studioUI();if(b.dataset.do==="change"){$("gChangeIn").focus()}}catch(err){step(String(err.message||err),"fail")}return}
+ const x=mModels.find(v=>v.id===c.id);if(!x){toast(L("This model was deleted.","Эта модель удалена."));return}
+ if(b.dataset.do==="spin"){MCUR=x;mStepsReset();$("mIdea").value=x.idea||"";await openMStudio();mUI()}
+ else{const foe=K_pick(["зомби","скелет","призрак","робот"]);makeAll(c.ru?"Сделай игру с этим героем":"Make a game with this hero",[{do:"game",idea:c.ru?x.name+" против "+foe:x.name+" vs zombies",o:{hero:x.spec,foe:KestrelModels.guess(foe),genre:K_pick(["survivor","tower","collect"]),title:x.name},art:x.idea+" против "+foe}])}
+});
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-imgsave]");if(!b)return;
  try{const r=await fetch(b.dataset.imgsave);const bl=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="kestrel-picture-"+Date.now()+(bl.type.includes("png")?".png":".jpg");document.body.appendChild(a);a.click();a.remove();toast("Picture saved")}
@@ -3387,7 +3546,9 @@ function loadModelLibs(){
 async function loadModelScripts(){
  if(!window.THREE)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="three.min.js";sc.onload=res;sc.onerror=()=>rej(new Error("3D library missing"));document.head.appendChild(sc)});
  if(!window.KestrelModels)await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="model-maker.js?v="+APP_VERSION;sc.onload=res;sc.onerror=()=>rej(new Error("model maker missing"));document.head.appendChild(sc)});
+ if(!window.KestrelModels.KINDS.includes("ninja"))await addScript("v37/models.js","model library missing");
 }
+const addScript=(src,err)=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src+"?v="+APP_VERSION;sc.onload=res;sc.onerror=()=>rej(new Error(err));document.head.appendChild(sc)});
 function modelSchema(){const K=window.KestrelModels;return {type:"object",properties:{name:{type:"string"},kind:{type:"string",enum:K.KINDS},species:{type:"string",enum:K.SPECIES},style:{type:"string",enum:K.STYLES},
  main:{type:"string",enum:K.COLORS},second:{type:"string",enum:K.COLORS},accent:{type:"string",enum:K.COLORS},details:{type:"integer"},accessories:{type:"array",items:{type:"string",enum:K.ACCESSORIES}},
  features:{type:"object",properties:{wings:{type:"boolean"},glow:{type:"boolean"},pattern:{type:"boolean"},face:{type:"boolean"}},required:["wings","glow","pattern","face"]}},
@@ -3466,14 +3627,14 @@ function mUI(){
  $("mmSmart").setAttribute("aria-pressed",String(mMode==="smart"));$("mmFree").setAttribute("aria-pressed",String(mMode==="free"));
  $("mmQuick").setAttribute("aria-pressed",String(mMode==="quick"));
  $("mmHint").textContent=mMode==="quick"?L("Use built-in shapes and colors, even offline.","Готовые формы и цвета работают без загрузки нейросети."):
-  mMode==="smart"?L("Use AI when loaded, otherwise use matching templates.","С загруженной моделью форму создаёт ИИ. Без неё используются подходящие шаблоны."):
+  mMode==="smart"?L("Name anything: animal, hero, car, building. Add colors, wings, a hat or a material.","Назови что угодно: зверя, героя, машину, здание. Добавь цвет, крылья, шляпу или материал."):
   L("Build new geometry from parts with AI. Load a model first.","ИИ создаёт новую форму из деталей. Сначала загрузи модель.");
  const n=brainName();
- $("msDot").classList.toggle("on",!!engine);$("msBrain").textContent=n?"Brain: "+n:brainResting?"Brain: resting":"Brain: off";$("msBrainBtn").textContent=n?"Change brain":"Choose brain";
+ $("msDot").classList.toggle("on",!!engine||cfg.model===CORE33_ID);$("msBrain").textContent=n?"Brain: "+n:brainResting?"Brain: resting":L("Built-in brain","Встроенный мозг");$("msBrainBtn").textContent=n?"Change brain":"Choose brain";
  $("mMake").disabled=mBusy;$("mMake").textContent=mBusy?"Working…":"Make model";
  const on=!!MCUR&&!mBusy;for(const id of ["mSpin","mHome","mPic","mVers","mUse","mChangeIn","mChangeBtn","mAR","mGLB","mDance","mJump"])$(id).disabled=!on;
  $("mTitle").textContent=MCUR?MCUR.name:"No model yet";
- $("mList").innerHTML=mModels.length?"<h4>My models</h4>"+mModels.map(x=>'<div class="gitem"><button type="button" class="gt" data-mplay="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.spec.kind)+'</small></button><button type="button" class="del" data-mdel3="'+esc(x.id)+'" aria-label="Delete model">'+ic("x")+'</button></div>').join(""):"";
+ $("mList").innerHTML=mModels.length?"<h4>My models</h4>"+mModels.map(x=>'<div class="gitem"><button type="button" class="gt" data-mplay="'+esc(x.id)+'">'+esc(x.name)+'<small>'+esc(x.spec.kind==="parts"?L("free build","свободная сборка"):Brain.nameOf(x.spec,UI_RU))+'</small></button><button type="button" class="del" data-mdel3="'+esc(x.id)+'" aria-label="Delete model">'+ic("x")+'</button></div>').join(""):"";
  $("msBody").classList.toggle("hasgame",!!MCUR);
 }
 async function makeModel(idea,change){
@@ -3487,7 +3648,7 @@ async function makeModel(idea,change){
   const designAI=mMode!=="quick"&&(engine||brainResting);
   const useParts=designAI&&(!change||mMode==="free"||MCUR.spec.kind==="parts");
    if(!designAI&&(mMode==="free"||change&&MCUR.spec.kind==="parts")){mStep(L("Choose Smart pick and load a model to edit AI geometry.","Для работы с ИИ загрузи модель и выбери умный выбор или свободную сборку."),"fail");return}
-   if(!designAI&&!change&&!K.hits(idea).kind){mStep(L("No matching template. Pick a suggestion or load AI.","Нет подходящего шаблона. Выбери пример или загрузи ИИ."),"fail");return}
+   if(!designAI&&!change&&!K.hits(idea).kind){mStep(noShape(idea,UI_RU),"fail");return}
    if(useParts){
     if(isPhone)disposeViewer();
     const li=mStep("AI is designing new 3D geometry…","now");
@@ -3519,7 +3680,7 @@ async function makeModel(idea,change){
    if(!spec){mStep("Using Kestrel's model templates instead","fix");spec=change?Object.assign({},MCUR.spec):g}
    if(change){const h=said(change);if(h.colors.length&&!h.colors.includes(spec.main)&&/color|colour|make it|цвет|сделай/i.test(change))spec.main=h.colors[0]}
   }else{
-   mStep(L("Building from a template","Собираю из шаблона"),"now");
+   mStep(L("Building it from parts…","Собираю из деталей…"),"now");
    spec=change?Object.assign({},MCUR.spec,(()=>{const c=K.guess(change),h=K.hits(change),o={};if(h.colors.length){o.main=h.colors[0];if(h.colors[1])o.second=h.colors[1]}if(h.kind){o.kind=c.kind;o.species=c.species}o.features=Object.assign({},MCUR.spec.features);for(const f of ["wings","glow","pattern"])if(c.features[f])o.features[f]=true;if(/без крыл|no wings/i.test(change))o.features.wings=false;if(/more detail|детал/i.test(change))o.details=5;return o})()):g;
   }
   spec=K.normalize(spec);
@@ -3546,6 +3707,7 @@ async function makeModel(idea,change){
   await restBrain();
   mStep("Building the 3D model","now");
   showModel(spec);
+  if(!designAI&&(isRu(idea||change)||UI_RU))spec.name=Brain.nameOf(spec,true)||spec.name;
   MCUR={id:change?MCUR.id:uid(),name:spec.name,idea:change?MCUR.idea+". "+change:idea,spec,updated:Date.now()};
   v31Revision("model",mModels.find(x=>x.id===MCUR.id),MCUR);mModels=[MCUR,...mModels.filter(x=>x.id!==MCUR.id)].slice(0,40);store.set("models3d",mModels);
   mStep("Ready! Drag to spin it","now");
@@ -3558,12 +3720,12 @@ $("modelBtn").addEventListener("click",openMStudio);$("mStudioBtn").addEventList
 $("msClose").addEventListener("click",()=>{if(mBusy)return;disposeViewer();$("mstudio").close();updMini()});
 $("mstudio").addEventListener("cancel",e=>{if(mBusy)e.preventDefault();else disposeViewer()});
 $("msBrainBtn").addEventListener("click",openModels);
-$("mChips").innerHTML=[["Robot","A blue robot with glowing cyan eyes and wings"],["Dragon","A cute green dragon with gold wings"],["Sports car","A red sports car with yellow stripes"],["Castle","A gray castle with blue roofs"],["Spaceship","A futuristic silver spaceship that glows"],["Surprise me",""]].map(([l,i])=>'<button type="button" data-idea="'+esc(i)+'">'+esc(l)+'</button>').join("");
-$("mChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]");if(!b)return;const S=["A pink bunny with white spots","A purple planet with gold rings that glows","A cozy white house with a red roof, detailed","A glowing cyan sword with a gold guard","A brown sail boat with a red flag","A red mushroom with white spots and a cute face","An orange fox","A white rocket with red stripes"];$("mIdea").value=b.dataset.idea||S[Math.floor(Math.random()*S.length)]});
+$("mChips").innerHTML=[["auto","Surprise me",""],["cube","Robot dolphin",L("An orange robot dolphin","Оранжевый робот-дельфин")],["swords","Knight",L("A gold knight with a sword","Золотой рыцарь с мечом")],["wing","Ice dragon",L("An ice dragon with wings","Ледяной дракон с крыльями")],["car","Sports car",L("A red sports car with yellow stripes","Красная спортивная машина с жёлтыми полосками")],["ghost","Zombie",L("A green zombie with a hat","Зелёный зомби в шляпе")],["tower","Castle",L("A gray castle with blue roofs","Серый замок с синими крышами")],["rocket","Astronaut",L("A white astronaut","Белый космонавт")]].map(([k,l,i])=>'<button type="button" data-idea="'+esc(i)+'">'+ic(k)+esc(l)+'</button>').join("");
+$("mChips").addEventListener("click",e=>{const b=e.target.closest("[data-idea]");if(!b||mBusy)return;const S=UI_RU?["розовый кролик-ниндзя","лавовый медведь","галактический кит","ледяной волк","деревянный робот","золотой единорог с короной","фиолетовый осьминог в шляпе","конфетный динозавр","робот-лев","чёрная пантера-кот с крыльями"]:["a pink ninja bunny","a lava bear","a galaxy whale","an ice wolf","a wooden robot","a gold unicorn with a crown","a purple octopus with a hat","a candy dinosaur","a robot lion"];$("mIdea").value=b.dataset.idea||K_pick(S);$("mMake").click()});
 $("mmSmart").addEventListener("click",()=>{mMode="smart";mUI()});
 $("mmQuick").onclick=()=>{mMode="quick";mUI()};
 $("mmFree").addEventListener("click",()=>{mMode="free";mUI()});
-$("mMake").addEventListener("click",()=>{let i=$("mIdea").value.trim();if(!i){i="A cute green dragon with gold wings";$("mIdea").value=i}makeModel(i,null)});
+$("mMake").addEventListener("click",()=>{let i=$("mIdea").value.trim();if(!i){i=L("A cute green dragon with gold wings","Милый зелёный дракон с золотыми крыльями");$("mIdea").value=i}makeModel(i,null)});
 $("mChange").addEventListener("submit",e=>{e.preventDefault();const c=$("mChangeIn").value.trim();if(!c||!MCUR)return;$("mChangeIn").value="";makeModel(null,c)});
 $("mSpin").addEventListener("click",()=>{if(mv){mv.spin=!mv.spin;mv.spinVel=0}});
 $("mHome").onclick=()=>{if(mv)Object.assign(mv,{dist:mv.home,rotX:0.32,rotY:-0.6,spin:false,spinVel:0,hand:null})};
@@ -3608,7 +3770,7 @@ $("mUse").addEventListener("click",()=>{
  if(!MCUR)return;pendingPlayer=MCUR.spec;
  const name=MCUR.name;disposeViewer();$("mstudio").close();
  openStudio();G=null;studioUI();stepsReset();
- $("gIdea").value="A coin hunt where my "+name+" collects stars and avoids the ghosts";
+ $("gIdea").value=L("My "+name+" against zombies in a neon city","Мой герой против зомби в неоновом городе");
  step("Your model "+name+" will be the player. Change the idea if you like, then tap Make game.","now");
 });
 $("mPic").addEventListener("click",()=>{if(!mv)return;mv.R.render(mv.scene,mv.cam);const a=document.createElement("a");a.href=mv.R.domElement.toDataURL("image/png");a.download=(MCUR?MCUR.name:"model").replace(/[^\p{L}\p{N}]+/gu,"-").toLowerCase()+".png";document.body.appendChild(a);a.click();a.remove()});
@@ -3623,7 +3785,7 @@ function recommended(){
  return (isPhone?[ULTRA55_ID,ULTRA_LITE_ID,ULTRA_ID]:[ULTRA55_ID,ULTRA_ID,ULTRA_LITE_ID]).find(id=>!bad.includes(id))||"Llama-3.2-1B-Instruct-q4f16_1-MLC";
 }
 async function resumeCachedUltra(){
- if(SAFE||cfg.model||orEnabled||!navigator.gpu||crashed)return;
+ return; // V37: the built-in brain is always on, bigger models start from a tap
  const pick=recommended();
  if(!isUltra(pick))return;
  try{
@@ -3637,7 +3799,6 @@ try{const old=JSON.parse(localStorage.getItem("myai:history")||"null");
  if(Array.isArray(old)&&old.length&&!chats.length){chats=[{id:uid(),title:String(old[0].content||"Earlier chat").slice(0,40),msgs:old,updated:Date.now()}];save()}}catch{}
 if(cur&&cur!=="demo"&&!chats.some(c=>c.id===cur))cur=null;
 /* ================= Russian interface ================= */
-const UI_RU=(()=>{const l=store.get("uiLang","auto");return l==="ru"||(l==="auto"&&/^ru/i.test(navigator.language||""))})();
 const RU={
 "Offline template":"Офлайн-шаблон","Visual game editor":"Редактор игр","Visual material editor":"Редактор материалов","Apply & restart":"Применить и перезапустить","Apply & save":"Применить и сохранить",
 "Workspace":"Рабочее пространство","Device & privacy":"Устройство и приватность","Battery & memory saver":"Экономия заряда и памяти","Create project":"Создать проект","Projects":"Проекты","Studio history":"История студий","Unload local model":"Выгрузить локальную модель","Unload local AI":"Выгрузить локальную модель","Turn camera off":"Выключить камеру","Export current chat":"Экспорт чата","Save links":"Сохранить связи","Delete project":"Удалить проект","Export project list":"Экспорт проекта","Run preview":"Запустить просмотр","Stop preview":"Остановить просмотр","Save draft":"Сохранить черновик","Export HTML":"Экспорт HTML","Add card":"Добавить карточку","Reveal answer":"Показать ответ","Next card":"Следующая карточка","Delete card":"Удалить карточку",
@@ -3706,18 +3867,19 @@ const RU={
 "In air control, hold the cursor still on a button for about a second and it clicks. No pinch needed.":"В управлении в воздухе задержи курсор на кнопке на секунду — и она нажмётся. Сжимать пальцы не нужно.",
 "Settings":"Настройки","Brain: off":"Мозг: выкл.","Choose brain":"Выбрать мозг","Change brain":"Сменить мозг","Brain: resting":"Мозг: отдыхает","Make game":"Сделать игру","Trophies":"Трофеи"
 };
-const RU_PAT=[[/^Thought for (\d+|a few) seconds?$/,"Думал $1 сек."],[/^Brain: (.+)$/,"Мозг: $1"],[/^(.+) is ready$/,"$1 готов"],[/^(.+) is resting while you play$/,"$1 отдыхает, пока ты играешь"],[/^Starting (\d+)%$/,"Запуск $1%"],
+Object.assign(RU,RU37);
+const RU_PAT=[...PAT37,[/^Thought for (\d+|a few) seconds?$/,"Думал $1 сек."],[/^Brain: (.+)$/,"Мозг: $1"],[/^(.+) is ready$/,"$1 готов"],[/^(.+) is resting while you play$/,"$1 отдыхает, пока ты играешь"],[/^Starting (\d+)%$/,"Запуск $1%"],
  [/^(\d+) on$/,"$1 вкл."],[/^(\d+) files$/,"$1 файлов"],[/^used (\d+)×(.*)$/,"использован $1 раз$2"],[/^I'm (.+)\. What's on your mind\?$/,"Я $1. О чём подумаем?"],[/^Reply to (.+)…$/,"Ответить $1…"],[/^Message (.+)$/,"Сообщение для $1"],
  [/^Answered by (.+)$/,"Ответил $1"],[/^Kestrel version (\d+)$/,"Kestrel, версия $1"],[/^Designing your game… (\d+) letters$/,"Придумываю игру… $1 символов"],[/^Designing your model… (\d+) letters$/,"Придумываю модель… $1 символов"],
  [/^Kestrel is re-checking its model \(round (\d)\)…(.*)$/,"Kestrel перепроверяет модель (раунд $1)…$2"],[/^Kestrel checked it: it matches what you asked for$/,"Kestrel проверил: всё как ты просил"],[/^Quality check fixed: (.+)$/,"Проверка качества исправила: $1"],[/^Kestrel improved it: (.+)$/,"Kestrel улучшил: $1"],
  [/^Your model (.+) is the player$/,"Твоя модель $1 — игрок"],[/^Here is your picture(.*)\.$/,"Вот твоя картинка$1."],[/^Here are real photos of (.+) from Wikimedia Commons\.$/,"Вот настоящие фото: $1 (Wikimedia Commons)."],[/^Kestrel learned: (.+)$/,"Kestrel выучил: $1"],[/^Trophy: (.+)$/,"Трофей: $1"],[/^Kestrel learned (\d+) notes from your files$/,"Kestrel выучил $1 заметок из файлов"],[/^Reading… (\d+)%$/,"Читаю… $1%"],[/^Level (\d+)$/,"Уровень $1"]];
 function trStr(t){const k=t.trim();if(!k)return null;if(RU[k])return t.replace(k,RU[k]);for(const [re,to] of RU_PAT)if(re.test(k))return t.replace(k,k.replace(re,to));return null}
-const SKIP=".ans p,.ans li,.ans h3,.ans h4,.ans pre,.ans code,.ub,.thx,.bcard p,#notesList .gt,#gList .gt,#mList .gt,#list .open,textarea,#chatTitle";
+const SKIP=".ans p,.ans li,.ans h3,.ans h4,.ans pre,.ans code,.ub,.thx,#notesList .gt,#gList .gt,#mList .gt,#list .open,textarea,#chatTitle";
 function trNode(root){
  if(!UI_RU||!root)return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
  while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest(SKIP)||p.closest("script,style"))continue;const r=trStr(n.nodeValue);if(r!=null&&r!==n.nodeValue)n.nodeValue=r}
- const els=root.querySelectorAll?root.querySelectorAll("[placeholder],[aria-label],[title]"):[];
+ const els=root.querySelectorAll?[root,...root.querySelectorAll("[placeholder],[aria-label],[title]")]:[];
  for(const el of els)for(const a of ["placeholder","aria-label","title"]){const v=el.getAttribute(a);if(v){const r=trStr(v);if(r!=null&&r!==v)el.setAttribute(a,r)}}
 }
 if(UI_RU){
@@ -3930,6 +4092,9 @@ if(/[?&]airtest\b/.test(location.search))window.__air={frame:airFrame,on:()=>{ai
 
 $("ultraHelpBtn").addEventListener("click",()=>{if(!busy){$("toolsMenu").hidden=true;send("/help")}});
 $("webCancel").onclick=()=>$("webDlg").close();
+$("autoBtn").onclick=()=>send(L("Surprise me","Сделай всё сам"));
+$("shWeb").onclick=()=>$("webBtn").click();$("shThink").onclick=()=>$("thinkBtn").click();$("shDeep").onclick=()=>$("deepBtn").click();$("brainMenuBtn").onclick=()=>$("skillsBtn").click();
+for(const [a,b] of [["thinkBtn","shThink"],["deepBtn","shDeep"]]){const sync=()=>$(b).setAttribute("aria-pressed",$(a).getAttribute("aria-pressed")||"false");new MutationObserver(sync).observe($(a),{attributes:true,attributeFilter:["aria-pressed"]});sync()}
 $("mobileKB").onclick=()=>$("kbBtn").click();$("mobileImg").onclick=()=>$("attachBtn").click();
 
 function v31Saver(){return !!store.get("v31Saver",isPhone)}
@@ -3958,7 +4123,7 @@ function v34Curated(id){return [CORE33_ID,ULTRA55_ID,ULTRA_ID,ULTRA_MAX_ID,"onli
 function v33RenderModels(pick){const host=$("models"),q=$("v33Search").value.trim().toLowerCase(),sort=$("v33Sort").value,legacy=new Set([ULTRA_ID,ULTRA_LITE_ID,ULTRA_MAX_ID,"Qwen3-0.6B-q4f16_1-MLC"]);const all=MODELS.filter(m=>v34Curated(m.id)||m.id===cfg.model);let items=all.filter(m=>!q||(m.name+" "+m.id+" "+m.info).toLowerCase().includes(q)||m.id===pick);items.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="size"?(a.native?-1:a.online?Infinity:a.ram||a.bytes/1e6||1e9)-(b.native?-1:b.online?Infinity:b.ram||b.bytes/1e6||1e9):sort==="recommended"?v33Score(b)-v33Score(a):((b.online?-1:b.native?-2:b.params||v33Param(baseModel(b.id)))-(a.online?-1:a.native?-2:a.params||v33Param(baseModel(a.id))))||a.name.localeCompare(b.name));host.innerHTML=items.map(m=>'<label class="model"><input type="radio" name="model" value="'+esc(m.id)+'"'+(m.id===pick?" checked":"")+'><span><b>'+esc(m.name)+'</b><small>'+esc(m.info)+'</small><span class="v33-meta"><span class="v33-strong">'+esc(v33Tier(m))+'</span> · <span class="v33-risk">'+esc(v33Risk(m))+'</span><br>'+esc(v33Stats(m))+'</span></span><span class="size" data-size="'+esc(m.id)+'">'+esc(m.native?"Built-in":m.online?"Online":m.ram?"~"+(m.ram/1024).toFixed(1)+" GB GPU":m.bytes?gb(m.bytes,UI_RU):"Unknown")+'</span></label>').join("");$("v33Count").textContent=items.length+" of "+all.length+" curated models · "+(webllm?"runtime checked":"checking runtime…");$("v33BrowserInfo").textContent=v33BrowserName()+" · "+v33Target()+" target · "+(v33GPU?v33GPU.ok?"WebGPU ready":"WebGPU unavailable":navigator.gpu?"WebGPU API detected; checking":"No WebGPU API")+" · Safari does not expose free RAM.";if(!selectedModel()&&items.length)host.querySelector("input").checked=true;requirements();v31ModelHint()}
 $("v33ModelsBtn").onclick=()=>{if(!$("lockScreen").hidden)return;closeNav();openModels()};
 $("v33Browser").onchange=e=>{store.set("v33Browser",e.target.value);v33RenderModels(selectedModel()?.id)};
-$("v33Sort").onchange=e=>{store.set("v33Sort",e.target.value);v33RenderModels(selectedModel()?.id)};
+$("v33Sort").onchange=e=>{store.set("v37Sort",e.target.value);v33RenderModels(selectedModel()?.id)};
 $("v33Search").oninput=()=>v33RenderModels(selectedModel()?.id);
 $("v33Recommend").onclick=()=>{$("v33Search").value="";const m=MODELS.filter(m=>v34Curated(m.id)).sort((a,b)=>v33Score(b)-v33Score(a))[0];$("v33Sort").value="recommended";v33RenderModels(m.id);const el=$("models").querySelector("input:checked");el?.closest("label")?.scrollIntoView({block:"nearest"});toast("Selected "+m.name+"; tap Start to activate.")};
 /* The original model is trained locally from these hand-authored intent examples.
@@ -3973,16 +4138,16 @@ function v33NativeReply(q){if(/^\/(?:search|research|site|wiki|web)\b/i.test(q))
 
 
 function v31FillSelect(id,values,value){const el=$(id);el.replaceChildren();for(const v of values)el.add(new Option(v,v));el.value=values.includes(value)?value:values[0]}
-function v31LoadGameEditor(){if(!G||G.mode!=="quick"||!G.spec)return;const p=G.spec;$("v31GameEdit").dataset.game=G.id;$("v31GameName").value=G.title;v31FillSelect("v31GameTheme",["sunny","space","lava","neon","candy","ocean","forest","desert","snow","night"],p.theme);$("v31GameDifficulty").value=p.difficulty||4;$("v31GameItems").value=p.items.count||1;$("v31GameEnemies").value=p.enemies.count||0}
+function v31LoadGameEditor(){if(!G||G.mode!=="quick"||!G.spec)return;const p=G.spec;$("v31GameEdit").dataset.game=G.id;$("v31GameName").value=G.title;v31FillSelect("v31GameTheme",["sunny","space","lava","neon","candy","ocean","forest","desert","snow","night"],p.theme);v31FillSelect("v37Genre",GENRES,p.genre);const lang=UI_RU?1:0;for(const o of $("v31GameTheme").options)o.textContent=THEME_NAMES[o.value][lang];for(const o of $("v37Genre").options)o.textContent=GENRE_NAMES[o.value][lang];$("v37Hero").value=p.playerModel?Brain.nameOf(p.playerModel,UI_RU):"";$("v37Foe").value=p.enemyModel?Brain.nameOf(p.enemyModel,UI_RU):"";$("v37Hero").dataset.was=$("v37Hero").value;$("v37Foe").dataset.was=$("v37Foe").value;$("v31GameDifficulty").value=p.difficulty||4;$("v31GameItems").value=p.items.count||1;$("v31GameEnemies").value=p.enemies.count||0}
 function v31LoadMaterialEditor(){if(!MCUR||MCUR.spec.kind==="parts"||!window.KestrelModels)return;const p=MCUR.spec,colors=KestrelModels.COLORS;$("v31ModelEdit").dataset.model=MCUR.id;v31FillSelect("v31MainColor",colors,p.main);v31FillSelect("v31SecondColor",colors,p.second);v31FillSelect("v31AccentColor",colors,p.accent);$("v31Details").value=p.details||3}
 function v31Num(id,min,max,def){const x=Number($(id).value);return Number.isFinite(x)?Math.max(min,Math.min(max,Math.round(x))):def}
 $("v31GameEdit").addEventListener("toggle",()=>{if($("v31GameEdit").open)v31LoadGameEditor()});
 $("v31ModelEdit").addEventListener("toggle",()=>{if($("v31ModelEdit").open)v31LoadMaterialEditor()});
-$("v31Template").onclick=async()=>{if(busy||loading)return;setBusy(true);stepsReset();try{await libs();const idea=$("gIdea").value.trim()||"Collect gems in a sunny forest",spec=stripSpec(guessSpec(idea));if(spec.genre==="platformer"){spec.player.jump=true;spec.goal={type:"reach_exit",target:0,seconds:0}}if(pendingPlayer){spec.playerModel=pendingPlayer;pendingPlayer=null}const g={id:uid(),mode:"quick",idea,title:spec.title,spec};step("Testing offline template…","now");const result=await testGame(g);if(result.type!=="ok")throw Error("Template could not start: "+(result.msg||result.type));if(gStopFlag)throw Error("Stopped");G=g;saveGame(G);step("Ready! Built from a template, no AI used.","done");await runGame(G,{})}catch(e){step(String(e.message||e),"fail")}finally{setBusy(false)}};
-$("v31GameApply").onclick=async()=>{if(busy||loading||!G||G.mode!=="quick")return;const old=G;setBusy(true);try{const next=JSON.parse(JSON.stringify(old)),p=next.spec;next.title=$("v31GameName").value.trim()||old.title;p.title=next.title;p.theme=$("v31GameTheme").value;p.difficulty=v31Num("v31GameDifficulty",1,10,4);p.items.count=v31Num("v31GameItems",1,50,12);p.enemies.count=v31Num("v31GameEnemies",0,20,6);await libs();const result=await testGame(next);if(result.type!=="ok")throw Error(result.msg||result.type);if(gStopFlag)throw Error("Stopped");G=next;saveGame(G);await runGame(G,{});$("v31GameEditHint").textContent="Changes saved."}catch(e){G=old;$("v31GameEditHint").textContent="Could not apply: "+String(e.message||e);try{await runGame(G,{})}catch{}}finally{setBusy(false)}};
+$("v31Template").onclick=async()=>{if(busy||loading)return;gMode="quick";G=null;setBusy(true);stepsReset();try{await libs();const p=Brain.surprise(),K=KestrelModels,m=x=>K.critic(K.guess(x),x).spec,ru=UI_RU;$("gIdea").value=ru?p.gameIdea:p.titleEn;await designLoop(p.gameIdea,null,{genre:p.genre,theme:p.theme,hero:pendingPlayer||m(p.heroIdea),foe:m(p.foeIdea),title:ru?p.title:p.titleEn,ru})}catch(e){step(String(e.message||e),"fail")}finally{setBusy(false)}};
+$("v31GameApply").onclick=async()=>{if(busy||loading||!G||G.mode!=="quick")return;const old=G;setBusy(true);try{const next=JSON.parse(JSON.stringify(old)),p=next.spec;next.title=$("v31GameName").value.trim()||old.title;p.title=next.title;p.theme=$("v31GameTheme").value;p.difficulty=v31Num("v31GameDifficulty",1,10,4);p.items.count=v31Num("v31GameItems",1,50,12);p.enemies.count=v31Num("v31GameEnemies",0,20,6);await libs();if($("v37Genre").value!==p.genre){p.genre=$("v37Genre").value;p.goal={type:p.genre==="maze"||p.genre==="platformer"?"reach_exit":p.genre==="collect"?"collect_all":"score",target:0,seconds:0};if(p.genre==="platformer")p.player.jump=true}for(const [id,key] of [["v37Hero","playerModel"],["v37Foe","enemyModel"]]){const el=$(id),v=el.value.trim();if(v===el.dataset.was)continue;if(!v){delete p[key];continue}if(!KestrelModels.hits(v).kind)throw Error(L("I can't build “"+v+"” yet. Try cat, robot, dragon, knight, zombie.","Пока не умею лепить «"+v+"». Попробуй: кот, робот, дракон, рыцарь, зомби."));p[key]=KestrelModels.critic(KestrelModels.guess(v),v).spec}const result=await testGame(next);if(result.type!=="ok")throw Error(result.msg||result.type);if(gStopFlag)throw Error("Stopped");G=next;saveGame(G);await runGame(G,{});$("v31GameEditHint").textContent="Changes saved."}catch(e){G=old;$("v31GameEditHint").textContent="Could not apply: "+String(e.message||e);try{await runGame(G,{})}catch{}}finally{setBusy(false)}};
 $("v31MaterialApply").onclick=async()=>{if(busy||loading||mBusy||!MCUR||MCUR.spec.kind==="parts")return;const old=MCUR;busy=true;mBusy=true;try{const K=KestrelModels,p=JSON.parse(JSON.stringify(old.spec));p.main=$("v31MainColor").value;p.second=$("v31SecondColor").value;p.accent=$("v31AccentColor").value;p.details=v31Num("v31Details",1,5,3);const spec=K.normalize(p);await restBrain();showModel(spec);const next={...old,spec,updated:Date.now()};v31Revision("model",old,next);const list=[next,...mModels.filter(x=>x.id!==next.id)].slice(0,40);if(!v31Save("models3d",list)){showModel(old.spec);return}mModels=list;MCUR=next;$("v31MaterialHint").textContent="Materials saved."}catch(e){$("v31MaterialHint").textContent="Could not apply: "+String(e.message||e)}finally{busy=false;mBusy=false;mUI();updateSend()}};
 
-function v31ModelHint(){const m=selectedModel();if(!m)return;if(m.native){$("v31ModelHint").textContent="Runs immediately on the CPU. Original classifier and tools; not a pretrained chat LLM.";return}if(m.dynamic){$("v31ModelHint").textContent=v33Risk(m)+". Select only if your device can handle the runtime memory. No guaranteed launch percentage.";return}const local=baseModel(m.id);$("v31ModelHint").textContent=m.online?"Online model: configured server and internet required.":isPhone?(/(?:4B|7B|8B)/.test(local)?"Desktop-class model: Safari may reload. Prefer Lite or Mini.":/1\.7B/.test(local)?"Balanced model: try only if Lite works reliably.":"Recommended starting size for Safari. Memory limits vary."):"Actual memory use includes more than model weights."}
+function v31ModelHint(){const m=selectedModel();if(!m)return;if(m.native){$("v31ModelHint").textContent="Always ready, nothing to download.";return}if(m.dynamic){$("v31ModelHint").textContent=v33Risk(m)+". Select only if your device can handle the runtime memory. No guaranteed launch percentage.";return}const local=baseModel(m.id);$("v31ModelHint").textContent=m.online?"Online model: configured server and internet required.":isPhone?(/(?:4B|7B|8B)/.test(local)?"Desktop-class model: Safari may reload. Prefer Lite or Mini.":/1\.7B/.test(local)?"Balanced model: try only if Lite works reliably.":"Recommended starting size for Safari. Memory limits vary."):"Actual memory use includes more than model weights."}
 async function v31UnloadAI(){if(busy||loading){toast("Stop the active operation first.");return}if(!engine||engine.online){toast("No local model is loaded.");return}const old=engine;loading=true;try{await old.unload();if(engine===old){engine=null;brainResting=true}toast("Local AI unloaded; cached weights kept.")}catch{toast("Could not unload the model.")}finally{loading=false;renderStatus()}}
 function v31Revision(kind,old,next){if(kind==="game"&&old&&next&&old.mode===next.mode&&old.code===next.code&&JSON.stringify(old.spec)===JSON.stringify(next.spec))return;if(!old||!next)return;try{const a=JSON.stringify(old);if(a===JSON.stringify(next)||a.length>80000)return;const list=store.get("v31History",[]);list.unshift({kind,at:Date.now(),item:JSON.parse(a)});store.set("v31History",list.slice(0,5))}catch{}}
 function v31Save(k,v){if(store.set(k,v))return true;toast("Unable to save. Device storage may be full.");return false}
@@ -4020,7 +4185,7 @@ function v31StopGame(){if(busy)return;const fr=$("gFrame");if(fr&&fr.hasAttribut
 $("studio").addEventListener("close",()=>{v31StopGame();updMini()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&v31Saver())v31StopGame()});
 
-$("historySearch").placeholder=L("Search chats","Поиск по чатам");webUI();renderAll();
+$("historySearch").placeholder=L("Search chats","Поиск по чатам");webUI();renderHome();renderAll();openChatStore();
 addEventListener("online",renderStatus);addEventListener("offline",renderStatus);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 autoStart();
