@@ -470,7 +470,7 @@ button:not(:disabled):active{transform:scale(.95)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="solver.js" defer></script>
-<link rel="stylesheet" href="hand/keyboard.css?v=37">
+<link rel="stylesheet" href="hand/keyboard.css?v=38">
 <link rel="stylesheet" href="./v29/style.css">
 <style id="v31-theme">:root:not([data-skin]){--acc:#5146c7;--acc2:light-dark(#5146c7,#a5b4fc)}.v31-pin{min-width:32px;min-height:40px;font-size:19px;color:var(--muted)}.v31-pin[aria-pressed=true]{color:var(--acc2)}@media(max-width:700px){.v31-pin{min-width:44px;min-height:44px}#input{font-size:16px}.item .del{opacity:1}}@media(prefers-reduced-motion:reduce){.hello *{animation:none!important;transition:none!important}}:root[data-v31-saver=true] .hello *{animation:none!important}</style>
 <style id="v31-workspace-css">#v31Workspace{width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;padding:18px;border-radius:20px}.v31-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.v31-head h2{margin:0}.v31-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.v31-panel h3{margin:0 0 8px}.v31-panel p{font-size:13px;color:var(--muted)}.v31-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.v31-panel button,.v31-head button,.v31-grid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink)}.v31-panel input:not([type=checkbox]),.v31-panel textarea,.v31-panel select{display:block;width:100%;margin:7px 0;padding:10px;border:1px solid var(--line);background:var(--bg);border-radius:9px;font-size:16px}.v31-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.v31-grid button{text-align:left}.v31-panel iframe{width:100%;height:220px;border:1px solid var(--line);background:white;border-radius:10px}#v31Code{font-family:ui-monospace,monospace;font-size:14px;min-height:160px;resize:vertical}#v31ProjectList label{display:flex;align-items:center;gap:8px;padding:4px 0;overflow-wrap:anywhere}#v31WorkspaceBtn{font-weight:600}.st-play .v31-panel{flex:none}.st-play .v31-panel label{display:block}.st-play .v31-panel select,.st-play .v31-panel input{font-size:16px}#v31ModelHint{font-size:13px;color:var(--muted)}#v31Unload{min-height:44px}@media(max-width:700px){#v31Workspace{width:calc(100% - 12px);max-height:calc(100dvh - 16px - env(safe-area-inset-top));padding:14px}}</style>
@@ -800,21 +800,17 @@ button:not(:disabled):active{transform:scale(.95)}
 <div class="aircur" id="airCursor" hidden></div>
 <dialog id="lens" aria-label="AR Keyboard">
  <video id="arVideo" autoplay muted playsinline></video>
- <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
- <mask id="arCut" maskUnits="userSpaceOnUse" x="0" y="0">
- <rect fill="white"/>
- <g stroke="black" stroke-linecap="round" stroke-linejoin="round"><path/><path/></g>
- </mask></defs></svg>
- <div id="arPlane"><div id="arBoard" hidden></div></div><div id="arDots"></div><div id="arHandles"></div>
- <header><span id="arState">AR Keyboard</span><span id="arHands" aria-label="Hands detected"><svg class="i"><use href="#i-hand"/></svg><b id="arCount">–</b></span><button hidden id="arFixed">Fixed</button><button id="arReset">Place</button><button id="arTune" aria-label="Adjust keyboard">⚙</button><button id="lensClose" aria-label="Close">×</button></header>
+ <div id="arPlane"><div id="arBoard" hidden></div></div><canvas id="arHand" aria-hidden="true"></canvas><div id="arDots"></div><div id="arHandles"></div>
+ <header><span id="arState">AR Keyboard</span><span id="arHands" aria-label="Hands detected"><svg class="i"><use href="#i-hand"/></svg><b id="arCount">–</b></span><button hidden id="arFixed">Fixed</button><button id="arReset">Scan</button><button id="arTune" aria-label="Adjust keyboard">⚙</button><button id="lensClose" aria-label="Close">×</button></header>
  <section id="arGuide"><span id="arHint" role="status"></span><button id="arNext" hidden></button></section>
  <div id="arOptions" hidden>
  <label>Size<input type="range" id="arScale" min="60" max="125"></label>
  <label>Angle<input type="range" id="arAngle" min="-30" max="30"></label>
  <label>Sensitivity<input type="range" id="arSense" min="1" max="9"></label>
+ <label><input id="arSound" type="checkbox"> Key sound</label>
  <label><input id="arSuggest" type="checkbox"> Suggestions</label>
  <label><input id="arCorrect" type="checkbox"> Autocorrect on space</label>
- <button id="arMotion">Enable motion assist</button>
+ <button id="arMotion">Use the motion sensor</button>
  <button id="arCal">Calibrate taps</button>
  <button id="v34TouchKeyboard">Standard keyboard</button>
  </div>
@@ -1090,7 +1086,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. The built-in brain is on now.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="37";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="38";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1260,7 +1256,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brainPill").textContent=$("chipText").textContent;$("brandName").textContent=cfg.name;document.title=cfg.name+" · V37";
+ $("brainPill").textContent=$("chipText").textContent;$("brandName").textContent=cfg.name;document.title=cfg.name+" · V38";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
  if($("brainDlg")?.open)u55RefreshStatus();
 }
@@ -3981,19 +3977,21 @@ function exitLens(){
 async function openLens(){
  if(lens.open||handLoading)return;
  if(busy||loading||$("input").disabled){toast(L("Finish your current task first","Сначала заверши текущую задачу"));return}
+ // iPhone only shows the motion question straight after a tap, so ask before anything slow.
+ let motion=null;try{motion=window.DeviceOrientationEvent?.requestPermission?.().catch(()=>"denied")||null}catch{}
  toolsClose();closeKB();$("input").blur();
  if(handOn||airOn)stopHand();
  if(av)stopAvatar();
  tracker?.close();tracker=null;
  const session=arSession=new AbortController();
  lens.showModal();
- $("arHint").textContent="Opening AR Keyboard…";
+ $("arHint").textContent=L("Opening the camera…","Открываю камеру…");
  try{
  await restBrain();
  const {mount}=await import("./hand/ar.js");
  if(session.signal.aborted)return;
- await mount({signal:session.signal,store,input:$("input"),lang:kbState.lang,rows:[KB_EN,KB_RU],shift:[SHIFT_EN,SHIFT_RU],saveLang:v=>{kbState.lang=v;saveKB()},sendMessage:()=>{exitLens();send($("input").value)}});
- }catch(e){if(!session.signal.aborted)$("arHint").textContent="AR Keyboard · "+e.message}
+ await mount({signal:session.signal,store,t:L,motion,input:$("input"),lang:kbState.lang,rows:[KB_EN,KB_RU],shift:[SHIFT_EN,SHIFT_RU],saveLang:v=>{kbState.lang=v;saveKB()},sendMessage:()=>{exitLens();send($("input").value)}});
+ }catch(e){if(!session.signal.aborted)$("arHint").textContent=L("Keyboard error: ","Ошибка клавиатуры: ")+e.message}
 }
 $("lensClose").onclick=exitLens;
 lens.oncancel=e=>{e.preventDefault();exitLens()};

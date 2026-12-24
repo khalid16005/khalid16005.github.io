@@ -1,5 +1,14 @@
 import { fit, map, unit, valid, css, cover, surface } from "./plane.js";
 import { layout, lookup, fingers, suggestions } from "./taps.js";
+import {
+  DEFAULT_UP,
+  upVector,
+  facing,
+  flat,
+  angleBetween,
+  clearShare,
+} from "./level.js";
+import { createCutout } from "./cutout.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
@@ -42,6 +51,8 @@ export async function mount({
   shift,
   saveLang,
   sendMessage,
+  t = (en) => en,
+  motion = null,
 }) {
   const root = $("lens"),
     board = $("arBoard"),
@@ -64,6 +75,7 @@ export async function mount({
     inverse,
     keys,
     upper = false,
+    caps = false,
     track = fingers(),
     aims = [],
     presses = new Map();
@@ -102,6 +114,21 @@ export async function mount({
   let target = null,
     lastDraw = 0,
     pendingAt = 0;
+  // Automatic placement: gravity keeps the board flat on the table until it is placed.
+  let auto = true,
+    up = null,
+    rawUp = null,
+    aim = [0.5, 0.52],
+    lastScan = 0,
+    calm = 0,
+    clear = 0,
+    placedUp = null,
+    bumped = false;
+  let recent = [],
+    before = [],
+    recentAt = 0,
+    beforeAt = 0,
+    lastCut = 0;
   let calibration,
     adjustment,
     drag,
@@ -122,41 +149,82 @@ export async function mount({
     for (const el of next) if (!highlighted.has(el)) el.classList.add("aim");
     highlighted = next;
   }
-  // Cut the projected layer around the palm and five finger chains.
-  // Keep the video as a single native layer, without copying its pixels.
-  const masks = [...root.querySelectorAll("#arCut path")];
-  function occlude(hands) {
-    $("arPlane").classList.toggle("masked", hands.length > 0);
-    masks.forEach((path, i) => {
-      const hand = hands[i];
-      if (!hand) {
-        if (path.hasAttribute("d")) path.removeAttribute("d");
-        return;
-      }
-      const p = hand.map((point) => {
-        const [x, y] = cover(
-          point,
-          width,
-          height,
-          video.videoWidth,
-          video.videoHeight,
-        );
-        return [Math.round(x * width), Math.round(y * height)];
-      });
-      const distance = (a, b) =>
-        Math.hypot(p[a][0] - p[b][0], p[a][1] - p[b][1]);
-      const size = Math.max(distance(0, 9), distance(5, 17), distance(5, 8));
-      const line = (indices) =>
-        "M" + indices.map((j) => p[j].join(",")).join("L");
-      let d = line([0, 1, 2, 5, 9, 13, 17]) + "Z";
-      for (const j of [1, 5, 9, 13, 17])
-        d += line([j, j + 1, j + 2, j + 3, j + 2, j + 1, j]);
-      path.setAttribute("d", d);
-      path.setAttribute("stroke-width", Math.max(7, Math.round(size * 0.24)));
+  // The hands are drawn from the live video above the keyboard, so keys never cover them.
+  const cutout = createCutout($("arHand"));
+  function occlude(hands, now = performance.now()) {
+    const points = hands.map((hand) =>
+      hand.map((p) =>
+        cover(p, width, height, video.videoWidth, video.videoHeight),
+      ),
+    );
+    if (!points.length && now - recentAt < 260) return; // one missed frame is not a lifted hand
+    before = recent;
+    beforeAt = recentAt;
+    recent = points;
+    recentAt = now;
+  }
+  // Tracking answers a little late: move the skeleton on to where the hand is now.
+  function expected(now) {
+    if (now - recentAt > 1100) return [];
+    const gap = recentAt - beforeAt;
+    if (gap < 15 || gap > 500) return recent;
+    const k = Math.min(1, (now - recentAt) / gap);
+    return recent.map((hand) => {
+      const old = before.find(
+        (o) => Math.hypot(o[0][0] - hand[0][0], o[0][1] - hand[0][1]) < 0.15,
+      );
+      return old
+        ? hand.map(([x, y], i) => [x + (x - old[i][0]) * k, y + (y - old[i][1]) * k])
+        : hand;
     });
   }
+  function cut(now) {
+    if (phase === "place" || phase === "opening" || board.hidden) return;
+    const shown = expected(now);
+    if (!shown.length && now - lastCut < 160) return; // idle: only refresh the table picture
+    lastCut = now;
+    cutout.draw(video, shown, width, height, fixed || !target);
+  }
+  let audio;
+  function wake() {
+    try {
+      audio ??= new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume();
+    } catch {}
+  }
+  // Two short sounds, like a real key: the click and the bottom of the case.
+  function click(big) {
+    if (!audio || !$("arSound").checked) return;
+    const at = audio.currentTime,
+      n = Math.floor(audio.sampleRate * 0.03),
+      buffer = audio.createBuffer(1, n, audio.sampleRate),
+      data = buffer.getChannelData(0);
+    for (let i = 0; i < n; i++)
+      data[i] = (Math.random() * 2 - 1) * Math.exp((-i / n) * 7);
+    const noise = audio.createBufferSource(),
+      band = audio.createBiquadFilter(),
+      g = audio.createGain();
+    noise.buffer = buffer;
+    band.type = "bandpass";
+    band.frequency.value = (big ? 1500 : 2600) * (0.92 + Math.random() * 0.16);
+    band.Q.value = 0.8;
+    g.gain.value = 0.5;
+    noise.connect(band).connect(g).connect(audio.destination);
+    noise.start(at);
+    const thud = audio.createOscillator(),
+      tg = audio.createGain();
+    thud.frequency.setValueAtTime(big ? 120 : 175, at);
+    thud.frequency.exponentialRampToValueAtTime(70, at + 0.05);
+    tg.gain.setValueAtTime(0.25, at);
+    tg.gain.exponentialRampToValueAtTime(0.001, at + 0.06);
+    thud.connect(tg).connect(audio.destination);
+    thud.start(at);
+    thud.stop(at + 0.07);
+  }
   function resetHands() {
-    occlude([]);
+    recent = before = [];
+    recentAt = beforeAt = 0;
+    cutout.clear();
     highlight(new Set());
     $("arCount").textContent = "–";
 
@@ -188,6 +256,7 @@ export async function mount({
   }
   signal.addEventListener("abort", () => {
     release();
+    audio?.close().catch(() => {});
     next.onclick = null;
     options.hidden = true;
     board.replaceChildren();
@@ -199,7 +268,7 @@ export async function mount({
     if (signal.aborted) return;
     phase = "error";
     release();
-    info("Paused", text, "Retry", start);
+    info(t("Paused", "Пауза"), text, t("Retry", "Ещё раз"), start);
   }
   function edit(value) {
     input.value = value;
@@ -227,19 +296,23 @@ export async function mount({
       render();
       return;
     }
-    if (k === "Shift") {
-      upper = !upper;
+    const el = keys.find((x) => x.key === k)?.el;
+    click(k.length > 1);
+    if (k === "Shift" || k === "Caps") {
+      if (k === "Shift") upper = !upper;
+      else caps = !caps;
       render();
       return;
     }
-    const el = keys.find((x) => x.key === k)?.el;
-    el?.animate?.(
-      [
-        { background: "#fff", color: "#223", boxShadow: "0 0 25px white" },
-        { background: "transparent" },
-      ],
-      { duration: 215 },
-    );
+    if (el) {
+      clearTimeout(el.up);
+      el.classList.add("down");
+      el.up = setTimeout(() => el.classList.remove("down"), 130);
+    }
+    if (k === "Enter" && !upper) {
+      if (input.value.trim()) setTimeout(() => signal.aborted || sendMessage(), 140);
+      return;
+    }
     let v = input.value;
     if (k === "Backspace") v = Array.from(v).slice(0, -1).join("");
     else if (k === "Space") {
@@ -251,7 +324,12 @@ export async function mount({
       }
       v += " ";
     } else if (k === "Enter") v += "\n";
-    else v += upper ? shift[+(lang === "ru")][k] || k.toUpperCase() : k;
+    else if (k === "Tab") v += "\t";
+    else if (k === "Clear") v = "";
+    else {
+      const alt = shift[+(lang === "ru")][k];
+      v += alt ? (upper ? alt : k) : upper !== caps ? k.toUpperCase() : k;
+    }
     edit(v);
     if (upper && k.length === 1) {
       upper = false;
@@ -261,20 +339,7 @@ export async function mount({
   function render() {
     const ru = +(lang === "ru"),
       r = rows[ru];
-    keys = layout([
-      r[0],
-      r[1].slice(1),
-      r[2].slice(1),
-      r[3],
-      ["Lang", "Space"],
-    ]);
-    {
-      const scale = 1178 / Math.max(...keys.map((k) => k.x + k.w));
-      for (const k of keys) {
-        k.x *= scale;
-        k.w *= scale;
-      }
-    }
+    keys = layout([r[0], r[1], r[2], r[3], ["Lang", "Space", "Clear"]]);
     board.replaceChildren();
     for (const k of keys) {
       const b = (k.el = document.createElement("button"));
@@ -299,12 +364,24 @@ export async function mount({
       b.append(
         {
           Backspace: "⌫",
-          Lang: ru ? "EN" : "RU",
+          Lang: ru ? "RU → EN" : "EN → RU",
           Space: "",
-          Shift: upper ? "⇧ ON" : "Shift",
-        }[k.key] ?? (upper ? alt || k.key.toUpperCase() : k.key),
+          Shift: "⇧ Shift",
+          Enter: t("Send ↵", "Отпр. ↵"),
+          Clear: t("Clear", "Стереть"),
+        }[k.key] ??
+          (k.key.length > 1
+            ? k.key
+            : alt
+              ? k.key
+              : k.key.toUpperCase()),
       );
       if (k.key.length > 1) b.className = "wide";
+      if (k.key === "Enter") b.classList.add("send");
+      if ((k.key === "Shift" && upper) || (k.key === "Caps" && caps))
+        b.classList.add("on");
+      if (k.key === "f" || k.key === "j" || k.key === "а" || k.key === "о")
+        b.classList.add("home");
       board.append(b);
     }
   }
@@ -324,27 +401,91 @@ export async function mount({
     stable = 0;
     fixed = false;
     misses = 0;
-    $("arFixed").hidden = false;
+    $("arFixed").hidden = true; // chosen by itself when the table has no pattern
     phase = "place";
+    auto = true;
+    calm = 0;
+    bumped = false;
+    placedUp = null;
     target = null;
+    cutout.forget();
     width = root.clientWidth;
     height = root.clientHeight;
-    for (const node of [$("arCut"), $("arCut").querySelector("rect")]) {
-      node.setAttribute("width", width);
-      node.setAttribute("height", height);
-    }
     options.hidden = true;
     board.hidden = false;
     board.style.opacity = 1;
     $("arHandles").hidden = false;
     resetHands();
+    root.classList.add("scan");
+    lastScan = 0;
+    scan(performance.now());
     project();
-    info(
-      "01  ·  Surface",
-      "Drag corners onto the table. Anchor with hands clear, or choose Fixed for a steady phone.",
-      "Anchor",
-      anchor,
+    if (innerWidth < innerHeight)
+      info(
+        t("Scanning", "Сканирую"),
+        t(
+          "Point at the table. Turn the phone sideways for bigger keys.",
+          "Наведи на стол. Поверни телефон боком: клавиши будут больше.",
+        ),
+        t("Place", "Положить"),
+        lay,
+      );
+  }
+  // While scanning, the board lies flat on the table and follows the phone.
+  function scan(now) {
+    if (!auto) return;
+    if (rawUp) {
+      const old = up;
+      up = up ? up.map((v, i) => v + (rawUp[i] - v) * 0.25) : rawUp;
+      if (old) calm = angleBetween(old, rawUp) < 0.02 ? calm + 1 : 0;
+    } else calm++;
+    const q = flat(
+      up || DEFAULT_UP,
+      { width, height, videoWidth: video.videoWidth || 640, videoHeight: video.videoHeight || 480 },
+      {
+        scale: $("arScale").value / 100,
+        yaw: (-$("arAngle").value * Math.PI) / 180,
+        aim,
+      },
     );
+    if (q && valid(q)) {
+      corners = q;
+      project();
+    }
+    if (now - lastScan < 320 || video.readyState < 2) return;
+    lastScan = now;
+    const w = 96,
+      h = Math.max(24, Math.round((96 * height) / width)),
+      s = Math.max(w / video.videoWidth, h / video.videoHeight);
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(
+      video,
+      (w - video.videoWidth * s) / 2,
+      (h - video.videoHeight * s) / 2,
+      video.videoWidth * s,
+      video.videoHeight * s,
+    );
+    clear = clearShare(ctx.getImageData(0, 0, w, h).data, w, h, corners);
+    const low = up && facing(up) < 0.3,
+      ready = !low && clear > 0.55 && calm > 6;
+    root.classList.toggle("ready", ready);
+    info(
+      ready ? t("Table found", "Стол найден") : t("Scanning", "Сканирую"),
+      low
+        ? t("Tilt the phone down at the table.", "Наклони телефон вниз, на стол.")
+        : clear <= 0.55
+          ? t("Clear some space on the table, or place anyway.", "Освободи место на столе или положи так.")
+          : ready
+            ? t("Take your hands away and place the keyboard.", "Убери руки и положи клавиатуру.")
+            : t("Hold the phone still…", "Держи телефон ровно…"),
+      t("Place", "Положить"),
+      lay,
+    );
+  }
+  function lay() {
+    wake();
+    anchor();
   }
   for (let i = 0; i < 4; i++) {
     const h = document.createElement("button");
@@ -370,10 +511,29 @@ export async function mount({
       y: e.clientY,
       i: e.target.dataset.corner,
       base: corners,
+      aim,
     };
   });
   on(root, "pointermove", (e) => {
     if (!drag || drag.id !== e.pointerId || phase !== "place") return;
+    // Moving the whole board keeps it flat. Moving a corner switches to manual.
+    if (auto && drag.i == null) {
+      aim = [
+        clamp(drag.aim[0] + (e.clientX - drag.x) / width, 0.2, 0.8),
+        clamp(drag.aim[1] + (e.clientY - drag.y) / height, 0.3, 0.75),
+      ];
+      return;
+    }
+    if (auto) {
+      auto = false;
+      root.classList.remove("ready");
+      info(
+        t("By hand", "Вручную"),
+        t("Drag the corners onto the table.", "Поставь углы на стол."),
+        t("Place", "Положить"),
+        lay,
+      );
+    }
     const q = drag.base.map(([x, y], i) =>
       drag.i == null || +drag.i === i
         ? [
@@ -400,8 +560,10 @@ export async function mount({
     options.hidden = !options.hidden;
     resetHands();
     adjustment = corners;
-    $("arScale").value = 100;
-    $("arAngle").value = 0;
+    if (!auto) {
+      $("arScale").value = 100;
+      $("arAngle").value = 0;
+    }
   });
   for (const id of ["arScale", "arAngle"])
     on($(id), "input", () => {
@@ -409,6 +571,10 @@ export async function mount({
       if (phase !== "place") {
         place();
         options.hidden = false;
+      }
+      if (auto) {
+        scan(performance.now());
+        return;
       }
       const k = $("arScale").value / 100,
         a = ($("arAngle").value * Math.PI) / 180;
@@ -436,56 +602,87 @@ export async function mount({
       sync();
     });
   }
+  $("arText").dataset.empty = t("Message Kestrel", "Сообщение для Kestrel");
+  $("arSound").checked = store.get("arSound", true);
+  on($("arSound"), "change", () => {
+    store.set("arSound", $("arSound").checked);
+    wake();
+    click();
+  });
+  on(root, "pointerdown", wake);
+  $("arScale").value = 100;
+  $("arAngle").value = 0;
   const sense = $("arSense");
   sense.value = store.get("arSense", 5);
   on(sense, "input", () => store.set("arSense", +sense.value));
-  on($("arMotion"), "click", async () => {
-    const b = $("arMotion");
-    try {
-      const D = window.DeviceOrientationEvent;
+  let listening = false;
+  function listen() {
+    if (listening || signal.aborted) return;
+    listening = true;
+    on(window, "deviceorientation", (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      const side = screen.orientation?.angle ?? window.orientation ?? 0;
+      roll =
+        ((Math.abs(side) % 180 === 90 ? e.beta : e.gamma) * Math.PI) / 180;
+      rawUp = upVector(e.beta, e.gamma, side);
+      $("arMotion").hidden = true;
+      // A phone on a stand should not move. If it does, the board is in the wrong place.
       if (
-        !D ||
-        (D.requestPermission && (await D.requestPermission()) !== "granted")
-      )
-        throw Error();
-      b.textContent = "Waiting for motion…";
-      on(window, "deviceorientation", (e) => {
-        if (e.gamma == null || e.beta == null) return;
-        roll =
-          ((Math.abs(screen.orientation?.angle || window.orientation) === 90
-            ? e.beta
-            : e.gamma) *
-            Math.PI) /
-          180;
-        b.textContent = "Motion assist enabled";
-      });
-      b.disabled = true;
+        fixed &&
+        placedUp &&
+        !bumped &&
+        phase === "typing" &&
+        angleBetween(placedUp, rawUp) > 0.06
+      ) {
+        bumped = true;
+        info(
+          t("Phone moved", "Телефон сдвинулся"),
+          t("The keyboard may be off the table.", "Клавиатура могла съехать."),
+          t("Scan again", "Сканировать"),
+          place,
+        );
+      }
+    });
+  }
+  const D = window.DeviceOrientationEvent;
+  if (D && !D.requestPermission) listen();
+  else motion?.then((ok) => ok === "granted" && listen());
+  $("arMotion").hidden = !D?.requestPermission;
+  on($("arMotion"), "click", async () => {
+    try {
+      if ((await D.requestPermission()) !== "granted") throw Error();
+      listen();
     } catch {
-      b.textContent = "Motion unavailable";
+      $("arMotion").textContent = t("Motion is blocked", "Датчик заблокирован");
     }
   });
-  $("arMotion").disabled = false;
-  $("arMotion").textContent = "Enable motion assist";
   function typing() {
     resetHands();
     phase = "typing";
-    info(fixed ? "Fixed" : "Anchored");
+    info(t("Ready", "Готово"));
   }
-  function calibrate() {
+  function calibrate(again) {
     if (!locked || !detector) return;
+    if (again !== true && store.get("arTuned", false)) return typing();
     options.hidden = true;
     resetHands();
     phase = "calibrate";
     calibration = { peak: 0 };
     info(
-      "02  ·  Tap",
-      "Hold one index finger above a key, tap the table and lift.",
-      "Use default",
-      typing,
+      t("One test tap", "Пробный удар"),
+      t(
+        "Hold one index finger above a key, tap the table and lift.",
+        "Подержи указательный палец над клавишей, стукни по столу и подними.",
+      ),
+      t("Skip", "Пропустить"),
+      () => {
+        store.set("arTuned", true);
+        typing();
+      },
     );
   }
   on($("arCal"), "click", () => {
-    if (locked) calibrate();
+    if (locked) calibrate(true);
     else place();
   });
   function useFixed() {
@@ -496,6 +693,9 @@ export async function mount({
     pending = false;
     misses = 0;
     fixed = locked = true;
+    root.classList.remove("scan", "ready");
+    placedUp = rawUp;
+    bumped = false;
     $("arFixed").hidden = true;
     $("arHandles").hidden = true;
     options.hidden = true;
@@ -503,7 +703,10 @@ export async function mount({
     else if (detector) calibrate();
     else {
       phase = "anchor";
-      info("Fixed", "Loading hand tracking…");
+      info(
+        t("Placed", "На месте"),
+        t("Loading hand tracking…", "Загружаю распознавание рук…"),
+      );
     }
   }
   on($("arFixed"), "click", useFixed);
@@ -516,28 +719,32 @@ export async function mount({
     aims = [];
     $("arFixed").hidden = true;
     info(
-      "Table lost",
-      "Keep phone still to use the current position.",
-      "Use fixed",
+      t("Table lost", "Стол потерян"),
+      t(
+        "Point back at the table, or keep the phone still and continue.",
+        "Наведи обратно на стол или держи телефон ровно и продолжай.",
+      ),
+      t("Continue", "Продолжить"),
       useFixed,
     );
   }
   function result({ quad, count }) {
     pending = false;
     if (count < 9) {
-      place();
-      info(
-        "Low texture",
-        "Use Fixed with a steady phone, or add a patterned mat and anchor again.",
-        "Anchor",
-        anchor,
-      );
+      // A plain table has nothing to follow, so rely on a phone that stays still.
+      useFixed();
       return;
     }
     const now = performance.now();
     if (!quad) {
       stable = 0;
-      if (++misses >= 3) pauseTracking();
+      if (locked && now - recentAt < 600 && recent.length) {
+        // Hands hide the table. That is typing, not a lost table.
+        lastGood = now;
+        return;
+      }
+      if (!locked && phase === "anchor" && ++misses >= 4) return useFixed();
+      if (locked && ++misses >= 3) pauseTracking();
       return;
     }
     misses = 0;
@@ -546,10 +753,15 @@ export async function mount({
     target = quad;
     if (!locked && ++stable >= 2) {
       locked = true;
+      root.classList.remove("scan", "ready");
       board.style.opacity = 1;
       if (phase === "typing" || phase === "lostTyping") typing();
       else if (detector) calibrate();
-      else info("Surface anchored", "Loading local finger tracking…");
+      else
+        info(
+          t("Placed", "На месте"),
+          t("Loading hand tracking…", "Загружаю распознавание рук…"),
+        );
     }
   }
   function sample(init = false) {
@@ -595,7 +807,7 @@ export async function mount({
     options.hidden = true;
     stable = 0;
     lastRoll = roll;
-    info("Locking surface", "Keep the phone steady…");
+    info(t("Placing", "Кладу"), t("Keep the phone still…", "Держи телефон ровно…"));
     canvas.width = Math.round((320 * width) / Math.max(width, height));
     canvas.height = Math.round((320 * height) / Math.max(width, height));
     try {
@@ -621,7 +833,8 @@ export async function mount({
   function hands(landmarks, now) {
     const threshold = 0.245 - sense.value * 0.021;
     const points = track(landmarks, now, threshold);
-    occlude(landmarks);
+    occlude(landmarks, now);
+    const struck = [];
     const count = String(landmarks.length);
     if ($("arCount").textContent !== count) $("arCount").textContent = count;
     const hover = new Set();
@@ -655,6 +868,7 @@ export async function mount({
             9,
           );
           store.set("arSense", +sense.value);
+          store.set("arTuned", true);
           typing();
           return;
         }
@@ -672,14 +886,22 @@ export async function mount({
           width * 0.065 &&
         now - (presses.get(old.key) ?? -Infinity) > 120
       ) {
-        presses.set(old.key, now);
-        press(old.key);
+        struck.push({ hand: Math.floor(id / 5), key: old.key, travel });
       }
       if (!down && travel < threshold * 0.55)
         aims[id] = key
           ? { key, start: key === old?.key ? old.start : now, time: now, pos }
           : null;
       if (down) aims[id] = null;
+    }
+    // Neighbour fingers dip together. Only the finger that went deepest pressed a key.
+    for (const side of [0, 1]) {
+      const best = struck
+        .filter((x) => x.hand === side)
+        .sort((a, b) => b.travel - a.travel)[0];
+      if (!best) continue;
+      presses.set(best.key, now);
+      press(best.key);
     }
     highlight(hover);
     dots.forEach((d, i) => {
@@ -732,7 +954,8 @@ export async function mount({
       waiting = false;
       const latency = performance.now() - data.time;
       interval = clamp(latency * 1.1, 34, 90);
-      if (latency < 240 && options.hidden) hands(data.landmarks, data.time);
+      // A slow phone still gets its hands shown, only a little later.
+      if (latency < 900 && options.hidden) hands(data.landmarks, data.time);
       else resetHands();
       tune(latency);
     };
@@ -775,7 +998,12 @@ export async function mount({
         delegate = "CPU";
         return loadModel(id);
       }
-      error("Hand tracking unavailable. Check Safari and your connection.");
+      error(
+        t(
+          "Hand tracking could not load. Check your connection.",
+          "Распознавание рук не загрузилось. Проверь интернет.",
+        ),
+      );
     }
   }
   function tick(now) {
@@ -798,22 +1026,24 @@ export async function mount({
       } else target = null;
     }
     lastDraw = now;
+    if (phase === "place") scan(now);
     if (video.readyState < 2 || video.currentTime === lastVideo) {
-      if (now - staleAt > 4500) error("Camera interrupted.");
+      if (now - staleAt > 4500) error(t("Camera interrupted.", "Камера прервалась."));
       return;
     }
     staleAt = now;
     lastVideo = video.currentTime;
+    cut(now);
     if (!options.hidden) return;
     if (!fixed && phase !== "place") {
       if (locked && now - lastGood > 750) pauseTracking();
       if (pending && now - pendingAt > 2500) {
         place();
         info(
-          "Tracker interrupted",
-          "Place the keyboard again.",
-          "Anchor",
-          anchor,
+          t("Tracking stopped", "Слежение прервалось"),
+          t("Place the keyboard again.", "Положи клавиатуру ещё раз."),
+          t("Place", "Положить"),
+          lay,
         );
         return;
       }
@@ -822,7 +1052,7 @@ export async function mount({
         try {
           sample();
         } catch {
-          error("Could not read the camera frame.");
+          error(t("Could not read the camera.", "Не удалось прочитать камеру."));
           return;
         }
       }
@@ -835,7 +1065,7 @@ export async function mount({
       return;
     }
     lastInfer = now;
-    const t = performance.now();
+    const began = performance.now();
     let prediction;
     try {
       prediction = detector.detectForVideo(video, now);
@@ -846,11 +1076,11 @@ export async function mount({
       if (delegate === "GPU") {
         delegate = "CPU";
         loadModel(attempt);
-      } else error("Hand tracking stopped.");
+      } else error(t("Hand tracking stopped.", "Распознавание рук остановилось."));
       return;
     }
     hands(prediction.landmarks || [], now);
-    const cost = performance.now() - t;
+    const cost = performance.now() - began;
     interval = clamp(interval * 0.85 + cost * 1.65 * 0.15, 34, 105);
     tune(cost);
   }
@@ -876,6 +1106,7 @@ export async function mount({
   }
   on(window, "resize", () => {
     if (stream) {
+      aim = [0.5, 0.52];
       corners = initial();
       render();
       place();
@@ -887,8 +1118,11 @@ export async function mount({
     reduced = false;
     target = null;
     info(
-      "AR Keyboard",
-      "Allow the rear camera, then point it at a flat table.",
+      t("Table keyboard", "Клавиатура на столе"),
+      t(
+        "Allow the camera, then point it at a table.",
+        "Разреши камеру и наведи её на стол.",
+      ),
     );
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Error();
@@ -908,11 +1142,11 @@ export async function mount({
       stream = media;
       const camera = media.getVideoTracks()[0];
       if (camera.getSettings?.().facingMode === "user") {
-        error("A rear camera is required.");
+        error(t("A rear camera is needed.", "Нужна задняя камера."));
         return;
       }
       on(camera, "ended", () => {
-        if (id === attempt) error("Camera disconnected.");
+        if (id === attempt) error(t("Camera disconnected.", "Камера отключилась."));
       });
       video.srcObject = media;
       await video.play();
@@ -925,8 +1159,14 @@ export async function mount({
       if (id === attempt)
         error(
           e.name === "NotAllowedError"
-            ? "Camera access denied. Allow Camera in Safari website settings."
-            : "Camera unavailable. Close other camera apps and retry.",
+            ? t(
+                "Camera access denied. Allow the camera for this site in the browser settings.",
+                "Нет доступа к камере. Разреши камеру для сайта в настройках браузера.",
+              )
+            : t(
+                "Camera unavailable. Close other camera apps and retry.",
+                "Камера недоступна. Закрой другие приложения с камерой.",
+              ),
         );
     }
   }

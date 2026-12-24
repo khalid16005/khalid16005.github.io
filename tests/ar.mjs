@@ -77,3 +77,22 @@ test("Suggestions and single-letter correction", () => {
   assert.ok(suggestions("hel").includes("hello"));
   assert.ok(suggestions("hellp", true).includes("hello"));
 });
+test("The board lies flat: straight above it is a rectangle, tilted it narrows away, sideways works", async () => {
+  const { flat, upVector, facing } = await import("../hand/level.js");
+  const view = { width: 844, height: 390, videoWidth: 640, videoHeight: 480 };
+  const wide = (q, a, b) => Math.hypot((q[a][0] - q[b][0]) * 844, (q[a][1] - q[b][1]) * 390);
+  let up = upVector(0, 0, 90);
+  assert.ok(Math.abs(facing(up) - 1) < 1e-9);
+  let b = flat(up, view);
+  assert.ok(valid(b));
+  assert.ok(Math.abs(wide(b, 0, 1) - wide(b, 2, 3)) < 0.01);
+  assert.ok(Math.abs(wide(b, 0, 1) / wide(b, 1, 2) - 2.4) < 0.01);
+  // Phone on its side, leaning back: the far edge is shorter.
+  up = upVector(0, -40, 90);
+  assert.ok(up[1] > 0.6);
+  b = flat(up, view);
+  assert.ok(valid(b) && wide(b, 0, 1) < wide(b, 2, 3) * 0.9);
+  assert.ok(upVector(0, 40, 270)[1] > 0.6);
+  assert.ok(upVector(40, 0, 0)[1] > 0.6);
+  for (const s of [0.6, 1]) assert.ok(flat(upVector(89, 0, 0), view, { scale: s })?.every((p) => p.every(Number.isFinite)));
+});

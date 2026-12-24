@@ -14,6 +14,8 @@ He makes games, pictures and 3D models by himself. This works on the device, wit
 | "сделай 3D-модель робота-дельфина" / "make a 3D model of a knight" | A 3D model you can spin, export or put in a game |
 | "проверь меня по столицам", "правило тся и ться", "15% от 240" | School help: rules, quizzes, exact math |
 
+The keyboard button next to the message box opens a table keyboard: the camera lays it flat on a table, your hands stay in front of it, and Enter sends the message. Keep the phone on a stand. The video never leaves the device.
+
 If the built-in brain does not know an answer, it says so and offers a web search. Nothing is sent without a tap, unless "Always search" is on.
 
 Bigger language models can be started in **AI models**. They need a device with WebGPU.

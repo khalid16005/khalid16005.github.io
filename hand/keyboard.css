@@ -218,7 +218,7 @@
   font-size: 16px;
 }
 #arText:empty:after {
-  content: "Message Kestrel";
+  content: attr(data-empty);
   color: #fffc;
 }
 #arSend {
@@ -255,29 +255,124 @@
   inset: 0;
   pointer-events: none;
 }
-#arPlane.masked {
-  mask: url(#arCut);
-  -webkit-mask: url(#arCut);
+#arHand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
+/* A solid keyboard: dark case, raised keys, a shadow on the table and Kestrel's blue light */
 #arBoard {
   pointer-events: auto;
-  background: #29190926;
-  outline: 4px solid white;
-  box-shadow: 0 0 0 6px #21170d50;
+  outline: 0;
+  border-radius: 30px;
+  background: linear-gradient(#24315f, #131b3b 12%, #0e1530 88%, #0a1026);
+  box-shadow:
+    0 15px 0 -1px #070b1c,
+    0 17px 2px #3f74ff,
+    0 26px 46px 10px #0008,
+    0 0 70px 6px #2f6bff66,
+    inset 0 2px 1px #7f9cff88,
+    inset 0 0 0 2px #0a0f24;
 }
 #arBoard button {
-  border: 3px solid white;
-  text-shadow:
-    0 2px 4px #251508,
-    0 0 7px #241709;
-  font-weight: 650;
+  border: 0;
+  border-radius: 13px;
+  color: #f3f6ff;
+  font-weight: 600;
+  text-shadow: none;
+  background: linear-gradient(#46568f, #33417a 16%, #2a3769 82%, #26325f);
   box-shadow:
-    0 0 0 1.8px #2c20167a,
-    inset 0 0 0 1.2px #31221766;
+    0 8px 0 #111a3e,
+    0 9px 6px 1px #3b78ff70,
+    0 11px 8px #000a,
+    inset 0 2px 0 #8ba3ea99,
+    inset 0 -3px 5px #1a245088;
+  transform: translateY(-4px);
+  transition:
+    transform 0.11s ease-out,
+    box-shadow 0.11s ease-out;
+}
+#arBoard button.wide {
+  background: linear-gradient(#34406f, #252f5a 16%, #1e274d 82%, #1a2244);
+  color: #cbd7ff;
+}
+#arBoard button.send {
+  background: linear-gradient(#5b8bff, #2f66f0 16%, #1d4ed8 82%, #1a46c4);
+  color: #fff;
+}
+#arBoard button.on {
+  color: #fff;
+  background: #2f66f0;
+}
+#arBoard button.home:after {
+  content: "";
+  position: absolute;
+  bottom: 9px;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: #aebfff;
+}
+#arBoard small {
+  color: #a9bbf5;
 }
 #arBoard button.aim {
-  background: #fff6;
-  box-shadow: 0 0 10px 4px white;
+  background: linear-gradient(#6d86d8, #4a62b8 16%, #4059ab);
+}
+#arBoard button.down,
+#arBoard button:active {
+  transform: translateY(4px);
+  transition-duration: 0.02s;
+  background: #5f92ff;
+  box-shadow:
+    0 0 0 #111a3e,
+    0 0 26px 10px #4f8bffcc,
+    0 1px 2px #000a,
+    inset 0 2px 6px #1b3f9c;
+}
+/* Scanning: a see-through board with a moving line, solid once placed */
+#lens.scan #arBoard {
+  opacity: 0.72 !important;
+  outline: 5px solid #ffffffb0;
+  outline-offset: 6px;
+}
+#lens.ready #arBoard {
+  opacity: 0.94 !important;
+  outline-color: #4f8bff;
+}
+#lens.scan #arBoard:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #7fb0ffcc 48%, #fff 50%, transparent 53%) 0 0 / 100% 240%;
+  animation: arScan 1.9s linear infinite;
+}
+#lens.ready #arBoard:after {
+  display: none;
+}
+@keyframes arScan {
+  from {
+    background-position: 0 100%;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+#lens:not(.scan) #arDots {
+  opacity: 0;
+}
+#arGuide button {
+  background: #2f66f0 !important;
+  color: #fff !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #lens.scan #arBoard:after {
+    display: none;
+  }
 }
 #arDots i {
   box-shadow:
@@ -331,4 +426,7 @@
 }
 #arHint {
   min-width: 0;
+}
+#lens #arOptions {
+  z-index: 4;
 }

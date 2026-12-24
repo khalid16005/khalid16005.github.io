@@ -24,5 +24,5 @@ test("chats: the newer copy wins and pictures come back", () => {
 test("Russian interface texts are really Russian", () => { for (const [k, v] of Object.entries(RU37)) if (k !== "3D-Kestrel" && k !== "Micro") assert.match(v, /[а-яё]/i, k); for (const [re] of PAT37) assert.ok(re instanceof RegExp); });
 test("every file saved for offline use exists, and versions match", () => {
   const sw = readFileSync("sw.js", "utf8"), html = readFileSync("index.html", "utf8"); for (const f of JSON.parse(sw.match(/const CORE = (\[[^\]]+\])/)[1])) assert.ok(f === "./" || existsSync(f), f);
-  assert.match(sw, /kestrel-site-v37/); assert.match(html, /APP_VERSION="37"/); assert.ok(readFileSync("manifest.webmanifest", "utf8").includes("?v=37"));
+  assert.match(sw, /kestrel-site-v38/); assert.match(html, /APP_VERSION="38"/); assert.ok(readFileSync("manifest.webmanifest", "utf8").includes("?v=38"));
 });

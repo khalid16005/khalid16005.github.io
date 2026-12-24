@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+  executablePath: process.env.CHROMIUM || "/usr/bin/google-chrome",
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
 });
 const p = await browser.newPage({
@@ -62,13 +62,19 @@ try {
   await p.waitForFunction(() => arHint.textContent.includes("denied"));
   await p.evaluate(() => (window.allow = true));
   await p.click("#arNext");
-  await p.waitForFunction(() => arNext.textContent === "Anchor");
+  await p.waitForFunction(() => arNext.textContent === "Place");
   assert.equal(
     await p.evaluate(() => constraints.video.facingMode.ideal),
     "environment",
   );
+  // The board follows the phone's tilt until it is placed.
+  const top = () => p.evaluate(() => +arBoard.style.transform.split(",")[3]);
+  const flatDown = await top();
+  await p.evaluate(() => dispatchEvent(new DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 5, gamma: 0 })));
+  await p.waitForTimeout(900);
+  assert.notEqual(await top(), flatDown);
   await p.click("#arNext");
-  await p.waitForFunction(() => arNext.textContent === "Use default");
+  await p.waitForFunction(() => arNext.textContent === "Skip");
   await p.click("#arNext");
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await p.evaluate(() => (window.obscured = true));
@@ -87,18 +93,18 @@ try {
     await p.waitForFunction(
       () =>
         document.querySelectorAll("#arDots i:not([hidden])").length === 5 &&
-        document.querySelector("#arCut path").hasAttribute("d"),
+        arCount.textContent === "1",
     );
     assert.equal(await p.inputValue("#input"), "");
     if (process.env.SHOT) await p.screenshot({ path: "../loss.png" });
     await p.evaluate(() => (window.simulated = []));
   }
   await p.evaluate(() => (window.obscured = false));
-  await p.waitForFunction(() => arState.textContent.includes("Anchored"));
+  await p.waitForFunction(() => arState.textContent === "Ready");
   await p.evaluate(() => (window.obscured = true));
-  await p.waitForFunction(() => arNext.textContent === "Use fixed");
+  await p.waitForFunction(() => arNext.textContent === "Continue");
   await p.click("#arNext");
-  await p.waitForFunction(() => arState.textContent === "Fixed");
+  await p.waitForFunction(() => arState.textContent === "Ready" && arFixed.hidden);
   const key = async (k) => {
     await p
       .locator('#arBoard [data-key="' + k + '"]')
@@ -132,10 +138,9 @@ try {
   await key("h");
   await key("i");
   await key("Space");
-  await key("Enter");
-  await key("Backspace");
   assert.equal(await p.inputValue("#input"), "Hi ");
-  await p.click("#arSend");
+  await key("Enter");
+  await p.waitForFunction(() => !lens.open);
   assert.equal(await p.evaluate(() => media.active), false);
   assert.ok(await p.evaluate(() => !arVideo.srcObject && !lens.open));
   if (!process.env.REAL) assert.ok(await p.evaluate(() => closedDetector));
@@ -146,7 +151,7 @@ try {
       .then((x) => x.includes("Hi")),
   );
   await p.evaluate(() => document.querySelector("#lensButton").click());
-  await p.waitForFunction(() => arNext.textContent === "Anchor");
+  await p.waitForFunction(() => arNext.textContent === "Place");
   await p.setViewportSize({ width: 390, height: 770 });
   await p.waitForTimeout(300);
   if (process.env.SHOT) await p.screenshot({ path: "../portrait.png" });

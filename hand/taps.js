@@ -1,22 +1,27 @@
 import { map } from "./plane.js";
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// A normal desktop keyboard: every row fills the full width.
+const WIDE = {
+  Backspace: 2,
+  Tab: 1.5,
+  "\\": 1.5,
+  Caps: 1.75,
+  Enter: 2.25,
+  Lang: 2.5,
+  Space: 10,
+  Clear: 2.5,
+};
 export function layout(rows) {
   const keys = [];
   rows.forEach((row, i) => {
-    const widths = row.map(
-      (k) =>
-        ({ Backspace: 2, Enter: 2, Shift: 2, Space: 7, Lang: 1.6 })[k] || 1,
+    const widths = row.map((k, j) =>
+      k === "Shift" ? (j ? 2.75 : 2.25) : WIDE[k] || 1,
     );
-    const step =
-      952 /
-      Math.max(
-        14,
-        widths.reduce((a, b) => a + b, 0),
-      );
-    let x = 20 + [0, 70, 94, 0, 180][i];
+    const step = 1160 / Math.max(14, widths.reduce((a, b) => a + b, 0));
+    let x = 20;
     row.forEach((key, j) => {
       const w = widths[j] * step;
-      keys.push({ key, x: x + 3, y: 21 + 92 * i, w: w - 6, h: 82 });
+      keys.push({ key, x: x + 3, y: 20 + 92 * i, w: w - 6, h: 82 });
       x += w;
     });
   });
