@@ -1,4 +1,6 @@
-# Kestrel V40
+# Kestrel V41
+
+V41 fixes single-line algebra prompts with ordinary trailing explanation instructions, so these requests reach the exact solver rather than the language model. Additional equation/domain restrictions are not silently discarded.
 
 V40 adds an offline exact polynomial algebra layer before model generation. It uses bounded rational arithmetic, exact polynomial division and quadratic radicals; unsupported expressions are not labeled solved. The older numerical search is not proof of completeness. Run `node --test tests/exact-math.mjs`.
 

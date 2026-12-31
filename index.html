@@ -954,7 +954,7 @@ button:not(:disabled):active{transform:scale(.95)}
 <script type="module">
 import * as Brain from "./v37/brain.js";
 import {ULTRA59_ID,BASE_WEIGHTS,policy59,budget59,prompt59} from "./v39/ultra59.mjs";
-import {mathReply} from "./v40/exact-math.mjs";
+import {mathReply} from "./v40/exact-math.mjs?v=41";
 import * as Store from "./v37/store.js";
 import {RU37,PAT37} from "./v37/ru.js";
 import {factPlan,authorTopic} from "./v29/plan.js";
@@ -1090,7 +1090,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. The built-in brain is on now.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="40";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="41";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1652,7 +1652,7 @@ $("main").addEventListener("scroll",()=>{const m=$("main");stickBottom=m.scrollH
 function renderHome(){
  const tile=(act,icon,c,t,sub)=>'<button type="button" class="tile'+(act==="auto"?" auto":"")+'" data-act="'+act+'" style="--c:var(--c-'+c+')"><span class="ico">'+ic(icon)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>';
  const say=UI_RU||store.get("lang","auto")==="ru"?["Проверь меня по столицам","Правило тся и ться","Что ты умеешь?"]:["Quiz me on capitals","Tell me a riddle","What can you do?"];
- $("chips").innerHTML='<div class="v39-release" style="grid-column:1/-1"><div><b>Kestrel V40 · Ultra 5.9</b><small>'+esc(L("Local AI · Safari optimized","Локальный ИИ · оптимизация Safari"))+'</small></div><button type="button" data-act="ultra59">'+esc(L("Try Ultra","Запустить"))+'</button></div>'+tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
+ $("chips").innerHTML='<div class="v39-release" style="grid-column:1/-1"><div><b>Kestrel V41 · Ultra 5.9</b><small>'+esc(L("Local AI · Safari optimized","Локальный ИИ · оптимизация Safari"))+'</small></div><button type="button" data-act="ultra59">'+esc(L("Try Ultra","Запустить"))+'</button></div>'+tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
   tile("game","game","game",L("Game","Игра"),L("14 kinds","14 жанров"))+tile("art","image","art",L("Picture","Картинка"),L("8 styles","8 стилей"))+
   tile("model","cube","model",L("3D model","3D-модель"),L("80+ shapes","80+ форм"))+tile("study","study","study",L("Study","Учёба"),L("Rules, math, quiz","Правила, счёт, тест"))+
   '<div class="say">'+say.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join("")+'</div>';
