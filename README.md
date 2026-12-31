@@ -1,4 +1,6 @@
-# Kestrel V39
+# Kestrel V40
+
+V40 adds an offline exact polynomial algebra layer before model generation. It uses bounded rational arithmetic, exact polynomial division and quadratic radicals; unsupported expressions are not labeled solved. The older numerical search is not proof of completeness. Run `node --test tests/exact-math.mjs`.
 
 ## Ultra 5.9 (Safari-first)
 

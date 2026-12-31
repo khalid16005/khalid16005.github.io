@@ -954,6 +954,7 @@ button:not(:disabled):active{transform:scale(.95)}
 <script type="module">
 import * as Brain from "./v37/brain.js";
 import {ULTRA59_ID,BASE_WEIGHTS,policy59,budget59,prompt59} from "./v39/ultra59.mjs";
+import {mathReply} from "./v40/exact-math.mjs";
 import * as Store from "./v37/store.js";
 import {RU37,PAT37} from "./v37/ru.js";
 import {factPlan,authorTopic} from "./v29/plan.js";
@@ -1089,7 +1090,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>store.set("gameOn",false));
 if(gameCrash)store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. The built-in brain is on now.":"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="39";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="40";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1187,7 +1188,7 @@ function msgHTML(m,i,n,chat){
   if(!chat.demo&&!(m.cards&&m.cards.length)&&!(m.images&&m.images.length))h+=actions(i,L);
   if(m.checked==="fixed")h+='<div class="via">'+ic("check")+'Kestrel double-checked this answer and fixed a mistake</div>';else if(m.checked==="ok")h+='<div class="via">'+ic("check")+'Double-checked</div>';
   if(m.via)h+='<div class="via">'+(/^Kestrel/.test(m.via)?"":"Answered by ")+''+esc(m.via)+'</div>';
-  if(m.used&&m.used.length)h+='<div class="via skillsused">'+ic("spark")+esc(L("Smart skills: ","Умные навыки: ")+m.used.map(x=>L(x,{"Step-by-step math":"Математика по шагам","Checking the answer":"Проверка ответа","Careful code":"Аккуратный код","Exact translation":"Точный перевод","Creative writing":"Творчество","Simple explanation":"Простое объяснение","Ultra context":"Контекст диалога","Editing":"Редактирование","Exact equation solver":"Точный решатель уравнений"}[x]||x)).join(", "))+'</div>';
+  if(m.used&&m.used.length)h+='<div class="via skillsused">'+ic("spark")+esc(L("Smart skills: ","Умные навыки: ")+m.used.map(x=>L(x,{"Step-by-step math":"Математика по шагам","Checking the answer":"Проверка ответа","Careful code":"Аккуратный код","Exact translation":"Точный перевод","Creative writing":"Творчество","Simple explanation":"Простое объяснение","Ultra context":"Контекст диалога","Editing":"Редактирование","Numerical equation solver":"Точный решатель уравнений"}[x]||x)).join(", "))+'</div>';
   h+='<div class="acts fb"><button type="button" data-copy="'+i+'">'+ic("copy")+'<span>Copy</span></button><button type="button" data-speak="'+i+'" aria-label="Read out loud">'+ic("speak")+'</button>'+
    (i===n-1&&!chat.demo?'<button type="button" data-retry>'+ic("retry")+'<span>Retry</span></button>':"")+
    (!chat.demo?'<button type="button" data-like="'+i+'" class="'+(m.fb==="up"?"on":"")+'" aria-label="Good answer">'+ic("up2")+'</button><button type="button" data-dislike="'+i+'" class="'+(m.fb==="down"?"on":"")+'" aria-label="Bad answer">'+ic("down2")+'</button>':"")+'</div>';
@@ -1485,6 +1486,8 @@ function send(text){
  if(!text)return;
  if(busy){if(/^(?:please\s+)?(?:draw|paint|нарисуй|покажи|show|find)/i.test(text)){stopBusy().then(()=>{if(!busy)send(text)})}return}
  const command=text[0]==="/",small=cfg.model===CORE33_ID&&!engine;
+ // Exact algebra must run before any generative model or heuristic equation solver.
+ if(!command){const verified=mathReply(text);if(verified){localReply(text,verified,"Kestrel · Exact algebra (CPU)");return}}
  if(!netSkip){
   if(talk().mode&&brainReply(text,false))return;
   if(!small&&v34DirectReply(text))return;
@@ -1552,7 +1555,7 @@ async function generate(chat){
   ai.used=R.names;ai.wantDouble=R.double;
   const S=solveQ(question);
   if(S){ai.solved=S;ai.used=[...new Set(["Exact equation solver",...ai.used])];
-   R.extra+=S.none?"\n\nKestrel's exact calculator checked these equations and found NO real solutions. Say so and explain why briefly.":"\n\nKestrel's exact calculator already solved this and checked every answer:\nEquations: "+S.equations.join("; ")+"\nAll solutions: "+S.solutions.join(" OR ")+"\nShow short clear steps (for example substitution) that lead to exactly these solutions. Never change these numbers. End with the final answer in bold.";}
+   R.extra+=S.none?"\n\nKestrel's numerical search did not find real roots. This does not prove there are none. Do not claim completeness.":"\n\nKestrel's numerical search found these candidate solutions (not a proof of completeness):\nEquations: "+S.equations.join("; ")+"\nAll solutions: "+S.solutions.join(" OR ")+"\nVerify the candidates against the original equations and distinguish approximations from exact values. Do not claim all roots were found without proof.";}
   const ultra=isUltra(cfg.model)&&!eng.online;
   const manualThink=$("thinkBtn").getAttribute("aria-pressed")==="true";
   const profile59=cfg.model===ULTRA59_ID&&!eng.online;
@@ -1649,7 +1652,7 @@ $("main").addEventListener("scroll",()=>{const m=$("main");stickBottom=m.scrollH
 function renderHome(){
  const tile=(act,icon,c,t,sub)=>'<button type="button" class="tile'+(act==="auto"?" auto":"")+'" data-act="'+act+'" style="--c:var(--c-'+c+')"><span class="ico">'+ic(icon)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>';
  const say=UI_RU||store.get("lang","auto")==="ru"?["Проверь меня по столицам","Правило тся и ться","Что ты умеешь?"]:["Quiz me on capitals","Tell me a riddle","What can you do?"];
- $("chips").innerHTML='<div class="v39-release" style="grid-column:1/-1"><div><b>Kestrel V39 · Ultra 5.9</b><small>'+esc(L("Local AI · Safari optimized","Локальный ИИ · оптимизация Safari"))+'</small></div><button type="button" data-act="ultra59">'+esc(L("Try Ultra","Запустить"))+'</button></div>'+tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
+ $("chips").innerHTML='<div class="v39-release" style="grid-column:1/-1"><div><b>Kestrel V40 · Ultra 5.9</b><small>'+esc(L("Local AI · Safari optimized","Локальный ИИ · оптимизация Safari"))+'</small></div><button type="button" data-act="ultra59">'+esc(L("Try Ultra","Запустить"))+'</button></div>'+tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
   tile("game","game","game",L("Game","Игра"),L("14 kinds","14 жанров"))+tile("art","image","art",L("Picture","Картинка"),L("8 styles","8 стилей"))+
   tile("model","cube","model",L("3D model","3D-модель"),L("80+ shapes","80+ форм"))+tile("study","study","study",L("Study","Учёба"),L("Rules, math, quiz","Правила, счёт, тест"))+
   '<div class="say">'+say.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join("")+'</div>';
