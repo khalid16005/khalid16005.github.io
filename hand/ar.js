@@ -9,6 +9,7 @@ import {
   clearShare,
 } from "./level.js";
 import { createCutout } from "./cutout.js";
+import { steady, tuner, guard } from "./steady.js";
 
 const $ = (id) => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
@@ -136,6 +137,20 @@ export async function mount({
     staleAt = 0;
   const handles = [],
     dots = [];
+  // V42: a still board, taps that adapt to the person, and a new scan by itself when the table was lost.
+  const smooth = steady(),
+    tune2 = tuner(store.get("arPeaks", null)),
+    allow = guard(),
+    peaks = [];
+  let again = false,
+    readySince = 0,
+    lostAt = 0,
+    stillSince = 0,
+    handSeen = 0;
+  function rescan() {
+    place();
+    again = true;
+  }
   function info(title, text = "", action = "", fn = null) {
     if ($("arState").textContent !== title) $("arState").textContent = title;
     if ($("arHint").textContent !== text) $("arHint").textContent = text;
@@ -185,7 +200,8 @@ export async function mount({
     lastCut = now;
     cutout.draw(video, shown, width, height, fixed || !target);
   }
-  let audio;
+  let small = true, // the hand model works at 224 px, a smaller copy costs less
+    audio;
   function wake() {
     try {
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -256,6 +272,7 @@ export async function mount({
   }
   signal.addEventListener("abort", () => {
     release();
+    store.set("arPeaks", tune2.save());
     audio?.close().catch(() => {});
     next.onclick = null;
     options.hidden = true;
@@ -403,6 +420,10 @@ export async function mount({
     misses = 0;
     $("arFixed").hidden = true; // chosen by itself when the table has no pattern
     phase = "place";
+    again = false;
+    readySince = 0;
+    lostAt = 0;
+    smooth.reset();
     auto = true;
     calm = 0;
     bumped = false;
@@ -470,6 +491,14 @@ export async function mount({
     const low = up && facing(up) < 0.3,
       ready = !low && clear > 0.55 && calm > 6;
     root.classList.toggle("ready", ready);
+    if (!ready) readySince = 0;
+    else if (!readySince) readySince = now;
+    if (again && ready && now - readySince > 1100) {
+      // Automatic recalibration: the same person is typing, the phone is still, the table is free.
+      again = false;
+      lay();
+      return;
+    }
     info(
       ready ? t("Table found", "Стол найден") : t("Scanning", "Сканирую"),
       low
@@ -552,7 +581,7 @@ export async function mount({
     const b = e.target.closest("button");
     if (b) press(b.dataset.key);
   });
-  on($("arReset"), "click", place);
+  on($("arReset"), "click", () => place());
   on($("arSend"), "click", () => {
     if (input.value.trim()) sendMessage();
   });
@@ -615,7 +644,8 @@ export async function mount({
   const sense = $("arSense");
   sense.value = store.get("arSense", 5);
   on(sense, "input", () => store.set("arSense", +sense.value));
-  let listening = false;
+  let listening = false,
+    motionUp = null;
   function listen() {
     if (listening || signal.aborted) return;
     listening = true;
@@ -635,12 +665,20 @@ export async function mount({
         angleBetween(placedUp, rawUp) > 0.06
       ) {
         bumped = true;
+        stillSince = 0;
         info(
           t("Phone moved", "Телефон сдвинулся"),
-          t("The keyboard may be off the table.", "Клавиатура могла съехать."),
-          t("Scan again", "Сканировать"),
-          place,
+          t("Hold still: the keyboard will be placed again.", "Держи ровно: клавиатура встанет заново."),
+          t("Scan now", "Сканировать"),
+          rescan,
         );
+      }
+      if (bumped && phase === "typing") {
+        const now = performance.now();
+        if (!motionUp || angleBetween(motionUp, rawUp) > 0.012) {
+          motionUp = rawUp;
+          stillSince = now;
+        } else if (stillSince && now - stillSince > 1300) rescan();
       }
     });
   }
@@ -715,6 +753,7 @@ export async function mount({
     phase = phase === "typing" ? "lostTyping" : "lost";
     locked = false;
     stable = 0;
+    lostAt = performance.now();
     target = null;
     aims = [];
     $("arFixed").hidden = true;
@@ -750,7 +789,8 @@ export async function mount({
     misses = 0;
     lastGood = now;
     lastRoll = roll;
-    target = quad;
+    lostAt = 0;
+    target = smooth.push(quad, now);
     if (!locked && ++stable >= 2) {
       locked = true;
       root.classList.remove("scan", "ready");
@@ -831,16 +871,29 @@ export async function mount({
     sample(true);
   }
   function hands(landmarks, now) {
-    const threshold = 0.245 - sense.value * 0.021;
+    const threshold = tune2.threshold(0.245 - sense.value * 0.021);
+    if (landmarks.length) handSeen = now;
     const points = track(landmarks, now, threshold);
     occlude(landmarks, now);
     const struck = [];
     const count = String(landmarks.length);
     if ($("arCount").textContent !== count) $("arCount").textContent = count;
     const hover = new Set();
-    const present = new Set();
+    const present = new Set(),
+      every = [],
+      wrists = [null, null];
     for (const { point, id, travel, hit, down } of points) {
       present.add(id);
+      every.push({ hand: Math.floor(id / 5), finger: id % 5, travel });
+      if (id % 5 === 0) wrists[Math.floor(id / 5)] = points.wrists?.[Math.floor(id / 5)] || null;
+      // Remember how deep each accepted tap went.
+      if (peaks[id] != null) {
+        if (down) peaks[id] = Math.max(peaks[id], travel);
+        else {
+          tune2.peak(peaks[id]);
+          peaks[id] = null;
+        }
+      }
       const pos = cover(
         point,
         width,
@@ -886,7 +939,7 @@ export async function mount({
           width * 0.065 &&
         now - (presses.get(old.key) ?? -Infinity) > 120
       ) {
-        struck.push({ hand: Math.floor(id / 5), key: old.key, travel });
+        struck.push({ hand: Math.floor(id / 5), finger: id % 5, id, key: old.key, travel });
       }
       if (!down && travel < threshold * 0.55)
         aims[id] = key
@@ -894,13 +947,12 @@ export async function mount({
           : null;
       if (down) aims[id] = null;
     }
-    // Neighbour fingers dip together. Only the finger that went deepest pressed a key.
-    for (const side of [0, 1]) {
-      const best = struck
-        .filter((x) => x.hand === side)
-        .sort((a, b) => b.travel - a.travel)[0];
-      if (!best) continue;
+    // Neighbour fingers dip together, and a resting hand puts every finger down: neither is typing.
+    for (const best of allow(struck, every, wrists, now)) {
       presses.set(best.key, now);
+      peaks[best.id] = best.travel;
+      if (best.key === "Backspace") tune2.erase(now);
+      else tune2.hit(now);
       press(best.key);
     }
     highlight(hover);
@@ -968,7 +1020,12 @@ export async function mount({
     waiting = true;
     sentAt = now;
     try {
-      const image = await createImageBitmap(video);
+      const image = await (video.videoWidth > 520 && small
+        ? createImageBitmap(video, { resizeWidth: 448, resizeHeight: Math.round((448 * video.videoHeight) / video.videoWidth), resizeQuality: "low" }).catch(() => {
+            small = false;
+            return createImageBitmap(video);
+          })
+        : createImageBitmap(video));
       if (w !== inference) {
         image.close();
         return;
@@ -1037,6 +1094,10 @@ export async function mount({
     if (!options.hidden) return;
     if (!fixed && phase !== "place") {
       if (locked && now - lastGood > 750) pauseTracking();
+      if (lostAt && now - lostAt > 5000 && !recent.length) {
+        rescan();
+        return;
+      }
       if (pending && now - pendingAt > 2500) {
         place();
         info(
@@ -1058,7 +1119,9 @@ export async function mount({
       }
     }
     if (waiting && now - sentAt > 1800) detector?.fallback?.();
-    if (!detector || waiting || now - lastInfer < interval) return;
+    // No hands for a while: look for them less often, so the phone stays cool.
+    const pace = now - handSeen > 2500 ? Math.max(interval, 110) : interval;
+    if (document.hidden || !detector || waiting || now - lastInfer < pace) return;
     if (inference) {
       lastInfer = now;
       submit(now);

@@ -1,7 +1,8 @@
 // Kestrel offline helper: keeps the website on this device so it opens with no internet.
 // The AI model itself is saved separately by the AI library, the first time it downloads.
-const VERSION = "kestrel-site-v41";
-const CORE = ["./v40/exact-math.mjs?v=41","./v39/ultra59.mjs","./v39/ui.css","./hand/inference.js","./hand/ar.js","./hand/plane.js","./hand/taps.js","./hand/level.js","./hand/cutout.js","./hand/flow.js","./v29/intelligence.js", "./v29/answer.js", "./v29/open.js", "./v29/evidence.js", "./v29/plan.js", "./v29/files.js", "./v29/ui.js", "./v29/research.js", "./v29/files-worker.js", "./v29/style.css", "./", "./index.html", "./icon.png", "./kestrel-v31.svg", "./manifest.webmanifest", "./game-engine.js", "./three.min.js", "./model-maker.js", "./solver.js", "./ultra4.js", "./hand/orbit.js", "./hand/typing.js", "./hand/keyboard.css", "./v37/ui.css", "./v37/ru.js", "./v37/brain.js", "./v37/knowledge.js", "./v37/store.js", "./v37/models.js", "./v37/art.js", "./v37/genres.js", "./v37/fonts/onest-latin-wght-normal.woff2", "./v37/fonts/onest-cyrillic-wght-normal.woff2", "./v37/fonts/unbounded-latin-wght-normal.woff2", "./v37/fonts/unbounded-cyrillic-wght-normal.woff2"];
+const VERSION = "kestrel-site-v42";
+const CORE = ["./v42/math/exact.mjs","./v42/math/expr.mjs","./v42/math/solve.mjs","./v42/math/calculus.mjs","./v42/math/words.mjs","./v42/math/index.mjs","./v42/mind.mjs","./v42/device.mjs","./v42/lab.mjs","./v42/edit-game.mjs","./v42/ui.css","./v42/models.js","./v42/art.js","./v42/games.js","./v39/ultra59.mjs","./v39/ui.css","./hand/inference.js","./hand/ar.js","./hand/plane.js","./hand/taps.js","./hand/level.js","./hand/cutout.js","./hand/flow.js","./hand/steady.js","./v29/intelligence.js", "./v29/answer.js", "./v29/open.js", "./v29/evidence.js", "./v29/plan.js", "./v29/files.js", "./v29/ui.js", "./v29/research.js", "./v29/files-worker.js", "./v29/style.css", "./", "./index.html", "./icon.png", "./kestrel-v31.svg", "./manifest.webmanifest", "./game-engine.js", "./three.min.js", "./model-maker.js", "./ultra4.js", "./hand/orbit.js", "./hand/typing.js", "./hand/keyboard.css", "./v37/ui.css", "./v37/ru.js", "./v37/brain.js", "./v37/knowledge.js", "./v37/store.js", "./v37/models.js", "./v37/art.js", "./v37/genres.js", "./v37/fonts/onest-latin-wght-normal.woff2", "./v37/fonts/onest-cyrillic-wght-normal.woff2", "./v37/fonts/unbounded-latin-wght-normal.woff2", "./v37/fonts/unbounded-cyrillic-wght-normal.woff2",
+  "./katex/katex.min.js", "./katex/katex.min.css", "./katex/fonts/KaTeX_Main-Regular.woff2", "./katex/fonts/KaTeX_Main-Bold.woff2", "./katex/fonts/KaTeX_Math-Italic.woff2", "./katex/fonts/KaTeX_Size1-Regular.woff2", "./katex/fonts/KaTeX_Size2-Regular.woff2", "./katex/fonts/KaTeX_Size3-Regular.woff2", "./katex/fonts/KaTeX_AMS-Regular.woff2"];
 // Saved too when possible, so hand control works offline (about 23 MB).
 const EXTRA = ["./v29/pdf/pdf.min.mjs","./v29/pdf/pdf.worker.min.mjs","./hand/hand.js", "./hand/vision_bundle.mjs", "./hand/vision_wasm_internal.js", "./hand/vision_wasm_internal.wasm", "./hand/hand_landmarker.task", "./hand/face_landmarker.task", "./hand/see.js", "./hand/efficientnet_lite0.tflite", "./hand/efficientdet_lite0.tflite",
   "./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/lang/rus.traineddata.gz", "./ocr/lang/eng.traineddata.gz", "./export/USDZExporter.js", "./export/GLTFExporter.js", "./export/fflate.module.js"];
@@ -34,9 +35,33 @@ self.addEventListener("activate", e => {
   );
 });
 
+// One version, one set of files. The page and its files come from the device at once, with no network wait,
+// and are refreshed quietly in the background. A new version arrives as a new sw.js; then the page offers a reload.
+const versionOf = html => (html.match(/APP_VERSION="(\d+)"/) || [])[1];
+const MINE = VERSION.replace(/^.*-v/, "");
+const plainURL = u => u.split(/[?#]/)[0];
+async function page(e) {
+  const path = new URL(e.request.url).pathname, root = path === new URL("./", location.href).pathname || /\/index\.html$/.test(path);
+  if (!root) return fetch(e.request).catch(() => Response.error());
+  const cache = await caches.open(VERSION), saved = await cache.match("./index.html");
+  const net = fetch(plainURL(e.request.url), { cache: "no-cache", credentials: "same-origin" }).then(async res => {
+    if (res.ok) { const copy = res.clone(); if (versionOf(await res.clone().text()) === MINE) await cache.put("./index.html", copy); else await self.registration.update().catch(() => {}); }
+    return res;
+  });
+  if (saved) { e.waitUntil(net.catch(() => {})); return saved; }
+  return net.catch(() => new Response("Kestrel is offline and has not been saved on this device yet.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
+}
+async function asset(e) {
+  const key = plainURL(e.request.url), cache = await caches.open(VERSION), refresh = () => fetch(key, { cache: "no-cache" }).then(res => { if (res.ok && res.status === 200) { const copy = res.clone(); e.waitUntil(cache.put(key, copy).catch(() => {})); } return res; });
+  const hit = await cache.match(key, { ignoreSearch: true });
+  if (hit) { if (!BIG.test(key)) e.waitUntil(refresh().catch(() => {})); return hit; }
+  return refresh();
+}
+const BIG = /\.(?:wasm|task|tflite|gz|woff2)$|web-llm\.js$|three\.min\.js$|vision_|tesseract|pdf\.worker/;
+
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.headers.has("range")) return;
   const url = new URL(req.url);
 
   // Model files are big: the AI library saves them itself, so don't save a second copy here.
@@ -45,26 +70,10 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin === location.origin) {
-    if (req.mode === "navigate") {
-      // Newest page when online, saved page when offline.
-      e.respondWith(
-        fetch(req.url, { cache: "no-store", credentials: "same-origin" }).then(res => {
-          if (res.ok && url.pathname === new URL("./", location.href).pathname) { const copy=res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put("./index.html", copy)).catch(()=>{})); }
-          return res;
-        }).catch(() => caches.match("./index.html"))
-      );
-    } else {
-      // Newest file when online (cheap check with the server), saved copy when offline.
-      e.respondWith(
-        fetch(req.url, { cache: "no-cache" }).then(res => {
-          if (res.ok && !url.pathname.startsWith("/api/")) { const copy = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(req.url.split("?")[0], copy)).catch(()=>{})); }
-          return res;
-        }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match(req.url.split("?")[0])))
-      );
-    }
+    if (url.pathname.startsWith("/api/")) return;
+    e.respondWith(req.mode === "navigate" ? page(e) : asset(e));
     return;
   }
-
   // Fonts and the AI library: saved the first time, then used from this device.
   if (SAVE_HOSTS.includes(url.hostname)) {
     e.respondWith(

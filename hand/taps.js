@@ -120,6 +120,7 @@ export function fingers() {
         });
       }
     });
+    results.wrists = slots.map((s) => (s ? [s.wrist.x, s.wrist.y] : null));
     return results;
   };
 }

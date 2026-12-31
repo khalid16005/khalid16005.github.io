@@ -17,6 +17,8 @@ try {
     const p = await ctx.newPage();
     p.setDefaultTimeout(5000);
     p.on("pageerror", (e) => {
+      // Playwright's own "block service workers" script fails inside sandboxed frames.
+      if (/serviceWorker' property from 'Navigator/.test(e.message)) return;
       errors.push(e.message);
       console.error(e);
     });
@@ -44,7 +46,7 @@ try {
         .catch(() => {});
     });
     await p.goto((process.env.SITE || "http://127.0.0.1:8200/") + "?safe=1");
-    await p.waitForFunction(() => document.title.includes("V37"));
+    await p.waitForFunction(() => /V\d+/.test(document.title));
     const send = async (q) => {
       await p.fill("#input", q);
       await p.click("#sendBtn");

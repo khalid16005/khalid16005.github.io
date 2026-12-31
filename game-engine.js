@@ -3,7 +3,14 @@
 (function () {
   "use strict";
   const CFG = window.KCFG || {};
-  const post = m => { try { parent.postMessage(Object.assign({ kg: 1, run: CFG.run }, m), "*"); } catch (e) {} };
+  const ALONE = window.parent === window;
+  if (ALONE) { const m = location.hash.match(/level=(\d+)/), b = (() => { try { return Number(localStorage.getItem("kestrel-best:" + document.title)) || 0; } catch (e) { return 0; } })(); if (m) { CFG.level = Number(m[1]); CFG.autostart = true; } CFG.best = Math.max(CFG.best || 0, b); }
+  const post = m => {
+    if (ALONE) {
+      if (m.type === "result") { try { localStorage.setItem("kestrel-best:" + document.title, Math.max(CFG.best || 0, m.score)); } catch (e) {} }
+      if (m.type === "restart" || m.type === "next") { location.hash = "level=" + ((CFG.level || 1) + (m.type === "next" ? 1 : 0)); location.reload(); }
+      return;
+    } try { parent.postMessage(Object.assign({ kg: 1, run: CFG.run }, m), "*"); } catch (e) {} };
   const touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
 
   /* ---------- page, renderer, camera ---------- */
@@ -12,8 +19,8 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;font:15px/1.4 system-ui,-apple-system,sans-serif;color:#fff}
   canvas{display:block}
   .k-hud{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:5}
-  .k-hud span{background:rgba(8,12,30,.6);backdrop-filter:blur(4px);padding:5px 11px;border-radius:999px;font-weight:600;font-size:14px}
-  .k-card{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:rgba(5,8,22,.55);backdrop-filter:blur(3px)}
+  .k-hud span{background:rgba(8,12,30,.6);padding:5px 11px;border-radius:10px;border:1px solid rgba(150,180,255,.22);font-weight:600;font-size:14px}
+  .k-card{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:rgba(5,8,22,.62)}
   .k-card>div{background:rgba(14,20,48,.92);border:1px solid rgba(140,170,255,.35);border-radius:20px;padding:24px 22px;max-width:min(380px,86vw);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
   .k-card h1{margin:0 0 8px;font-size:26px;line-height:1.1}
   .k-card p{margin:0 0 14px;color:#c9d4ff}
@@ -27,7 +34,10 @@
 
   // Phones: fewer pixels and no smoothing, so the game uses far less graphics memory.
   const R = new THREE.WebGLRenderer({ antialias: !touch, powerPreference: touch ? "default" : "high-performance" });
-  R.setPixelRatio(CFG.lowGfx ? 0.75 : touch ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  // V42: colours are mixed in linear light and tone-mapped, so bright scenes keep their detail.
+  THREE.ColorManagement.legacyMode = false; THREE.ColorManagement.enabled = true; R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.98;
+  R.setPixelRatio(CFG.lowGfx ? 0.85 : touch ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
+  R.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); post({ type: "lost" }); });
   R.setSize(innerWidth, innerHeight);
   document.body.appendChild(R.domElement);
   const scene = new THREE.Scene();
@@ -175,15 +185,18 @@
   K.pick = arr => arr[Math.floor(Math.random() * arr.length)];
   K.light = (sky, strength) => {
     const s = strength == null ? 1 : strength;
-    const h = new THREE.HemisphereLight(0xffffff, sky || 0x445566, 0.58 * s); scene.add(h);
-    const d = new THREE.DirectionalLight(0xfff4e0, 0.7 * s); d.position.set(8, 20, 10); scene.add(d);
-    if (!touch && !CFG.lowGfx) { d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 70 }); d.shadow.bias = -0.002; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; K.sun = d; }
+    const h = new THREE.HemisphereLight(0xffffff, new THREE.Color(sky || 0x445566).lerp(new THREE.Color(0x6a5a48), 0.45), 0.82 * s); scene.add(h);
+    const d = new THREE.DirectionalLight(0xfff0d6, 1.75 * s); d.position.set(8, 20, 10); scene.add(d, d.target);
+    const rim = new THREE.DirectionalLight(new THREE.Color(sky || 0x88aaff), 0.4 * s); rim.position.set(-9, 8, -12); scene.add(rim);
+    if (!CFG.lowGfx) { d.castShadow = true; d.shadow.mapSize.setScalar(touch ? 1024 : 2048); Object.assign(d.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 70 }); d.shadow.bias = -0.002; R.shadowMap.enabled = true; R.shadowMap.type = touch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; d.shadow.normalBias = 0.03; K.sun = d; }
     return d;
   };
   K.ground = (color, size) => {
-    const g = new THREE.Mesh(new THREE.BoxGeometry(size || 60, 1, size || 60), new THREE.MeshStandardMaterial({ color: color == null ? 0x55aa55 : color, roughness: 0.9 }));
-    g.position.y = -0.5; scene.add(g); return g;
+    const g = new THREE.Mesh(new THREE.BoxGeometry(size || 60, 1, size || 60), new THREE.MeshStandardMaterial({ color: color == null ? 0x55aa55 : color, roughness: 0.95, map: K.grain((size || 60) / 7) }));
+    g.receiveShadow = true; g.position.y = -0.5; scene.add(g); return g;
   };
+  // soft natural variation instead of one flat colour (a small tiling texture made on the device)
+  K.grain = repeat => { const n = 128, c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d"), im = x.createImageData(n, n), G = Array.from({ length: 5 }, (_, o) => { const m = 4 << o; return { m, v: Float32Array.from({ length: m * m }, Math.random) }; }); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0, w = 0.5; for (const { m, v } of G) { const u = i / n * m, t = j / n * m, a = u | 0, b = t | 0, f = u - a, q = t - b, k = (p, r) => v[(r % m) * m + p % m], fx = f * f * (3 - 2 * f), fy = q * q * (3 - 2 * q); s += w * ((k(a, b) * (1 - fx) + k(a + 1, b) * fx) * (1 - fy) + (k(a, b + 1) * (1 - fx) + k(a + 1, b + 1) * fx) * fy); w *= 0.6; } const l = 206 + (s / 1.15 - 0.5) * 92; im.data.set([l, l, l, 255], (j * n + i) * 4); } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = 4; return t; };
   const parts = [];
   K.burst = (pos, color, n) => {
     for (let i = 0; i < (n || 12); i++) {
@@ -220,11 +233,7 @@
     card(title || "Ready?", intro || "", "Play", start, K.help || (touch ? "Move with the joystick. Press A for action." : "Move with arrows or WASD. Space for action."));
   };
   let last = performance.now(), badFn = new Set();
-  function loop(now) {
-    requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    K.frames++;
-    if (K.sun && K.frames % 20 === 1) scene.traverse(o => { if (o.isMesh && !o.userData.sh) { o.userData.sh = 1; const b = o.material && (o.material.isMeshBasicMaterial || o.material.transparent); o.castShadow = !b; o.receiveShadow = !b; } });
+  function tickGame(dt) {
     if (K.state === "play") {
       K.time += dt; readInput();
       for (const fn of frameFns) {
@@ -232,6 +241,17 @@
         try { fn(dt); } catch (e) { badFn.add(fn); post({ type: "error", msg: String(e && e.message || e), stack: String(e && e.stack || "").slice(0, 600) }); }
       }
     }
+  }
+  K.sim = (seconds, step) => { for (let t = 0; t < seconds && K.state === "play"; t += step || 1 / 30) tickGame(step || 1 / 30); }; // runs the rules without drawing, for tests
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    K.frames++;
+    if (K.sun && K.focus) { // the shadow area follows the player, in whole steps so edges do not shimmer
+      const f = K.focus, q = 52 / K.sun.shadow.mapSize.x, x = Math.round(f.x / q) * q, z = Math.round(f.z / q) * q; K.sun.target.position.set(x, 0, z); K.sun.position.set(x + 8, 20, z + 10);
+    }
+    if (K.sun && K.frames % 20 === 1) scene.traverse(o => { if (o.isMesh && !o.userData.sh) { o.userData.sh = 1; const b = o.material && (o.material.isMeshBasicMaterial || o.material.transparent); o.castShadow = !b; o.receiveShadow = !b; } });
+    tickGame(dt);
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i]; p.life -= dt; p.v.y -= 14 * dt; p.m.position.addScaledVector(p.v, dt);
       p.m.material.opacity = Math.max(0, p.life / 0.7);
@@ -268,7 +288,7 @@
     const front = g.userData.front, turn = new THREE.Group(); turn.add(g); if (front === "x") g.rotation.y = -Math.PI / 2; turn.rotation.y = facing || 0; turn.updateMatrixWorld(true);
     const P = [], N = [], C = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), hot = new THREE.Color();
     turn.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || (o.material.transparent && o.material.opacity < 0.5)) return; const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = geo.attributes.position, n = geo.attributes.normal; nm.getNormalMatrix(o.matrixWorld); hot.copy(o.material.color); if (o.material.emissive && o.material.emissiveIntensity) hot.lerp(new THREE.Color(1, 1, 1), 0).add(o.material.emissive.clone().multiplyScalar(0.35 * o.material.emissiveIntensity));
-      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(hot.r, hot.g, hot.b); } });
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); const vc = o.material.vertexColors && geo.attributes.color; vc ? C.push(hot.r * vc.getX(i), hot.g * vc.getY(i), hot.b * vc.getZ(i)) : C.push(hot.r, hot.g, hot.b); } });
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); geo.computeBoundingBox(); const b = geo.boundingBox, s = (size || 1.5) / Math.max(b.max.y - b.min.y, (b.max.x - b.min.x) * 0.8, (b.max.z - b.min.z) * 0.8); geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); geo.scale(s, s, s);
     baked[key] = { geo, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.05 }) }; return new THREE.Mesh(baked[key].geo, baked[key].mat);
   }
@@ -324,7 +344,7 @@
   function setupWorld(th, size) {
     // a soft sky instead of one flat color
     const sc = document.createElement("canvas"); sc.width = 4; sc.height = 256; const sx = sc.getContext("2d"), sg = sx.createLinearGradient(0, 0, 0, 256), c0 = new THREE.Color(th.sky), top = c0.clone().multiplyScalar(0.62), low = (th.fog != null ? new THREE.Color(th.fog) : c0.clone()).lerp(new THREE.Color(0xffffff), th.glow ? 0.12 : 0.35);
-    sg.addColorStop(0, "#" + top.getHexString()); sg.addColorStop(0.55, "#" + c0.getHexString()); sg.addColorStop(1, "#" + low.getHexString()); sx.fillStyle = sg; sx.fillRect(0, 0, 4, 256); scene.background = new THREE.CanvasTexture(sc);
+    sg.addColorStop(0, "#" + top.getHexString()); sg.addColorStop(0.55, "#" + c0.getHexString()); sg.addColorStop(1, "#" + low.getHexString()); sx.fillStyle = sg; sx.fillRect(0, 0, 4, 256); const bg = new THREE.CanvasTexture(sc); bg.encoding = THREE.sRGBEncoding; scene.background = bg;
     if (th.fog != null) scene.fog = new THREE.Fog(th.fog, size * 0.9, size * 3.2);
     K.light(th.sky, th.light);
     if (th.stars) {
@@ -354,7 +374,7 @@
       world: { size: one(w.size, ["small", "medium", "large"], "medium"), obstacles: clampN(w.obstacles, 0, 40, 8), route: one(w.route,["straight","zigzag","spiral"],"zigzag"), platforms: clampN(w.platforms,5,24,{small:10,medium:16,large:24}[w.size]||12) },
       difficulty: clampN(s.difficulty, 1, 10, 4),
       playerModel: s.playerModel && typeof s.playerModel === "object" ? s.playerModel : null,
-      enemyModel: asModel(s.enemyModel), itemModel: asModel(s.itemModel), seed: clampN(s.seed, 1, 1e9, 1 + Math.floor(Math.random() * 1e8))
+      enemyModel: asModel(s.enemyModel), itemModel: asModel(s.itemModel), seed: clampN(s.seed, 1, 1e9, 1 + Math.floor(Math.random() * 1e8)), map: s.map && Array.isArray(s.map.rows) ? s.map : null, blocks: Array.isArray(s.blocks) ? s.blocks : null, tune: s.tune && typeof s.tune === "object" ? s.tune : {}
     };
     const L = Math.max(1, Math.min(30, Number(CFG.level) || 1));
     if (L > 1) {
@@ -426,7 +446,7 @@
     st.cam = (dt, h, back) => {
       const tall = camera.aspect < 1 ? 1.35 : 1;
       const want = new THREE.Vector3(pl.position.x, pl.position.y + h * tall, pl.position.z + back * tall);
-      camera.position.lerp(want, Math.min(1, dt * 5)); camera.lookAt(pl.position.x, pl.position.y, pl.position.z - 1.5);
+      K.focus = pl.position; camera.position.lerp(want, Math.min(1, dt * 5)); camera.lookAt(pl.position.x, pl.position.y, pl.position.z - 1.5);
     };
     return st;
   }

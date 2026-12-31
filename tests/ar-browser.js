@@ -11,7 +11,9 @@ const p = await browser.newPage({
 p.setDefaultTimeout(15000);
 const errors = [];
 p.on("pageerror", (e) => {
-  errors.push(e.message);
+  // Playwright's own "block service workers" script fails inside sandboxed frames.
+      if (/serviceWorker' property from 'Navigator/.test(e.message)) return;
+      errors.push(e.message);
   console.error(e.message);
 });
 p.on("console", (m) => {

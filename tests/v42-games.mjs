@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { editGame, MAPS, starter, checkMap } from "../v42/edit-game.mjs";
+import * as Brain from "../v37/brain.js";
+const base = () => ({ title: "T", genre: "tower", theme: "sunny", player: { speed: 5, lives: 3 }, enemies: { count: 6, speed: 4 }, items: { count: 12 }, goal: { type: "score", target: 0, seconds: 0 }, world: { size: "medium" }, difficulty: 4 });
+test("sentences change exactly what they name", () => {
+  for (const [t, f] of [["make it night", s => s.theme === "night"], ["add 10 enemies", s => s.enemies.count === 16], ["set lives to 5", s => s.player.lives === 5], ["start with 500 gold and make the enemies faster", s => s.tune.gold === 500 && s.enemies.speed === 7], ["remove all enemies", s => s.enemies.count === 0], ["20 waves", s => s.tune.waves === 20], ["make it harder", s => s.difficulty === 6], ["сделай ночь и добавь 5 врагов", s => s.theme === "night" && s.enemies.count === 11], ["враги медленнее", s => s.enemies.speed === 2], ["больше монет", s => s.items.count === 22], ["дай 1000 золота", s => s.tune.gold === 1000], ["назови игру «Крепость»", s => s.title === "Крепость"], ["change it to a survival craft game", s => s.genre === "survival"], ["base health 50", s => s.tune.hp === 50], ["twice as many enemies", s => s.enemies.count === 12]]) { const r = editGame(base(), t); assert.ok(f(r.spec), t + " " + JSON.stringify(r)); assert.equal(r.missed.length, 0, t); }
+});
+test("unknown wishes are reported, not ignored", () => { const r = editGame(base(), "add a dancing teapot orchestra"); assert.equal(r.did.length, 0); assert.equal(r.missed.length, 1); });
+test("the original spec is not touched", () => { const b = base(), c = JSON.stringify(b); editGame(b, "add 10 enemies"); assert.equal(JSON.stringify(b), c); });
+test("starter maps are playable and broken ones are explained", () => { for (const g of Object.keys(MAPS)) assert.equal(checkMap(g, starter(g)), null, g); const m = starter("tower"); m.rows[4] = ".".repeat(15); assert.ok(checkMap("tower", m)); });
+test("words choose the new genres", () => { for (const [t, g] of [["a pizza tycoon", "tycoon"], ["симулятор пылесоса", "simulator"], ["выживание на острове с крафтом", "survival"], ["build a sandbox world", "sandbox"], ["escape from the guards", "adventure"], ["tower defense: cats against zombies", "tower"], ["кликер про пиццу", "clicker"]]) assert.equal(Brain.design(t).genre, g, t); });

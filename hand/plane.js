@@ -150,17 +150,20 @@ export function surface(ref, w, h, q) {
   return {
     count: pts.length,
     track(img, roll = 0) {
+      // Lost for a while: search wide, but only for the clearest patches.
+      const wide = lost > 3,
+        use = wide ? pts.slice(0, 26) : pts;
       const src = [],
         dst = [],
         angle = Math.max(-0.12, Math.min(0.12, roll));
-      for (const p of pts) {
+      for (const p of use) {
         const a = [p.x / w, p.y / h],
           b = map(last, a);
         const guess = [
           b[0] - (angle * (b[1] - 0.5) * h) / w,
           b[1] + (angle * (b[0] - 0.5) * w) / h,
         ];
-        const hit = match(ref, img, w, h, p, guess, lost ? 19 : 11);
+        const hit = match(ref, img, w, h, p, guess, wide ? 44 : lost ? 19 : 11);
         if (hit) {
           src.push(a);
           dst.push(hit);
@@ -202,7 +205,7 @@ export function surface(ref, w, h, q) {
             valid(next) &&
             q.every((p, i) => {
               const [x, y] = map(last, p);
-              return Math.hypot(next[i][0] - x, next[i][1] - y) < 0.18;
+              return Math.hypot(next[i][0] - x, next[i][1] - y) < (wide ? 0.34 : 0.18);
             })
           ) {
             last = m;
