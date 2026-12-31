@@ -1,4 +1,10 @@
-# Kestrel
+# Kestrel V39
+
+## Ultra 5.9 (Safari-first)
+
+Ultra 5.9 is a new orchestration profile using the existing Qwen3 0.6B quantized WebLLM weights, not a separately trained neural network. It uses bounded context, adaptive effort, exact tools, relevance-ranked memory and optional local consistency review. No API key or paid server is required. Internet is required for the initial weights download; WebGPU and runtime support are required. If the model cannot launch, the user can explicitly switch to the built-in CPU-only Kestrel Core. Safari's available RAM cannot be detected or guaranteed. V39 adds a lightweight responsive UI and keeps existing creative tools and chats.
+
+Run `node --test tests/ultra59.mjs` for policy and context checks.
 
 Kestrel is an AI app that runs in the browser: https://khalid16005.github.io
 
