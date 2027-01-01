@@ -1105,7 +1105,7 @@ const gameCrash=store.get("gameOn",false);store.set("gameOn",false);
 addEventListener("pagehide",()=>{store.set("gameOn",false);Care.suspend()});addEventListener("pageshow",e=>{if(e.persisted)Care.resume()});
 if(gameCrash||Care.crash==="game")store.set("lowGfx",true);
 let notice=gameCrash?"Kestrel restarted because a game used too much memory. Games now use lighter graphics, and the brain rests while you play.":crashed?"Last time, the page closed while starting "+((MODELS.find(m=>m.id===crashed)||{}).name||"a model")+". It's probably too big for this device, so it won't start by itself. The built-in brain is on now.":Care.crash==="art"||Care.crash==="viewer"?L("The page closed during a heavy task. Pictures and 3D now use less memory.","Страница закрылась во время тяжёлой задачи. Картинки и 3D теперь занимают меньше памяти."):"";
-const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="42";
+const LIB=new URL("web-llm.js",location.href).href;const APP_VERSION="43";
 const getLib=async()=>webllm||(webllm=await import(LIB));
 if(location.hash==="#demo")cur="demo";
 
@@ -1286,7 +1286,7 @@ function renderStatus(){
  }
  $("fine").textContent=engine&&engine.online?(navigator.onLine===false?"You're offline. DeepSeek needs internet; choose Mini to chat offline.":"DeepSeek mode: messages go to OpenRouter and DeepSeek. It can make mistakes."):
   navigator.onLine===false?"You're offline. Kestrel still works here on your device.":"Kestrel runs privately on your device and can make mistakes.";
- $("brainPill").textContent=$("chipText").textContent;$("brandName").textContent=cfg.name;document.title=cfg.name+" · V42";
+ $("brainPill").textContent=$("chipText").textContent;$("brandName").textContent=cfg.name;document.title=cfg.name+" · V43";
  if(typeof studioUI==="function"&&$("studio").open)studioUI();
  if($("brainDlg")?.open)u55RefreshStatus();
 }
@@ -1712,7 +1712,7 @@ $("main").addEventListener("scroll",()=>{const m=$("main");stickBottom=m.scrollH
 function renderHome(){
  const tile=(act,icon,c,t,sub)=>'<button type="button" class="tile'+(act==="auto"?" auto":"")+'" data-act="'+act+'" style="--c:var(--c-'+c+')"><span class="ico">'+ic(icon)+'</span><b>'+esc(t)+'</b><small>'+esc(sub)+'</small></button>';
  const say=UI_RU||store.get("lang","auto")==="ru"?["Проверь меня по столицам","Правило тся и ться","Что ты умеешь?"]:["Quiz me on capitals","Tell me a riddle","What can you do?"];
- $("chips").innerHTML='<div class="v39-release" style="grid-column:1/-1"><div><b>Kestrel V42 · Ultra 5.9</b><small>'+esc(L("Local AI · Safari optimized","Локальный ИИ · оптимизация Safari"))+'</small></div><button type="button" data-act="ultra59">'+esc(L("Try Ultra","Запустить"))+'</button></div>'+tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
+ $("chips").innerHTML='<div class="v39-release" style="grid-column:1/-1"><div><b>Kestrel V43 · Ultra 5.9</b><small>'+esc(L("Local AI · Safari optimized","Локальный ИИ · оптимизация Safari"))+'</small></div><button type="button" data-act="ultra59">'+esc(L("Try Ultra","Запустить"))+'</button></div>'+tile("auto","auto","auto",L("Make it all yourself","Сделай всё сам"),L("Kestrel invents a hero, a game and a poster","Kestrel придумает героя, игру и постер"))+
   tile("game","game","game",L("Game","Игра"),GENRES.length+L(" kinds"," жанров"))+tile("art","image","art",L("Picture","Картинка"),L("13 styles","13 стилей"))+
   tile("model","cube","model",L("3D model","3D-модель"),L("80+ shapes","80+ форм"))+tile("study","study","study",L("Study","Учёба"),L("Rules, math, quiz","Правила, счёт, тест"))+
   '<div class="say">'+say.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join("")+'</div>';

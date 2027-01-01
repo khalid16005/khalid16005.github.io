@@ -1,4 +1,6 @@
-# Kestrel V42
+# Kestrel V43
+
+V43 fixes probability questions about colours. Statements about some of the objects ("exactly three balls are the same color") were read as statements about all of them, and "every color appears" ignored missing colours. `tests/v42-math.mjs` compares 1792 wordings with an independent count.
 
 Kestrel is an AI app that runs in the browser: https://khalid16005.github.io
 

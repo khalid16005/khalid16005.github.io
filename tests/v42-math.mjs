@@ -71,3 +71,21 @@ test("radical, modulus, exponential, logarithmic and trigonometric equations", (
     const f = x => X.num(pr(s), { x }), got = new Set(); for (const g of o.families) for (let i = -40; i < 40; i++) { const x = g.v.num + i * qnum(g.T) * Math.PI; if (x > .05 && x < .05 + 2 * Math.PI) { assert.ok(Math.abs(f(x)) < 1e-8, s); got.add(x.toFixed(6)); } } let n = 0; const h = 2 * Math.PI / 20011; for (let i = 0; i < 20011; i++) { const x = .05 + i * h, a = Math.abs(f(x - h)), b = Math.abs(f(x)), c = Math.abs(f(x + h)); if (b <= a && b < c && b < 1e-2) n++; } assert.equal(got.size, n, s); }
 });
 test("integrals differentiate back", () => { for (const s of ["x^2 e^x", "x^2 sin x", "x ln x", "1/(x^2-1)", "1/(x^2+4)", "sin²x", "e^x sin x", "x sqrt(x^2+1)", "1/(x(x+1)^2)", "x^3/(x^2+1)", "sin(3x)cos(2x)", "arctan x", "1/sqrt(1-x^2)"]) { const f = X.simp(pr(s)), F = integrate(f, "x"); assert.ok(F && checkIntegral(F, f, "x"), s); } assert.equal(integrate(pr("e^(x^2)"), "x"), null); });
+
+test("colour wordings agree with an independent count", () => {
+  const C = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return k > n ? 0 : Math.round(r); }, d = c => c.filter(Boolean).length, mx = c => Math.max(...c), W = ["", "one", "two", "three", "four"], T = ["", "once", "twice", "three times"];
+  const first = [["", c => true, false]]; for (const a of [2, 3, 4]) first.push([`exactly ${W[a]} colors are represented and `, c => d(c) === a, true], [`at least ${W[a]} colors are represented and `, c => d(c) >= a, true]);
+  const second = few => { const pres = f => c => c.every(x => (few && !x) || f(x)), out = [["at least two are red", c => c[0] >= 2], ["no red balls are drawn", c => !c[0]], ["exactly one ball is blue", c => c[1] === 1], ["there are more red balls than blue balls", c => c[0] > c[1]], ["all balls are red or blue", c => c.slice(2).every(x => !x)]];
+    for (const b of [1, 2, 3]) out.push([`each color appears at least ${T[b]}`, pres(x => x >= b)], [`each represented color appears at least ${T[b]}`, c => c.every(x => !x || x >= b)], [`no color appears fewer than ${T[b]}`, pres(x => x >= b)], [`no color appears more than ${T[b]}`, c => mx(c) <= b], [`each color appears exactly ${T[b]}`, pres(x => x === b)], [`at least one color appears at least ${T[b]}`, c => mx(c) >= b], [`exactly one color appears exactly ${T[b]}`, c => c.filter(x => x === b).length === 1], [`there are at least ${W[b]} balls of each color`, pres(x => x >= b)], [`at least ${W[b + 1]} balls are the same color`, c => mx(c) >= b + 1]); return out; };
+  let n = 0, asked = 0; for (const N of [[6, 5, 5], [7, 5, 4], [5, 4, 4, 3], [6, 4, 4, 2]]) for (const k of [5, 6]) for (const [s1, f1, few] of first) for (const [s2, f2] of second(few)) {
+    asked++; const names = ["red", "blue", "green", "yellow"], list = N.map((x, i) => `${x} ${names[i]}`); const text = `A box contains ${list.slice(0, -1).join(", ")} and ${list.at(-1)} balls. ${k} balls are randomly selected without replacement. Calculate the probability that ${s1}${s2}.`;
+    const r = solve(text); if (!r) continue; let g = 0; const go = (i, l, c, w) => { if (i === N.length - 1) { if (l <= N[i] && f1([...c, l]) && f2([...c, l])) g += w * C(N[i], l); return; } for (let x = 0; x <= Math.min(l, N[i]); x++) go(i + 1, l - x, [...c, x], w * C(N[i], x)); }; go(0, k, [], 1);
+    const m = r.md.match(/P = \\frac\{(\d+)\}\{(\d+)\}/); n++; assert.equal(Number(m[1]), g, text);
+  }
+  console.log(`  ${n} of ${asked} wordings answered, all correct`); assert.ok(n > asked * 0.9);
+});
+test("a statement about some of the balls is never read as a statement about all of them", () => {
+  const ask = e => solve(`A box contains 6 red, 5 blue and 5 green balls. Six balls are drawn without replacement. Find the probability that ${e}.`);
+  for (const e of ["three balls are the same color", "two balls are of different colors", "one ball of each color is drawn", "three are red and three are different colors"]) assert.equal(ask(e), null, e);
+  assert.match(ask("exactly four balls are the same color").md, /frac\{1225\}\{8008\}/); assert.match(ask("every color appears at least once").md, /frac\{6875\}\{8008\}/); assert.match(ask("exactly three colors are represented and each appears at least three times").md, /impossible/);
+});
